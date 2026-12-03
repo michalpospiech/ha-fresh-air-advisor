@@ -127,6 +127,7 @@
               "notify_cooldown": "Minimum time between reminders for a room",
               "quiet_start": "Quiet hours start",
               "quiet_end": "Quiet hours end",
+              "quiet_defer": "Postpone non-urgent airing during quiet hours",
               "notify_types": "Notifications to send",
               "actionable_notifications": "Actionable notifications",
               "language": "Notification language"
@@ -135,6 +136,7 @@
               "notify_persons_at_home": "Sends to the Companion app of the selected people who are currently home.",
               "notify_services": "Always notified, e.g. notify.family or a Telegram notifier. If no target is found, a persistent notification is created.",
               "quiet_start": "No airing reminders during quiet hours (close-window reminders still go out).",
+              "quiet_defer": "During quiet hours rooms are not marked for airing (unless close to the mould limit or far above 'High humidity'), and 'Next airing' shows the end of the quiet hours.",
               "notify_types": "Unchecked kinds are not sent; the entities and events still update. 'Aired enough' comes when an open window reaches the recommended time; 'close the window' comes later when it is still open and cold outside (to everyone of the room if nobody is home).",
               "actionable_notifications": "Adds 'Done' and 'Snooze 1 h' buttons on Companion app notifications.",
               "language": "Defaults to the Home Assistant language."
@@ -238,6 +240,56 @@
       },
       "also_airs": {
         "name": "Also airs"
+      },
+      "learning_status": {
+        "name": "Learning status",
+        "state": {
+          "learning": "Learning",
+          "learned": "Learned",
+          "not_learning": "Not learning (no window sensor)"
+        },
+        "state_attributes": {
+          "humidity_airings": {
+            "name": "Airings learned (humidity)"
+          },
+          "temperature_airings": {
+            "name": "Airings learned (cooling)"
+          },
+          "airings_needed": {
+            "name": "Airings needed"
+          },
+          "progress": {
+            "name": "Progress"
+          },
+          "last_airing_at": {
+            "name": "Last airing"
+          },
+          "last_airing_minutes": {
+            "name": "Last airing length"
+          },
+          "last_airing_humidity": {
+            "name": "Last airing - humidity",
+            "state": {
+              "learned": "Learned",
+              "restarted": "Skipped - the window was already open at a restart",
+              "too_short": "Skipped - open for less than 3 min",
+              "too_long": "Skipped - open for more than 60 min",
+              "small_difference": "Skipped - inside and outside too similar",
+              "unclear": "Skipped - no clear change measured"
+            }
+          },
+          "last_airing_temperature": {
+            "name": "Last airing - cooling",
+            "state": {
+              "learned": "Learned",
+              "restarted": "Skipped - the window was already open at a restart",
+              "too_short": "Skipped - open for less than 3 min",
+              "too_long": "Skipped - open for more than 60 min",
+              "small_difference": "Skipped - inside and outside too similar",
+              "unclear": "Skipped - no clear change measured"
+            }
+          }
+        }
       },
       "tau_humidity": {
         "name": "Learned humidity exchange time"

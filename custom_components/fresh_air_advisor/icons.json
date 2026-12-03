@@ -47,6 +47,13 @@
       "also_airs": {
         "default": "mdi:door-open"
       },
+      "learning_status": {
+        "default": "mdi:school-outline",
+        "state": {
+          "learned": "mdi:school",
+          "not_learning": "mdi:cancel"
+        }
+      },
       "tau_humidity": {
         "default": "mdi:school-outline"
       },

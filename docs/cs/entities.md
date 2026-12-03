@@ -1,0 +1,111 @@
+# Entity, služby a události
+
+🇬🇧 [English](../en/entities.md) · 🇨🇿 **Čeština** · [Obsah](README.md)
+
+ID entit níže jsou z anglické instalace. Část za názvem zařízení se řídí jazykem Home Assistantu (v české instalaci třeba `sensor.loznice_potreba_vetrani`). `<místnost>` je název zařízení místnosti.
+
+## Celý dům
+
+Vlastní zařízení integrace (jmenuje se jako instance, např. *Větrání*).
+
+| Entita | Stav | Atributy |
+|---|---|---|
+| `binary_sensor.<název>_airing_recommended_somewhere` (*Někde je potřeba větrat*) | Zapnuto, když je doporučená aspoň jedna místnost | `rooms`: `{místnost: minuty}` doporučených místností |
+| `sensor.<název>_advice` (*Doporučení*) | `ok`, nebo doporučené místnosti s minutami (např. *Ložnice 8 min*) | `title`, `message`: text poslední notifikace (vestavěný nebo od AI) |
+| `sensor.<název>_outdoor_absolute_humidity` (*Venkovní absolutní vlhkost*) | g/m³ | `outdoor_temperature`, `outdoor_humidity`, `someone_home`, `heating_season` |
+| `switch.<název>_notifications` (*Notifikace*) | Notifikace zapnuté/vypnuté | – |
+
+## Každá místnost
+
+Každá místnost je samostatné zařízení.
+
+### Doporučeno větrat
+
+`binary_sensor.<místnost>_airing_recommended`: zapnuto, když se má místnost vyvětrat teď (viz [Jak rozhoduje](how-it-works.md#3-potřeba-větrání-a-doporučení)). Vypnuto, když je otevřené okno a když doporučení odkládá noční klid.
+
+Atributy: `duration_min`, `need`, `reasons` (kódy), `reasons_text` (v jazyce notifikací).
+
+### Potřeba větrání
+
+`sensor.<místnost>_airing_need`: 0–100 %, nejvyšší dílčí skóre.
+
+| Atribut | Význam |
+|---|---|
+| `recommended` | Totéž co binární senzor |
+| `window_open` | Okno místnosti je otevřené |
+| `heating` | Místnost je vytápěná (topná sezóna a termostat není vypnutý) |
+| `occupied` | Aspoň jedna z osob místnosti je doma |
+| `reasons`, `reasons_text` | Proč: `humidity_high`, `mould_risk`, `co2_high`, `stale_air`, `cooling`, `air_dry_keep_short`, `outside_too_humid` |
+| `humidity_score`, `mould_score`, `air_score`, `cooling_score` | Dílčí skóre 0–100 |
+| `effective_for_humidity` | Venkovní vzduch nese aspoň o 0,5 g/m³ méně vody, takže větrání místnost vysuší |
+| `abs_humidity_outdoor` | g/m³ |
+| `occupied_minutes_since_airing` | Počítadlo vydýchaného vzduchu |
+| `snoozed_until` | Konec odložení |
+| `deferred_until`, `deferred_reason` | Větrání je potřeba, ale je odložené (`quiet_hours` = noční klid) do této doby |
+| `aired_via` | U místnosti bez oken: místnosti, přes které se větrá |
+| `also_airs` | Místnosti bez oken, jejichž potřeba se přidala k aktuálnímu doporučení této místnosti |
+
+### Doporučená doba větrání
+
+`sensor.<místnost>_recommended_airing_time`: minuty s okny dokořán.
+
+| Atribut | Význam |
+|---|---|
+| `expected_temperature_drop` | °C po větrání po doporučenou dobu |
+| `expected_humidity_after` | Relativní vlhkost po vyvětrání, při teplotě místnosti |
+| `limited_by` | `max_duration` nebo `temperature`, když se doba zkrátila, jinak prázdné |
+| `window_open_minutes` | Jak dlouho je okno právě otevřené |
+
+### Další senzory místnosti
+
+| Entita | Význam |
+|---|---|
+| `sensor.<místnost>_absolute_humidity` (*Absolutní vlhkost*) | Vnitřní absolutní vlhkost, g/m³ |
+| `sensor.<místnost>_dew_point` (*Rosný bod*) | °C |
+| `sensor.<místnost>_mould_risk_surface_humidity` (*Riziko plísně*) | Relativní vlhkost u nejchladnějšího místa, % (plíseň roste zhruba nad 80 %) |
+| `sensor.<místnost>_last_aired` (*Naposledy vyvětráno*) | Čas posledního započítaného větrání (aspoň 40 % doporučené doby) |
+| `sensor.<místnost>_next_airing` (*Další větrání*) | Odhad času (viz [Další větrání](how-it-works.md#další-větrání)) |
+| `sensor.<místnost>_airing_time_today` (*Doba větrání dnes*) | Minuty s otevřeným oknem dnes, nuluje se o půlnoci, ukládá se do dlouhodobých statistik. Atributy: `last_airing_minutes`, `window_open_minutes`, `estimated` (true u místností bez okenních čidel, kde se použije doporučená doba) |
+| `sensor.<místnost>_airings_today` (*Počet větrání dnes*) | Počet větrání dnes |
+| `sensor.<místnost>_aired_through` (*Větrá se přes*) | Jen místnosti s *Větrá se přes místnosti*: názvy těchto místností |
+| `sensor.<místnost>_also_airs` (*Větrá i místnosti*) | Jen místnosti, přes které se větrají jiné: názvy těchto místností |
+| `button.<místnost>_mark_as_aired` (*Vyvětráno*) | Označí místnost jako právě vyvětranou. Hlavně pro místnosti bez okenních čidel |
+
+### Diagnostické senzory
+
+| Entita | Význam |
+|---|---|
+| `sensor.<místnost>_learning_status` (*Stav učení*) | `learning` (učí se), `learned` (naučeno), `not_learning` (neučí se), viz [Stav učení](learning.md#stav-učení) |
+| `sensor.<místnost>_learned_humidity_exchange_time` (*Naučená doba výměny vlhkosti*) | τₕ, minuty |
+| `sensor.<místnost>_learned_cooling_time` (*Naučená doba chladnutí*) | τₜ, minuty |
+
+Senzory naučených dob mají atributy `samples`, `moisture_rate_g_m3_h` a `recent_airings` (posledních pět větrání: čas, minuty, venkovní teplota, naměřené poklesy a spočítané τ).
+
+## Služby
+
+Každá služba má volitelné `entity_id`: libovolná entita místnosti cílí na tu místnost, entita zařízení celého domu cílí na všechny místnosti té instance. Bez `entity_id` jde o všechny místnosti všech instancí.
+
+| Služba | Pole | Co dělá |
+|---|---|---|
+| `fresh_air_advisor.snooze` (*Odložit*) | `minutes` (0–1440, výchozí 60, 0 odložení zruší) | Žádné připomínky pro místnosti po tuto dobu |
+| `fresh_air_advisor.mark_ventilated` (*Označit jako vyvětrané*) | – | Místnosti byly právě vyvětrané |
+| `fresh_air_advisor.reset_learning` (*Zapomenout naučené*) | – | Zapomene naučené hodnoty (viz [Vynulování](learning.md#vynulování)) |
+| `fresh_air_advisor.evaluate` (*Vyhodnotit teď*) | `notify` (výchozí false) | Vyhodnotí hned. S `notify: true` nejdřív vynuluje rozestup připomínek, takže když je větrání doporučené, notifikace odejde (noční klid, odložení a přítomnost platí dál) |
+
+## Události
+
+Události se vyvolají, i když je daný druh notifikace nebo všechny notifikace vypnuté, takže na ně mohou reagovat vlastní automatizace.
+
+| Událost | Kdy | Data |
+|---|---|---|
+| `fresh_air_advisor_recommendation` | Místnosti jsou na řadě s připomínkou (stejná pravidla jako notifikace, bez přepínače notifikací) | `entry_id`, `outdoor_temperature`, `rooms`: seznam údajů o místnostech |
+| `fresh_air_advisor_aired_enough` | Otevřené okno dosáhlo doporučené doby | `entry_id`, údaje o místnosti, `open_minutes`, `recommended_minutes` |
+| `fresh_air_advisor_close_window` | Okno zůstává otevřené moc dlouho a venku je zima | `entry_id`, údaje o místnosti, `open_minutes`, `recommended_minutes` |
+
+Údaje o místnosti: `room`, `duration_min`, `need`, `temperature`, `humidity`, `abs_humidity_in`, `abs_humidity_out`, `surface_rh`, `expected_temp_drop`, `expected_rh_after`, `heating`, `reasons`, `reasons_text`, `limited_by`, `via_rooms` (místnosti bez oken větrané přes tuto).
+
+Příklad automatizace: [`examples/automation_tts.yaml`](../../examples/automation_tts.yaml).
+
+## Diagnostika
+
+*Stáhnout diagnostická data* dá možnosti, nastavení každé místnosti, její stav (naučené hodnoty, posledních 20 větrání, statistiky) a aktuální vyhodnocení, plus venkovní hodnoty.

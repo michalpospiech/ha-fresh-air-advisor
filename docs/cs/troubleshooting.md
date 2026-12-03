@@ -1,0 +1,58 @@
+# Řešení problémů
+
+🇬🇧 [English](../en/troubleshooting.md) · 🇨🇿 **Čeština** · [Obsah](README.md)
+
+## Nepřišla notifikace
+
+Projdi podmínky z kapitoly [Notifikace](notifications.md#čas-vyvětrat):
+
+1. Je zapnuté *Doporučeno větrat*? Pokud ne, potřeba je pod prahem, je otevřené okno, nebo doporučení odkládá noční klid (atribut `deferred_until` u *Potřeby větrání*).
+2. Je doma někdo z osob místnosti? (atribut `occupied` u *Potřeby větrání*)
+3. Není noční klid (výchozí 22:00–07:00)?
+4. Nepřipomínala se místnost před méně než 120 minutami, nebo není odložená (`snoozed_until`)?
+5. Je zapnutý přepínač *Notifikace* a zaškrtnutý *Čas vyvětrat* v *Které notifikace posílat*?
+6. Má osoba mezi svými `device_trackers` telefon s aplikací Companion? Bez jakéhokoli příjemce se místo notifikace vytvoří trvalé oznámení v Home Assistantu.
+
+Událost `fresh_air_advisor_recommendation` (Nástroje pro vývojáře → Události) ukáže, jestli se integrace rozhodla připomenout. Pokud se vyvolá, je problém v doručení.
+
+## *Naposledy vyvětráno* zůstává prázdné
+
+*Naposledy vyvětráno* zapíše větrání, které trvalo aspoň 40 % doporučené doby. Kratší otevření počítadlo vydýchaného vzduchu sníží jen částečně. Otevření kratší než *Nejkratší otevření, které se počítá jako větrání* (1 min) se nepočítá vůbec. Místnosti bez okenních čidel potřebují *Vyvětráno* (tlačítko), *Vyvětráno* v notifikaci, nebo rozpoznání větrání.
+
+## Naučené hodnoty se nemění
+
+Podívej se na senzor **Stav učení** místnosti. Atributy `last_airing_humidity` a `last_airing_temperature` říkají, proč se poslední větrání nepoužilo:
+
+| Hodnota | Co s tím |
+|---|---|
+| `too_short` (moc krátké) | Větrej aspoň 3 minuty. |
+| `too_long` (moc dlouhé) | Větrání delší než 60 minut se nepoužívá. |
+| `small_difference` (malý rozdíl) | Uvnitř a venku je to moc podobné (vlhkost se liší o méně než 1 g/m³, nebo je venku chladněji o méně než 5 °C). V létě a za mírného počasí normální, učení pokračuje, až bude rozdíl větší. |
+| `unclear` (nejasná změna) | Čidlo neukázalo jasnou změnu. Může být moc daleko od okna, za nábytkem, nebo hlásí moc zřídka. |
+| `restarted` (restart) | Okno bylo otevřené už při startu Home Assistantu. |
+
+*Neučí se* znamená, že místnost nemá okenní čidla.
+
+## *Další větrání* je daleko nebo prázdné
+
+Odhad počítá s tím, že bude někdo doma celou dobu. Dokud se nenaučí tempo přibývání vlhkosti, odhaduje se jen vydýchaný vzduch. S čidlem CO₂ a bez naučeného tempa není odhad žádný. Hned po vyvětrání je odhad daleko, protože vlhkost i vydýchaný vzduch začínají od nízkých hodnot. Viz [Další větrání](how-it-works.md#další-větrání).
+
+## Doporučuje větrat, i když je venku vlhko
+
+Rozhoduje se podle **absolutní** vlhkosti. Studený vzduch s 90 % RV nese mnohem méně vody než teplý vzduch uvnitř, takže větrání místnost vysuší. Když venkovní vzduch opravdu nese víc vody, zobrazí se důvod *venku je vlhčeji, větrání nepomůže* a vlhkost se nezapočítá.
+
+## Riziko plísně vypadá vysoké
+
+Riziko plísně je relativní vlhkost u nejchladnějšího místa stěn, odhadnutá podle faktoru fRsi (výchozí 0,7). V dobře zatepleném domě s moderními okny ho zvyš na 0,8 nebo víc. Hodnoty zhruba do 70 % jsou v pořádku, plíseň roste nad zhruba 80 %, pokud to trvá několik dní.
+
+## Doporučená doba je v zimě krátká
+
+Při topení se doba omezí tak, aby místnost vychladla nejvýš o 2 °C, a nejvýš na 10 minut. Za mrazu se vzduch vymění rychle, takže stačí pár minut dokořán. Vyklopená okna nejsou nárazové větrání: ochlazují zeď kolem okna a vzduch skoro nevymění.
+
+## Notifikace k otevřenému oknu přišly v noci
+
+*Vyvětráno* a *Okno je otevřené moc dlouho* noční klid nezadržuje: okno nechané otevřené přes noc se nemá zapomenout. Když je nechceš, vypni je v *Které notifikace posílat*.
+
+## Nahlášení problému
+
+Založ issue na [GitHubu](https://github.com/michalpospiech/ha-fresh-air-advisor/issues) se souborem diagnostiky (*Stáhnout diagnostická data* u integrace) a popisem, co jsi čekal.

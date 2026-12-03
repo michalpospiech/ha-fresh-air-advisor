@@ -46,4 +46,4 @@ Ezután az integráció kártyáján a **Helyiség hozzáadása** gombbal add ho
 
 Az új verziók GitHub Release-ként jelennek meg; a Marketplace (vagy a HACS) megtalálja őket, a HA pedig a *Beállítások → Frissítések* alatt kínálja fel. Tesztverziókat (`b`/`rc`) csak bekapcsolt *Pre-release* kapcsolóval kapsz. A változások a [CHANGELOG.md](CHANGELOG.md) fájlban vannak.
 
-Az entitások, szolgáltatások, események és a számítás leírása az [angol README-ben](README.md) található.
+A részletes dokumentáció [angolul](docs/en/README.md) érhető el.

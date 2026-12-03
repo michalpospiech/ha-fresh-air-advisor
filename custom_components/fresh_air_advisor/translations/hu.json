@@ -127,6 +127,7 @@
               "notify_cooldown": "Emlékeztetők közötti minimális idő helyiségenként",
               "quiet_start": "Csendes időszak kezdete",
               "quiet_end": "Csendes időszak vége",
+              "quiet_defer": "Nem sürgős szellőztetés halasztása a csendes időszakban",
               "notify_types": "Küldendő értesítések",
               "actionable_notifications": "Gombok az értesítésben",
               "language": "Értesítések nyelve"
@@ -135,6 +136,7 @@
               "notify_persons_at_home": "A kiválasztott, éppen otthon lévő személyek Companion alkalmazásába küldi.",
               "notify_services": "Mindig értesülnek, pl. notify.csalad vagy egy Telegram-értesítő. Ha nincs címzett, állandó értesítés jön létre a HA-ban.",
               "quiet_start": "A csendes időszakban nincs szellőztetési emlékeztető (az ablakbezárási emlékeztetők ilyenkor is mennek).",
+              "quiet_defer": "A csendes időszakban a helyiségek nem kapnak szellőztetési jelzést (kivéve penészveszély közelében vagy jóval a 'Magas páratartalom' felett), a 'Következő szellőztetés' pedig a csendes időszak végét mutatja.",
               "notify_types": "A nem bejelölt fajták nem kerülnek kiküldésre; az entitások és események továbbra is frissülnek. A „Kiszellőztetve” akkor érkezik, amikor a nyitott ablak eléri a javasolt időt; a „Csukd be az ablakot” később, ha még mindig nyitva van és kint hideg van (ha senki sincs otthon, a helyiség minden személyének).",
               "actionable_notifications": "„Kész” és „Halasztás 1 órára” gombokat ad a Companion alkalmazás értesítéseihez.",
               "language": "Alapértelmezés szerint a Home Assistant nyelve."
@@ -238,6 +240,56 @@
       },
       "also_airs": {
         "name": "Ezeket is szellőzteti"
+      },
+      "learning_status": {
+        "name": "Tanulás állapota",
+        "state": {
+          "learning": "Tanul",
+          "learned": "Megtanulva",
+          "not_learning": "Nem tanul (nincs ablakérzékelő)"
+        },
+        "state_attributes": {
+          "humidity_airings": {
+            "name": "Megtanult szellőztetések (pára)"
+          },
+          "temperature_airings": {
+            "name": "Megtanult szellőztetések (hűlés)"
+          },
+          "airings_needed": {
+            "name": "Szükséges szellőztetések"
+          },
+          "progress": {
+            "name": "Haladás"
+          },
+          "last_airing_at": {
+            "name": "Utolsó szellőztetés"
+          },
+          "last_airing_minutes": {
+            "name": "Utolsó szellőztetés hossza"
+          },
+          "last_airing_humidity": {
+            "name": "Utolsó szellőztetés – pára",
+            "state": {
+              "learned": "Megtanulva",
+              "restarted": "Kihagyva – az ablak már nyitva volt az újraindításkor",
+              "too_short": "Kihagyva – 3 percnél rövidebb ideig volt nyitva",
+              "too_long": "Kihagyva – 60 percnél tovább volt nyitva",
+              "small_difference": "Kihagyva – bent és kint túl hasonló",
+              "unclear": "Kihagyva – nem mérhető egyértelmű változás"
+            }
+          },
+          "last_airing_temperature": {
+            "name": "Utolsó szellőztetés – hűlés",
+            "state": {
+              "learned": "Megtanulva",
+              "restarted": "Kihagyva – az ablak már nyitva volt az újraindításkor",
+              "too_short": "Kihagyva – 3 percnél rövidebb ideig volt nyitva",
+              "too_long": "Kihagyva – 60 percnél tovább volt nyitva",
+              "small_difference": "Kihagyva – bent és kint túl hasonló",
+              "unclear": "Kihagyva – nem mérhető egyértelmű változás"
+            }
+          }
+        }
       },
       "tau_humidity": {
         "name": "Tanult páracsere-idő"

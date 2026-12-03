@@ -1,0 +1,89 @@
+# Configuration
+
+🇬🇧 **English** · 🇨🇿 [Čeština](../cs/configuration.md) · [Contents](README.md)
+
+Settings live in three places: the first setup, every room, and the integration's options (*Settings → Devices & services → Fresh Air Advisor → Configure*). The options are split into sections; each section can be collapsed.
+
+## Outdoor conditions
+
+| Setting | Default | Meaning |
+|---|---|---|
+| Outdoor temperature sensor | – | A local sensor is more accurate than a weather service. Fahrenheit is converted. |
+| Outdoor humidity sensor | – | Relative humidity outside. |
+| Weather entity | – | Used for the temperature or the humidity whenever the sensor above is missing or unavailable. |
+
+At least one source of both values is required. The outdoor values drive almost everything: whether airing dries the room, the airing time, the mould risk and learning. A sensor in direct sun gives wrong values; use a radiation shield and a shaded spot, ideally on the north side.
+
+## Presence and heating
+
+| Setting | Default | Meaning |
+|---|---|---|
+| People | – | `person` entities. Recommendations go out only while at least one of them is home, and stale air accumulates only while someone is home. Empty = the home is always occupied. |
+| Heating indicator | – | An `input_boolean`, `switch` or `binary_sensor` that is `on` during the heating season, or a `climate` entity whose mode is `heat`, `auto` or `heat_cool`. |
+| Heating season below outdoor temperature | 14 °C (−10 to 25) | Used when no heating indicator is set: below this outdoor temperature it is the heating season. |
+
+Do not use an entity that switches on and off during the day (e.g. the boiler running). The heating season decides whether the airing time is capped to keep the room warm, so it should stay stable for days.
+
+## Notifications
+
+| Setting | Default | Meaning |
+|---|---|---|
+| Notify phones of people at home | on | Sends to the Companion app of the selected people who are currently home. The phone is found through the person's `device_trackers`. |
+| Extra notify services | – | Always notified about every room, e.g. `notify.family` or a Telegram notifier. |
+| Minimum time between reminders for a room | 120 min (10–1440) | A room is reminded again only after this time. |
+| Quiet hours start / end | 22:00 / 07:00 | No airing reminders during this time. Start = end turns quiet hours off. |
+| Postpone non-urgent airing during quiet hours | on | During quiet hours a room is not marked for airing unless it is urgent, and *Next airing* shows the end of the quiet hours. See [Quiet hours](how-it-works.md#quiet-hours). |
+| Notifications to send | all three | *Time to air out*, *Aired enough*, *Window open too long*. Unchecked kinds are not sent, but entities and events still update. |
+| Actionable notifications | on | Adds the *Done* and *Snooze 1 h* buttons to Companion app notifications. |
+| Notification language | Home Assistant language | Czech, Slovak, Polish, German, Hungarian, Italian or English. |
+
+Details in [Notifications](notifications.md).
+
+## AI (optional)
+
+| Setting | Default | Meaning |
+|---|---|---|
+| AI Task entity | – | Any `ai_task` entity (OpenAI, Google, Ollama…). It rewrites the text of the *Time to air out* notification. |
+| Extra instructions for the AI | – | E.g. *Be playful, address the family by name.* |
+
+Only the text is generated. The decision and the numbers always come from the built-in model. When the AI fails, the built-in text is used.
+
+## Fine tuning
+
+| Setting | Default | Range | Meaning |
+|---|---|---|---|
+| Target humidity | 50 % | 30–70 | Relative humidity airing should reach. The humidity score starts above it. |
+| High humidity | 60 % | 40–90 | Above this airing is clearly needed (humidity score 70 and more). |
+| Dry air below | 35 % | 15–50 | Below this, airing is kept as short as possible. |
+| Air the rooms at least every | 240 min | 30–1440 | For rooms without a CO₂ sensor: time someone has to be home since the last airing for the stale-air score to reach 80. |
+| Recommend from need score | 70 % | 10–100 | A room is recommended when its need reaches this. Higher = fewer recommendations. |
+| Max. temperature drop while heating | 2 °C | 0.2–6 | While heating, the airing time is cut so the room air cools by at most this much. |
+| Minimum airing time | 3 min | 1–30 | No recommendation is shorter. |
+| Maximum airing time | 20 min | 3–120 | Outside the heating season. |
+| Maximum airing time while heating | 10 min | 2–60 | During the heating season. |
+| Wall temperature factor (fRsi) | 0.70 | 0.40–0.95 | Quality of the coldest spot on the walls for the mould risk: 0.7 typical older house, 0.8+ well insulated, 0.5 poor thermal bridge. |
+| Comfort temperature maximum | 25 °C | 18–32 | Above this, airing is suggested to cool the room when it is cooler outside (outside the heating season). |
+| Suggest free cooling | on | | Turns the cooling score on or off. |
+| Shortest opening that counts as airing | 1 min | 0–15 | Shorter openings are not counted as airing and do not reset the time since the last airing. Their minutes still count in *Airing time today*. |
+| Detect airing without window sensors | on | | Recognises airing from a quick drop of temperature and humidity in rooms without window sensors. |
+
+## Room
+
+| Setting | Required | Meaning |
+|---|---|---|
+| Name | yes | Shown on the device and in notifications. When the name does not identify the room (several rooms with the same name, or the same name as the integration), notifications use the area name instead. |
+| Temperature sensor | yes | |
+| Humidity sensor | yes | Relative humidity. |
+| CO₂ sensor | no | Replaces the stale-air estimate based on time. |
+| Window / door sensors | no | Only outer windows and doors. Needed for learning, for the open-window notifications and exact statistics. |
+| Thermostat | no | When it is `off`, the room is not treated as heated even in the heating season. |
+| Area | no | Assigns the room device to an area. |
+| People for this room | no | The room counts as occupied only while one of them is home, and its notifications go only to their phones. Empty = the global people. |
+| Aired through rooms | no | Only for rooms without their own windows. See [Rooms without windows](how-it-works.md#rooms-without-windows). |
+
+## Several households
+
+For a house with two households (e.g. one per floor) there are two options:
+
+- **One instance** with *People for this room* set on each room. Each household gets only its own rooms. Quiet hours and thresholds are shared.
+- **Two instances** of the integration, one per household, each with its own people, quiet hours and thresholds.

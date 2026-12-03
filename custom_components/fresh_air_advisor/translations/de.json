@@ -127,6 +127,7 @@
               "notify_cooldown": "Mindestabstand zwischen Erinnerungen pro Raum",
               "quiet_start": "Ruhezeit ab",
               "quiet_end": "Ruhezeit bis",
+              "quiet_defer": "Nicht dringendes Lüften in der Ruhezeit verschieben",
               "notify_types": "Welche Benachrichtigungen senden",
               "actionable_notifications": "Aktionen in Benachrichtigungen",
               "language": "Sprache der Benachrichtigungen"
@@ -135,6 +136,7 @@
               "notify_persons_at_home": "Sendet an die Companion-App der ausgewählten Personen, die gerade zu Hause sind.",
               "notify_services": "Werden immer benachrichtigt, z. B. notify.familie oder ein Telegram-Notifier. Wird kein Ziel gefunden, entsteht eine dauerhafte Benachrichtigung in HA.",
               "quiet_start": "Während der Ruhezeit keine Lüftungserinnerungen (Erinnerungen zum Schließen des Fensters kommen trotzdem).",
+              "quiet_defer": "In der Ruhezeit werden Räume nicht zum Lüften markiert (außer nahe der Schimmelgrenze oder deutlich über 'Hohe Luftfeuchtigkeit'), und 'Nächstes Lüften' zeigt das Ende der Ruhezeit.",
               "notify_types": "Nicht angehakte Arten werden nicht gesendet; Entitäten und Ereignisse werden weiter aktualisiert. „Genug gelüftet“ kommt, wenn ein offenes Fenster die empfohlene Zeit erreicht; „Fenster schließen“ kommt später, wenn es noch offen und draußen kalt ist (an alle Personen des Raums, wenn niemand zu Hause ist).",
               "actionable_notifications": "Fügt Benachrichtigungen der Companion-App die Schaltflächen „Erledigt“ und „1 h später“ hinzu.",
               "language": "Standard ist die Sprache von Home Assistant."
@@ -238,6 +240,56 @@
       },
       "also_airs": {
         "name": "Lüftet auch"
+      },
+      "learning_status": {
+        "name": "Lernstatus",
+        "state": {
+          "learning": "Lernt",
+          "learned": "Gelernt",
+          "not_learning": "Lernt nicht (kein Fenstersensor)"
+        },
+        "state_attributes": {
+          "humidity_airings": {
+            "name": "Gelernte Lüftungen (Feuchte)"
+          },
+          "temperature_airings": {
+            "name": "Gelernte Lüftungen (Abkühlung)"
+          },
+          "airings_needed": {
+            "name": "Benötigte Lüftungen"
+          },
+          "progress": {
+            "name": "Fortschritt"
+          },
+          "last_airing_at": {
+            "name": "Letztes Lüften"
+          },
+          "last_airing_minutes": {
+            "name": "Dauer des letzten Lüftens"
+          },
+          "last_airing_humidity": {
+            "name": "Letztes Lüften – Feuchte",
+            "state": {
+              "learned": "Gelernt",
+              "restarted": "Übersprungen – Fenster war beim Neustart schon offen",
+              "too_short": "Übersprungen – kürzer als 3 min offen",
+              "too_long": "Übersprungen – länger als 60 min offen",
+              "small_difference": "Übersprungen – innen und außen zu ähnlich",
+              "unclear": "Übersprungen – keine klare Änderung gemessen"
+            }
+          },
+          "last_airing_temperature": {
+            "name": "Letztes Lüften – Abkühlung",
+            "state": {
+              "learned": "Gelernt",
+              "restarted": "Übersprungen – Fenster war beim Neustart schon offen",
+              "too_short": "Übersprungen – kürzer als 3 min offen",
+              "too_long": "Übersprungen – länger als 60 min offen",
+              "small_difference": "Übersprungen – innen und außen zu ähnlich",
+              "unclear": "Übersprungen – keine klare Änderung gemessen"
+            }
+          }
+        }
       },
       "tau_humidity": {
         "name": "Gelernte Feuchteaustauschzeit"

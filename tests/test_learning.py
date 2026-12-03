@@ -96,3 +96,36 @@ def test_min_open_threshold() -> None:
     rt.window_opened(T0, 22, 10, 0, 4)
     assert rt.window_closed(T0 + timedelta(seconds=90), recommended_minutes=5, min_open=1) > 0
     assert rt.airings_today == 1 and rt.occupied_minutes < 100
+
+
+def _finish(rt: RoomRuntime, closed: datetime) -> None:
+    for m in range(1, 7):
+        rt.observe_session(closed + timedelta(minutes=m), 21.0, 7.0)
+
+
+def test_learning_outcome_is_recorded() -> None:
+    rt = RoomRuntime()
+    _simulate(rt, tau_h=4.0, tau_t=80.0, minutes=5, start=T0)
+    assert rt.learned.last_airing["humidity"] == "learned"
+    assert rt.learned.last_airing["temperature"] == "learned"
+
+    rt.window_opened(T0 + timedelta(hours=1), 22, 10, 0, 4)
+    rt.window_closed(T0 + timedelta(hours=1, minutes=2), 5)
+    _finish(rt, T0 + timedelta(hours=1, minutes=2))
+    assert rt.learned.last_airing["humidity"] == "too_short"
+
+    rt.window_opened(T0 + timedelta(hours=2), 22, 10, 0, 4, learnable=False)
+    rt.window_closed(T0 + timedelta(hours=2, minutes=6), 5)
+    _finish(rt, T0 + timedelta(hours=2, minutes=6))
+    assert rt.learned.last_airing["temperature"] == "restarted"
+
+    # summer: outside as warm and humid as inside
+    rt.window_opened(T0 + timedelta(hours=3), 22, 10, 21, 9.6)
+    rt.window_closed(T0 + timedelta(hours=3, minutes=6), 5)
+    _finish(rt, T0 + timedelta(hours=3, minutes=6))
+    assert rt.learned.last_airing == rt.learned.last_airing | {
+        "humidity": "small_difference",
+        "temperature": "small_difference",
+    }
+    assert RoomRuntime.from_dict(rt.as_dict()).learned.last_airing == rt.learned.last_airing
+    assert rt.learned.samples_humidity == 1

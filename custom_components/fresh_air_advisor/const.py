@@ -23,6 +23,7 @@ CONF_NOTIFY_PERSONS_AT_HOME: Final = "notify_persons_at_home"
 CONF_NOTIFY_COOLDOWN: Final = "notify_cooldown"
 CONF_QUIET_START: Final = "quiet_start"
 CONF_QUIET_END: Final = "quiet_end"
+CONF_QUIET_DEFER: Final = "quiet_defer"
 CONF_CLOSE_REMINDER: Final = "close_reminder"  # legacy (<= 0.3), replaced by CONF_NOTIFY_TYPES
 CONF_NOTIFY_TYPES: Final = "notify_types"
 NOTIFY_RECOMMENDATION: Final = "recommendation"
@@ -66,6 +67,7 @@ DEFAULTS: Final = {
     CONF_NOTIFY_COOLDOWN: 120,
     CONF_QUIET_START: "22:00:00",
     CONF_QUIET_END: "07:00:00",
+    CONF_QUIET_DEFER: True,
     CONF_NOTIFY_TYPES: list(NOTIFY_TYPES),
     CONF_ACTIONABLE: True,
     CONF_RH_TARGET: 50.0,
@@ -84,6 +86,11 @@ DEFAULTS: Final = {
     CONF_MIN_OPEN: 1,
 }
 
+# During quiet hours airing is postponed unless it is urgent:
+QUIET_URGENT_MOULD_SCORE: Final = 50.0  # surface humidity about 77.5 %, close to the mould limit
+QUIET_URGENT_HUMIDITY_SCORE: Final = 100.0  # 10 % or more above "high humidity"
+DEFERRED_QUIET_HOURS: Final = "quiet_hours"
+
 # ---- learning ---------------------------------------------------------------
 DEFAULT_TAU_HUMIDITY: Final = 6.0  # minutes
 DEFAULT_TAU_TEMPERATURE: Final = 60.0  # minutes
@@ -91,6 +98,26 @@ TAU_HUMIDITY_RANGE: Final = (2.0, 90.0)
 TAU_TEMPERATURE_RANGE: Final = (5.0, 300.0)
 MIN_OPEN_MINUTES_TO_COUNT: Final = 1.0  # default of CONF_MIN_OPEN
 LEARN_TAIL_MINUTES: Final = 5.0
+LEARN_MIN_MINUTES: Final = 3.0  # shorter airings carry too little information
+LEARN_MAX_MINUTES: Final = 60.0  # longer ones mostly show the room already equal to outside
+LEARN_MIN_AH_DIFF: Final = 1.0  # g/m³ inside vs. outside needed to learn humidity exchange
+LEARN_MIN_T_DIFF: Final = 5.0  # °C inside vs. outside needed to learn cooling
+LEARNED_SAMPLES: Final = 5  # usable airings after which a time constant counts as settled
+# outcome of one airing for learning (state attributes of the learning status sensor)
+LEARN_OK: Final = "learned"
+LEARN_RESTARTED: Final = "restarted"
+LEARN_TOO_SHORT: Final = "too_short"
+LEARN_TOO_LONG: Final = "too_long"
+LEARN_SMALL_DIFFERENCE: Final = "small_difference"
+LEARN_UNCLEAR: Final = "unclear"
+LEARN_RESULTS: Final = (
+    LEARN_OK,
+    LEARN_RESTARTED,
+    LEARN_TOO_SHORT,
+    LEARN_TOO_LONG,
+    LEARN_SMALL_DIFFERENCE,
+    LEARN_UNCLEAR,
+)
 AUTO_DETECT_WINDOW_MINUTES: Final = 15.0
 AUTO_DETECT_TEMP_DROP: Final = 1.0
 AUTO_DETECT_AH_DROP: Final = 0.6

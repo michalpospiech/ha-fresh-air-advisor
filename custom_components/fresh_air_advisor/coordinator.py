@@ -57,6 +57,7 @@ from .const import (
     CONF_OUTDOOR_HUMIDITY,
     CONF_OUTDOOR_TEMPERATURE,
     CONF_PERSONS,
+    CONF_QUIET_DEFER,
     CONF_QUIET_END,
     CONF_QUIET_START,
     CONF_RH_HIGH,
@@ -67,6 +68,7 @@ from .const import (
     CONF_WEATHER,
     CONF_WINDOWS,
     DEFAULTS,
+    DEFERRED_QUIET_HOURS,
     DOMAIN,
     EVENT_AIRED_ENOUGH,
     EVENT_CLOSE_WINDOW,
@@ -75,6 +77,8 @@ from .const import (
     NOTIFY_CLOSE_WINDOW,
     NOTIFY_RECOMMENDATION,
     NOTIFY_TYPES,
+    QUIET_URGENT_HUMIDITY_SCORE,
+    QUIET_URGENT_MOULD_SCORE,
     SNOOZE_FROM_NOTIFICATION_MIN,
     STORAGE_VERSION,
     SUBENTRY_ROOM,
@@ -118,6 +122,9 @@ class RoomResult:
     via_rooms: list[str] = field(default_factory=list)
     # this room has no own windows and is aired through these rooms
     aired_via: list[str] = field(default_factory=list)
+    # airing is needed but postponed (e.g. quiet hours) until this time
+    deferred_until: datetime | None = None
+    deferred_reason: str | None = None
 
 
 @dataclass
@@ -295,6 +302,30 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             return start <= now < end
         return now >= start or now < end
 
+    def _quiet_end(self) -> datetime:
+        """The next end of the quiet hours (local time), as an aware datetime."""
+        end = time.fromisoformat(str(self.opts[CONF_QUIET_END]))
+        local = dt_util.now()
+        at = local.replace(hour=end.hour, minute=end.minute, second=0, microsecond=0)
+        if at <= local:
+            at += timedelta(days=1)
+        return dt_util.as_utc(at)
+
+    def _defer(self, advice: Advice) -> tuple[datetime, str] | None:
+        """Postpone a non-urgent airing during the quiet hours - nobody gets up at night to air.
+
+        Urgent means close to the mould limit or far above "high humidity"; that is still
+        recommended (notifications wait for the end of the quiet hours anyway).
+        """
+        if not self.opts[CONF_QUIET_DEFER] or not self._quiet_now():
+            return None
+        if (
+            advice.mould_score >= QUIET_URGENT_MOULD_SCORE
+            or advice.humidity_score >= QUIET_URGENT_HUMIDITY_SCORE
+        ):
+            return None
+        return self._quiet_end(), DEFERRED_QUIET_HOURS
+
     def _settings(self, rt: RoomRuntime) -> Settings:
         o = self.opts
         return Settings(
@@ -440,12 +471,14 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         )
         result.advice = advice
         result.recommended = advice.need >= threshold and not window_open
+        if result.recommended and (deferred := self._defer(advice)):
+            result.recommended = False
+            result.deferred_until, result.deferred_reason = deferred
         result.reasons_text = [reason_text(r, self.language) for r in advice.reasons]
         if not window_open:
             self._last_duration[sid] = advice.duration
-        result.next_ventilation = self._stable_next(
-            sid, self._forecast(rt, advice, result, settings, now, co2), now, due=result.recommended
-        )
+        forecast = result.deferred_until or self._forecast(rt, advice, result, settings, now, co2)
+        result.next_ventilation = self._stable_next(sid, forecast, now, due=result.recommended)
         result.aired_via = [self.room_label(v) for v in self._aired_via(room)]
         return result
 

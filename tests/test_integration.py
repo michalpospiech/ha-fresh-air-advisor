@@ -11,6 +11,7 @@ from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_time_changed,
@@ -221,6 +222,11 @@ async def test_window_learning_and_close_reminder(
     assert hass.states.get("sensor.loznice_airings_today").state == "1"
     tau = hass.states.get("sensor.loznice_learned_humidity_exchange_time")
     assert tau.attributes["samples"] == 1
+    status = hass.states.get("sensor.loznice_learning_status")
+    assert status.state == "learning"
+    assert status.attributes["humidity_airings"] == 1
+    assert status.attributes["last_airing_humidity"] == "learned"
+    assert 0 < status.attributes["progress"] < 100
     assert hass.states.get("sensor.loznice_last_aired").state not in ("unknown", "unavailable")
 
 
@@ -669,3 +675,55 @@ async def test_aired_via_options_in_room_form(hass: HomeAssistant) -> None:
     via = next(f for f in fields if f["name"] == "aired_via")
     assert via["selector"]["select"]["options"] == [{"value": "bedroom", "label": "Ložnice"}]
     assert via["description"]["suggested_value"] == ["bedroom"]
+
+
+async def test_quiet_hours_postpone_non_urgent_airing(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    freezer.move_to("2026-12-03 20:00:00+00:00")  # midday in the test time zone
+    calls = async_mock_service(hass, "notify", "family")
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Větrání",
+        options=OPTIONS | {"quiet_start": "00:00:00", "quiet_end": "23:59:00", "need_threshold": 30},
+        subentries_data=[
+            ConfigSubentryData(
+                subentry_type=SUBENTRY_ROOM,
+                title="Ložnice",
+                unique_id=None,
+                data={
+                    CONF_TEMPERATURE: "sensor.bed_t",
+                    CONF_HUMIDITY: "sensor.bed_h",
+                    CONF_WINDOWS: ["binary_sensor.bed_window"],
+                },
+            )
+        ],
+    )
+    entry.add_to_hass(hass)
+    await _setup(hass, entry)
+    _set_climate(hass, rh_in=55, t_out=8)  # needs air, far from the mould limit
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=1))
+    await hass.async_block_till_done()
+
+    assert hass.states.get("binary_sensor.loznice_airing_recommended").state == "off"
+    need = hass.states.get("sensor.loznice_airing_need")
+    assert need.attributes["deferred_reason"] == "quiet_hours"
+    end = dt_util.as_utc(dt_util.now().replace(hour=23, minute=59, second=0, microsecond=0))
+    assert need.attributes["deferred_until"] == end
+    assert hass.states.get("sensor.loznice_next_airing").state == end.isoformat()
+
+    # close to the mould limit: recommended even at night (the notification still waits)
+    _set_climate(hass, rh_in=75, t_out=8)
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=2))
+    await hass.async_block_till_done()
+    assert hass.states.get("binary_sensor.loznice_airing_recommended").state == "on"
+    assert hass.states.get("sensor.loznice_airing_need").attributes["deferred_until"] is None
+    assert not calls
+
+    # switched off: quiet hours only hold back notifications, as before
+    hass.config_entries.async_update_entry(entry, options=entry.options | {"quiet_defer": False})
+    await hass.async_block_till_done()
+    _set_climate(hass, rh_in=55, t_out=8)
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=3))
+    await hass.async_block_till_done()
+    assert hass.states.get("binary_sensor.loznice_airing_recommended").state == "on"

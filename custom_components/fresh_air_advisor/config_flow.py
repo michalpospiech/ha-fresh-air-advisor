@@ -47,6 +47,7 @@ from .const import (
     CONF_OUTDOOR_HUMIDITY,
     CONF_OUTDOOR_TEMPERATURE,
     CONF_PERSONS,
+    CONF_QUIET_DEFER,
     CONF_QUIET_END,
     CONF_QUIET_START,
     CONF_RH_HIGH,
@@ -127,6 +128,7 @@ def _notify_schema(hass: HomeAssistant) -> vol.Schema:
             vol.Required(CONF_NOTIFY_COOLDOWN): _number(10, 1440, 5, "min"),
             vol.Required(CONF_QUIET_START): selector.TimeSelector(),
             vol.Required(CONF_QUIET_END): selector.TimeSelector(),
+            vol.Required(CONF_QUIET_DEFER): selector.BooleanSelector(),
             vol.Optional(CONF_NOTIFY_TYPES): selector.SelectSelector(
                 selector.SelectSelectorConfig(
                     options=list(NOTIFY_TYPES),
