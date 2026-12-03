@@ -1,7 +1,8 @@
 # CI - michalpospiech/ha-ventilation-advisor
 #
 # Every push to master and every pull request (and weekly, to catch new HA releases):
-#   hassfest (Home Assistant's own integration validator), HACS validation,
+#   hassfest (Home Assistant's own integration validator), HACS action (the same
+#   validation the Marketplace catalog uses),
 #   ruff + tests against the latest Home Assistant.
 #
 # Push to master, after all checks pass:
@@ -10,14 +11,16 @@
 #                                a GitHub Release (notes = CHANGELOG.md section)
 #     - version == latest tag -> skip (normal dev commit)
 #     - version < latest tag  -> fail (protection against accidental downgrade)
-#   Beta/RC versions (e.g. 0.2.0b1) are published as pre-releases: HACS offers
-#   them only to users who turned on "Show beta versions".
+#   Beta/RC versions (e.g. 0.2.0b1) are published as pre-releases: the Marketplace
+#   offers them only to users who turned on the "Pre-release" switch.
 #
-# How Home Assistant learns about an update: HACS periodically checks the
-# repository's latest GitHub Release and exposes it as update.ventilation_advisor_update
-# (Settings -> Updates). With "zip_release" in hacs.json HACS installs the
-# release asset ventilation_advisor.zip, whose manifest.json carries the
-# released version - so the installed version always matches the tag.
+# How Home Assistant learns about an update (2026.11+, Settings -> Marketplace):
+# the version is the tag of the latest published GitHub Release (a tag alone is
+# not enough). Catalog data is regenerated every 4 h and read by HA every 6 h;
+# repositories added from a link are checked every 48 h. The update shows up as
+# an update entity under Settings -> Updates. With "zip_release" in hacs.json the
+# Marketplace installs the release asset ventilation_advisor.zip, whose
+# manifest.json carries the released version - so it always matches the tag.
 
 name: CI
 
@@ -51,8 +54,7 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
-          # Not in home-assistant/brands (yet) - irrelevant for a custom repository.
-          ignore: brands
+          # No "ignore": the Marketplace catalog (hacs/default) requires a run without ignored checks.
 
   tests:
     name: Ruff + tests

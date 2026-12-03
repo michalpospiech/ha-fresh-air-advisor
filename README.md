@@ -1,8 +1,10 @@
+<img src="custom_components/ventilation_advisor/brand/icon@2x.png" alt="Ventilation Advisor" width="96" align="right">
+
 # Ventilation Advisor for Home Assistant
 
 [![Validate](https://github.com/michalpospiech/ha-ventilation-advisor/actions/workflows/ci.yml/badge.svg)](https://github.com/michalpospiech/ha-ventilation-advisor/actions/workflows/ci.yml)
 [![release](https://img.shields.io/github/v/release/michalpospiech/ha-ventilation-advisor?include_prereleases)](https://github.com/michalpospiech/ha-ventilation-advisor/releases)
-[![hacs](https://img.shields.io/badge/HACS-custom-orange.svg)](https://hacs.xyz/docs/faq/custom_repositories)
+[![Marketplace](https://img.shields.io/badge/HA%20Marketplace-custom%20repository-orange.svg)](https://www.home-assistant.io/integrations/marketplace/)
 
 🇨🇿 [Česky](README.cs.md)
 
@@ -21,12 +23,11 @@ It uses only the temperature and humidity sensors you already have. CO₂ sensor
 
 ## Installation
 
-1. HACS → ⋮ → *Custom repositories* → add `https://github.com/michalpospiech/ha-ventilation-advisor`, category *Integration*.
-2. Install **Ventilation Advisor** and restart Home Assistant.
-3. *Settings → Devices & services → Add integration → Ventilation Advisor.*
-4. On the integration card, click **Add room** for every room.
+**Home Assistant 2026.11+ (Marketplace):** *Settings → Marketplace → Add from link* → `https://github.com/michalpospiech/ha-ventilation-advisor`, install **Ventilation Advisor** and follow the setup.
 
-Requires Home Assistant 2025.9 or newer (it uses config subentries).
+**Older versions with HACS:** HACS → ⋮ → *Custom repositories* → add the URL above with category *Integration*, install, restart Home Assistant, then *Settings → Devices & services → Add integration → Ventilation Advisor*.
+
+Then click **Add room** on the integration card for every room. Requires Home Assistant 2025.9 or newer (config subentries).
 
 ## Configuration
 
@@ -85,7 +86,7 @@ While the room is closed and occupied, the moisture rise in g/m³·h is tracked 
 
 ## Updates
 
-Releases are published on GitHub; HACS picks them up and Home Assistant shows them under *Settings → Updates*. Pre-releases (`b`/`rc` versions) are offered only when *Show beta versions* is enabled for the repository in HACS. See [CHANGELOG.md](CHANGELOG.md).
+Releases are published on GitHub; the Marketplace (or HACS) picks them up and Home Assistant shows them under *Settings → Updates*. Pre-releases (`b`/`rc` versions) are offered only when the *Pre-release* switch is on for the repository. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Development
 

@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-03
+
+### Added
+- Brand icon (`brand/icon.png`, `brand/icon@2x.png`), shown in Home Assistant 2026.3+ and in the Marketplace before installation.
+
+### Changed
+- README: installation through the Home Assistant Marketplace (2026.11+); HACS instructions kept for older versions.
+- CI: the HACS action runs without ignored checks, as required for the Marketplace catalog.
+
 ## [0.1.0] - 2026-12-03
 
 ### Added

@@ -1,3 +1,5 @@
+<img src="custom_components/ventilation_advisor/brand/icon@2x.png" alt="Ventilation Advisor" width="96" align="right">
+
 # Rádce větrání pro Home Assistant
 
 🇬🇧 [English](README.md)
@@ -17,10 +19,11 @@ Stačí čidla teploty a vlhkosti, která už máš. CO₂ čidla a okenní kont
 
 ## Instalace
 
-1. HACS → ⋮ → *Vlastní repozitáře* → `https://github.com/michalpospiech/ha-ventilation-advisor`, kategorie *Integrace*.
-2. Nainstaluj **Ventilation Advisor** a restartuj HA.
-3. *Nastavení → Zařízení a služby → Přidat integraci → Ventilation Advisor.*
-4. Na kartě integrace přes **Přidat místnost** přidej všechny místnosti.
+**Home Assistant 2026.11+ (Marketplace):** *Nastavení → Marketplace → Přidat z odkazu* → `https://github.com/michalpospiech/ha-ventilation-advisor`, nainstaluj **Ventilation Advisor** a projdi nastavení.
+
+**Starší verze s HACS:** HACS → ⋮ → *Vlastní repozitáře* → výše uvedená adresa, kategorie *Integrace*, nainstaluj, restartuj HA a pak *Nastavení → Zařízení a služby → Přidat integraci → Ventilation Advisor*.
+
+Potom na kartě integrace přes **Přidat místnost** přidej všechny místnosti.
 
 Vyžaduje Home Assistant 2025.9 nebo novější.
 
