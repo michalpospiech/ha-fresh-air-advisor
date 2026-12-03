@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-03
+
+### Fixed
+- **A window that was already open when Home Assistant restarted or the integration reloaded** (e.g. after an update or a settings change) was timed only from the reload. The "aired enough" and "close the window" notifications came late or not at all, and the airing could count as too short, so *Last aired* stayed empty. The open time now starts when the window sensor changed to open. Such an airing is still counted, but not used for learning, because its starting values are unknown.
+- **Notifications name the room by its area when the room's own name doesn't identify it** (several rooms with the same name, or a room named like the integration, e.g. every room called "Ventilation" in its own area). Previously such notifications showed only that generic name.
+
 ## [0.4.1] - 2026-12-03
 
 ### Added

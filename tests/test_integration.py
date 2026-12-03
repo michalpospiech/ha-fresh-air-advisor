@@ -479,3 +479,78 @@ async def test_notify_types_filter(
         assert not any(t.startswith(("Zavři", "Close")) for t in titles)
     else:
         assert titles == []
+
+
+async def test_window_already_open_before_setup(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    """After a restart/reload the open time counts from when the window really opened."""
+    calls = async_mock_service(hass, "notify", "family")
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Větrání",
+        options=OPTIONS,
+        subentries_data=[
+            ConfigSubentryData(
+                subentry_type=SUBENTRY_ROOM,
+                title="Ložnice",
+                unique_id=None,
+                data={
+                    CONF_TEMPERATURE: "sensor.bed_t",
+                    CONF_HUMIDITY: "sensor.bed_h",
+                    CONF_WINDOWS: ["binary_sensor.bed_window"],
+                },
+            )
+        ],
+    )
+    entry.add_to_hass(hass)
+    await async_setup_component(hass, "persistent_notification", {})
+    hass.states.async_set("person.michal", "home")
+    _set_climate(hass, rh_in=45)
+    hass.states.async_set("binary_sensor.bed_window", "on")
+    freezer.tick(timedelta(minutes=8))  # window open for 8 minutes before HA (re)started the integration
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    titles = [c.data["title"] for c in calls]
+    assert any(t.startswith(("Vyvětráno", "Aired enough")) for t in titles)
+
+    hass.states.async_set("binary_sensor.bed_window", "off")
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(minutes=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.loznice_airings_today").state == "1"
+    assert hass.states.get("sensor.loznice_last_aired").state not in ("unknown", "unavailable")
+    # the session started before we watched it: it must not be used for learning
+    assert hass.states.get("sensor.loznice_learned_humidity_exchange_time").attributes["samples"] == 0
+
+
+async def test_generic_room_names_use_area(hass: HomeAssistant) -> None:
+    """Rooms all called like the integration are shown by their area in notifications."""
+    from homeassistant.helpers import area_registry as ar
+
+    calls = async_mock_service(hass, "notify", "family")
+    areas = ar.async_get(hass)
+    bedroom = areas.async_create("Ložnice")
+    kitchen = areas.async_create("Kuchyně")
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Větrání",
+        options=OPTIONS,
+        subentries_data=[
+            ConfigSubentryData(
+                subentry_type=SUBENTRY_ROOM,
+                title="Větrání",
+                unique_id=None,
+                data={CONF_TEMPERATURE: "sensor.bed_t", CONF_HUMIDITY: "sensor.bed_h", "area": bedroom.id},
+            ),
+            ConfigSubentryData(
+                subentry_type=SUBENTRY_ROOM,
+                title="Větrání",
+                unique_id=None,
+                data={CONF_TEMPERATURE: "sensor.bed_t", CONF_HUMIDITY: "sensor.bed_h", "area": kitchen.id},
+            ),
+        ],
+    )
+    entry.add_to_hass(hass)
+    await _setup(hass, entry)
+    message = calls[0].data["message"]
+    assert "Ložnice:" in message and "Kuchyně:" in message and "Větrání:" not in message

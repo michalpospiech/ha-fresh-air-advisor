@@ -17,6 +17,7 @@ from homeassistant.const import (
     UnitOfTemperature,
 )
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
+from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_state_change_event
@@ -32,6 +33,7 @@ from .const import (
     CONF_ACTIONABLE,
     CONF_AI_INSTRUCTIONS,
     CONF_AI_TASK_ENTITY,
+    CONF_AREA,
     CONF_AUTO_DETECT,
     CONF_CLIMATE,
     CONF_CLOSE_REMINDER,
@@ -373,7 +375,12 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         # --- window sessions & learning
         if t_in is not None and ah_in is not None and t_out is not None and ah_out is not None:
             if window_open and (rt.session is None or rt.session.closed is not None):
-                rt.window_opened(now, t_in, ah_in, t_out, ah_out)
+                # Start at the moment the window really opened - it may have been open
+                # already before a restart or reload of the integration.
+                opened = self._window_opened_at(windows, now)
+                rt.window_opened(
+                    opened, t_in, ah_in, t_out, ah_out, learnable=(now - opened) <= timedelta(minutes=2)
+                )
             elif not window_open and rt.session is not None and rt.session.closed is None:
                 rt.window_closed(now, self._last_duration.get(sid, 5.0), float(self.opts[CONF_MIN_OPEN]))
             learned = rt.observe_session(now, t_in, ah_in)
@@ -393,7 +400,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             _LOGGER.debug("Room %s: airing detected from sensor drop", room["name"])
 
         result = RoomResult(
-            name=room["name"],
+            name=self.room_label(sid),
             available=None not in (t_in, rh_in, t_out, rh_out),
             window_open=window_open,
             heating=heating,
@@ -428,6 +435,33 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             self._last_duration[sid] = advice.duration
         result.next_ventilation = self._forecast(rt, advice, result, settings, now, co2)
         return result
+
+    def room_label(self, sid: str) -> str:
+        """Name used in notifications.
+
+        A room whose name says nothing about the room (the same name as another room,
+        or the integration's own name, e.g. every room called "Ventilation" inside its
+        own area) is shown by its area instead.
+        """
+        rooms = self.rooms
+        room = rooms[sid]
+        name = room["name"]
+        duplicate = sum(1 for r in rooms.values() if r["name"].casefold() == name.casefold()) > 1
+        if (duplicate or name.casefold() == self.config_entry.title.casefold()) and room.get(CONF_AREA):
+            if area := ar.async_get(self.hass).async_get_area(room[CONF_AREA]):
+                return area.name
+        return name
+
+    def _window_opened_at(self, windows: list[str], now: datetime) -> datetime:
+        """When the currently open window(s) of a room were opened (earliest), capped at 2 hours."""
+        changed = [
+            s.last_changed
+            for w in windows
+            if (s := self.hass.states.get(w)) is not None and s.state == STATE_ON
+        ]
+        if not changed:
+            return now
+        return max(min(changed), now - timedelta(hours=2))
 
     def _forecast(
         self,

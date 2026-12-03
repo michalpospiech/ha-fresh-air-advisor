@@ -43,6 +43,9 @@ class OpenSession:
     t_min: float
     ah_min: float
     closed: datetime | None = None
+    # False when the window was already open before we started watching (e.g. after
+    # a restart): the starting values are unknown, so the session must not teach us.
+    learnable: bool = True
 
     def observe(self, t_in: float, ah_in: float) -> None:
         self.t_min = min(self.t_min, t_in)
@@ -211,8 +214,18 @@ class RoomRuntime:
         self._rate_anchor = (now, ah_in)
 
     # ---- window sessions & learning -------------------------------------------
-    def window_opened(self, now: datetime, t_in: float, ah_in: float, t_out: float, ah_out: float) -> None:
+    def window_opened(
+        self,
+        now: datetime,
+        t_in: float,
+        ah_in: float,
+        t_out: float,
+        ah_out: float,
+        *,
+        learnable: bool = True,
+    ) -> None:
         self.session = OpenSession(
+            learnable=learnable,
             start=now,
             t_in0=t_in,
             ah_in0=ah_in,
@@ -253,7 +266,7 @@ class RoomRuntime:
 
     def _learn(self, s: OpenSession) -> dict | None:
         minutes = s.open_minutes
-        if not 3.0 <= minutes <= 60.0:
+        if not s.learnable or not 3.0 <= minutes <= 60.0:
             return None
         event: dict[str, Any] = {
             "at": s.closed.isoformat() if s.closed else None,
