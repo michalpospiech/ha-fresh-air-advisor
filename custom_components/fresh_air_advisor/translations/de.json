@@ -1,0 +1,310 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Fresh Air Advisor",
+        "description": "Wähle, woher die Außenbedingungen kommen und wer hier wohnt. Räume fügst du danach mit **Raum hinzufügen** hinzu; alles andere lässt sich in den Optionen anpassen.",
+        "data": {
+          "name": "Name",
+          "outdoor_temperature": "Außentemperatursensor",
+          "outdoor_humidity": "Außenfeuchtesensor",
+          "weather": "Wetter-Entität",
+          "persons": "Personen",
+          "heating_entity": "Heizindikator",
+          "heating_outdoor_threshold": "Heizperiode unter Außentemperatur"
+        },
+        "data_description": {
+          "outdoor_temperature": "Ein lokaler Sensor ist genauer als ein Wetterdienst.",
+          "outdoor_humidity": "Relative Luftfeuchtigkeit draußen.",
+          "weather": "Wird verwendet, wenn die Sensoren oben fehlen oder nicht verfügbar sind.",
+          "persons": "Empfehlungen werden nur gesendet, wenn mindestens eine dieser Personen zu Hause ist, und verbrauchte Luft zählt nur, solange jemand zu Hause ist. Leer = Zuhause gilt immer als bewohnt.",
+          "heating_entity": "Optional ein input_boolean / switch / binary_sensor / climate, der angibt, ob Heizperiode ist. Ohne ihn wird die Außentemperaturschwelle unten verwendet.",
+          "heating_outdoor_threshold": "Wird verwendet, wenn kein Heizindikator gesetzt ist."
+        }
+      }
+    },
+    "error": {
+      "outdoor_source_required": "Wähle einen Außentemperatur- und Feuchtesensor oder eine Wetter-Entität."
+    }
+  },
+  "config_subentries": {
+    "room": {
+      "initiate_flow": {
+        "user": "Raum hinzufügen",
+        "reconfigure": "Raum bearbeiten"
+      },
+      "entry_type": "Raum",
+      "step": {
+        "user": {
+          "title": "Raum hinzufügen",
+          "description": "Mit Fenstersensoren lernt der Berater, wie schnell dieser Raum die Luft austauscht und abkühlt.",
+          "data": {
+            "name": "Name",
+            "temperature": "Temperatursensor",
+            "humidity": "Feuchtesensor",
+            "co2": "CO₂-Sensor",
+            "windows": "Fenster-/Türsensoren",
+            "climate": "Thermostat",
+            "area": "Bereich",
+            "persons": "Personen für diesen Raum"
+          },
+          "data_description": {
+            "co2": "Optional – ersetzt die Schätzung über die Zeit seit dem letzten Lüften.",
+            "windows": "Optional, aber empfohlen – nötig für das Lernen und die Erinnerung, das Fenster zu schließen.",
+            "climate": "Optional – ist er aus, gilt der Raum als nicht beheizt.",
+            "area": "Optional – ordnet das Raumgerät einem Bereich zu.",
+            "persons": "Optional – z. B. die Personen eines Stockwerks oder Haushalts. Der Raum gilt nur als bewohnt, wenn eine von ihnen zu Hause ist, und Benachrichtigungen gehen nur an ihre Telefone. Leer = Personen aus den allgemeinen Einstellungen."
+          }
+        },
+        "reconfigure": {
+          "title": "Raum bearbeiten",
+          "description": "Mit Fenstersensoren lernt der Berater, wie schnell dieser Raum die Luft austauscht und abkühlt.",
+          "data": {
+            "name": "Name",
+            "temperature": "Temperatursensor",
+            "humidity": "Feuchtesensor",
+            "co2": "CO₂-Sensor",
+            "windows": "Fenster-/Türsensoren",
+            "climate": "Thermostat",
+            "area": "Bereich",
+            "persons": "Personen für diesen Raum"
+          },
+          "data_description": {
+            "co2": "Optional – ersetzt die Schätzung über die Zeit seit dem letzten Lüften.",
+            "windows": "Optional, aber empfohlen – nötig für das Lernen und die Erinnerung, das Fenster zu schließen.",
+            "climate": "Optional – ist er aus, gilt der Raum als nicht beheizt.",
+            "area": "Optional – ordnet das Raumgerät einem Bereich zu.",
+            "persons": "Optional – z. B. die Personen eines Stockwerks oder Haushalts. Der Raum gilt nur als bewohnt, wenn eine von ihnen zu Hause ist, und Benachrichtigungen gehen nur an ihre Telefone. Leer = Personen aus den allgemeinen Einstellungen."
+          }
+        }
+      },
+      "abort": {
+        "reconfigure_successful": "Raum aktualisiert."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Fresh Air Advisor",
+        "description": "Alle Werte haben sinnvolle Standardwerte – ändere nur, was du brauchst.",
+        "sections": {
+          "sources": {
+            "name": "Außenbedingungen",
+            "data": {
+              "outdoor_temperature": "Außentemperatursensor",
+              "outdoor_humidity": "Außenfeuchtesensor",
+              "weather": "Wetter-Entität"
+            },
+            "data_description": {
+              "outdoor_temperature": "Ein lokaler Sensor ist genauer als ein Wetterdienst.",
+              "outdoor_humidity": "Relative Luftfeuchtigkeit draußen.",
+              "weather": "Wird verwendet, wenn die Sensoren oben fehlen oder nicht verfügbar sind."
+            }
+          },
+          "presence": {
+            "name": "Anwesenheit und Heizung",
+            "data": {
+              "persons": "Personen",
+              "heating_entity": "Heizindikator",
+              "heating_outdoor_threshold": "Heizperiode unter Außentemperatur"
+            },
+            "data_description": {
+              "persons": "Empfehlungen werden nur gesendet, wenn mindestens eine dieser Personen zu Hause ist, und verbrauchte Luft zählt nur, solange jemand zu Hause ist. Leer = Zuhause gilt immer als bewohnt.",
+              "heating_entity": "Optional ein input_boolean / switch / binary_sensor / climate, der angibt, ob Heizperiode ist. Ohne ihn wird die Außentemperaturschwelle unten verwendet.",
+              "heating_outdoor_threshold": "Wird verwendet, wenn kein Heizindikator gesetzt ist."
+            }
+          },
+          "notifications": {
+            "name": "Benachrichtigungen",
+            "data": {
+              "notify_persons_at_home": "Telefone der anwesenden Personen benachrichtigen",
+              "notify_services": "Zusätzliche Notify-Dienste",
+              "notify_cooldown": "Mindestabstand zwischen Erinnerungen pro Raum",
+              "quiet_start": "Ruhezeit ab",
+              "quiet_end": "Ruhezeit bis",
+              "notify_types": "Welche Benachrichtigungen senden",
+              "actionable_notifications": "Aktionen in Benachrichtigungen",
+              "language": "Sprache der Benachrichtigungen"
+            },
+            "data_description": {
+              "notify_persons_at_home": "Sendet an die Companion-App der ausgewählten Personen, die gerade zu Hause sind.",
+              "notify_services": "Werden immer benachrichtigt, z. B. notify.familie oder ein Telegram-Notifier. Wird kein Ziel gefunden, entsteht eine dauerhafte Benachrichtigung in HA.",
+              "quiet_start": "Während der Ruhezeit keine Lüftungserinnerungen (Erinnerungen zum Schließen des Fensters kommen trotzdem).",
+              "notify_types": "Nicht angehakte Arten werden nicht gesendet; Entitäten und Ereignisse werden weiter aktualisiert. „Genug gelüftet“ kommt, wenn ein offenes Fenster die empfohlene Zeit erreicht; „Fenster schließen“ kommt später, wenn es noch offen und draußen kalt ist (an alle Personen des Raums, wenn niemand zu Hause ist).",
+              "actionable_notifications": "Fügt Benachrichtigungen der Companion-App die Schaltflächen „Erledigt“ und „1 h später“ hinzu.",
+              "language": "Standard ist die Sprache von Home Assistant."
+            }
+          },
+          "ai": {
+            "name": "KI (optional)",
+            "description": "Mit einer AI-Task-Entität schreibt dein KI-Modell den Benachrichtigungstext. Nur der Text wird generiert – Entscheidung und Zahlen kommen immer vom eingebauten Modell.",
+            "data": {
+              "ai_task_entity": "AI-Task-Entität",
+              "ai_instructions": "Zusätzliche Anweisungen für die KI"
+            },
+            "data_description": {
+              "ai_task_entity": "Leer = nur eingebaute Texte.",
+              "ai_instructions": "Z. B. „Sei verspielt und sprich die Familie mit Namen an.“"
+            }
+          },
+          "tuning": {
+            "name": "Feinabstimmung",
+            "data": {
+              "rh_target": "Zielfeuchte",
+              "rh_high": "Hohe Luftfeuchtigkeit",
+              "rh_low": "Trockene Luft unter",
+              "vent_interval": "Mindestens lüften alle",
+              "need_threshold": "Empfehlen ab Bedarf",
+              "max_temp_drop": "Max. Temperaturabfall beim Heizen",
+              "min_duration": "Minimale Lüftungsdauer",
+              "max_duration": "Maximale Lüftungsdauer",
+              "max_duration_heating": "Maximale Lüftungsdauer beim Heizen",
+              "f_rsi": "Temperaturfaktor der Wände (fRsi)",
+              "comfort_max": "Maximale Komforttemperatur",
+              "cooling_enabled": "Kühlung durch Lüften vorschlagen",
+              "min_open_minutes": "Kürzeste Öffnung, die als Lüften zählt",
+              "auto_detect": "Lüften ohne Fenstersensoren erkennen"
+            },
+            "data_description": {
+              "rh_target": "Feuchte, die du durch Lüften erreichen willst.",
+              "rh_high": "Darüber ist Lüften eindeutig nötig.",
+              "rh_low": "Darunter wird so kurz wie möglich gelüftet.",
+              "vent_interval": "Zählt nur, solange jemand zu Hause ist (wenn kein CO₂-Sensor vorhanden ist).",
+              "need_threshold": "0–100; höher = weniger Empfehlungen.",
+              "max_temp_drop": "Die Lüftungsdauer wird so begrenzt, dass die Raumluft höchstens um diesen Wert abkühlt.",
+              "max_duration": "Außerhalb der Heizperiode.",
+              "f_rsi": "Qualität der kältesten Stelle für das Schimmelrisiko: 0,7 typischer Altbau, 0,8+ gut gedämmt, 0,5 starke Wärmebrücke.",
+              "comfort_max": "Darüber schlägt der Berater Kühlung durch Lüften vor, wenn es draußen kühler ist.",
+              "min_open_minutes": "Kürzere Fensteröffnungen zählen nicht zu „Lüftungen heute“ und setzen die Zeit seit dem letzten Lüften nicht zurück (ihre Minuten zählen trotzdem zu „Lüftungsdauer heute“).",
+              "auto_detect": "Erkennt Lüften an einem schnellen Abfall von Temperatur und Feuchte."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "outdoor_source_required": "Wähle einen Außentemperatur- und Feuchtesensor oder eine Wetter-Entität."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "recommended": {
+        "name": "Lüften empfohlen"
+      },
+      "any_recommended": {
+        "name": "Irgendwo Lüften empfohlen"
+      }
+    },
+    "button": {
+      "mark_ventilated": {
+        "name": "Als gelüftet markieren"
+      }
+    },
+    "sensor": {
+      "need": {
+        "name": "Lüftungsbedarf"
+      },
+      "duration": {
+        "name": "Empfohlene Lüftungsdauer"
+      },
+      "absolute_humidity": {
+        "name": "Absolute Luftfeuchtigkeit"
+      },
+      "dew_point": {
+        "name": "Taupunkt"
+      },
+      "mould_risk": {
+        "name": "Schimmelrisiko (Oberflächenfeuchte)"
+      },
+      "last_ventilated": {
+        "name": "Zuletzt gelüftet"
+      },
+      "airing_time_today": {
+        "name": "Lüftungsdauer heute"
+      },
+      "airings_today": {
+        "name": "Lüftungen heute"
+      },
+      "next_ventilation": {
+        "name": "Nächstes Lüften"
+      },
+      "tau_humidity": {
+        "name": "Gelernte Feuchteaustauschzeit"
+      },
+      "tau_temperature": {
+        "name": "Gelernte Abkühlzeit"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Absolute Außenfeuchte"
+      },
+      "advice": {
+        "name": "Empfehlung"
+      }
+    },
+    "switch": {
+      "notifications": {
+        "name": "Benachrichtigungen"
+      }
+    }
+  },
+  "services": {
+    "snooze": {
+      "name": "Schlummern",
+      "description": "Unterdrückt Lüftungserinnerungen für die gewählten Räume.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitäten",
+          "description": "Beliebige Entität eines Raums (oder des Hausgeräts für alle Räume). Leer = alle Räume."
+        },
+        "minutes": {
+          "name": "Minuten",
+          "description": "0 hebt das Schlummern auf."
+        }
+      }
+    },
+    "mark_ventilated": {
+      "name": "Als gelüftet markieren",
+      "description": "Teilt dem Berater mit, dass die gewählten Räume gerade gelüftet wurden.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitäten",
+          "description": "Beliebige Entität eines Raums (oder des Hausgeräts für alle Räume). Leer = alle Räume."
+        }
+      }
+    },
+    "reset_learning": {
+      "name": "Gelerntes zurücksetzen",
+      "description": "Vergisst, was für die gewählten Räume gelernt wurde.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitäten",
+          "description": "Beliebige Entität eines Raums (oder des Hausgeräts für alle Räume). Leer = alle Räume."
+        }
+      }
+    },
+    "evaluate": {
+      "name": "Jetzt auswerten",
+      "description": "Wertet alle Räume sofort neu aus.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitäten",
+          "description": "Beliebige Entität eines Raums (oder des Hausgeräts für alle Räume). Leer = alle Räume."
+        },
+        "notify": {
+          "name": "Benachrichtigen",
+          "description": "Erinnerungsabstand ignorieren und benachrichtigen, wenn Lüften empfohlen ist."
+        }
+      }
+    }
+  },
+  "selector": {
+    "notify_types": {
+      "options": {
+        "recommendation": "Zeit zu lüften (welche Räume und wie lange)",
+        "aired_enough": "Genug gelüftet – du kannst das Fenster schließen",
+        "close_window": "Fenster zu lange offen – schließ es"
+      }
+    }
+  }
+}

@@ -1,0 +1,310 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Fresh Air Advisor",
+        "description": "Válaszd ki, honnan származzanak a kültéri adatok, és kik laknak itt. A helyiségeket utána a **Helyiség hozzáadása** gombbal adhatod hozzá; minden más a beállításokban hangolható.",
+        "data": {
+          "name": "Név",
+          "outdoor_temperature": "Kültéri hőmérséklet-érzékelő",
+          "outdoor_humidity": "Kültéri páratartalom-érzékelő",
+          "weather": "Időjárás-entitás",
+          "persons": "Személyek",
+          "heating_entity": "Fűtésjelző",
+          "heating_outdoor_threshold": "Fűtési szezon e kültéri hőmérséklet alatt"
+        },
+        "data_description": {
+          "outdoor_temperature": "Egy helyi érzékelő pontosabb, mint egy időjárás-szolgáltatás.",
+          "outdoor_humidity": "Kültéri relatív páratartalom.",
+          "weather": "Akkor használja, ha a fenti érzékelők hiányoznak vagy nem elérhetők.",
+          "persons": "Javaslatok csak akkor érkeznek, ha legalább egyikük otthon van, és az elhasznált levegő is csak akkor gyűlik, ha valaki otthon van. Üresen hagyva az otthon mindig lakottnak számít.",
+          "heating_entity": "Opcionális input_boolean / switch / binary_sensor / climate, amely jelzi, hogy fűtési szezon van-e. Nélküle az alábbi kültéri hőmérséklet-küszöböt használja.",
+          "heating_outdoor_threshold": "Akkor használja, ha nincs fűtésjelző beállítva."
+        }
+      }
+    },
+    "error": {
+      "outdoor_source_required": "Válassz kültéri hőmérséklet- és páratartalom-érzékelőt, vagy egy időjárás-entitást."
+    }
+  },
+  "config_subentries": {
+    "room": {
+      "initiate_flow": {
+        "user": "Helyiség hozzáadása",
+        "reconfigure": "Helyiség szerkesztése"
+      },
+      "entry_type": "Helyiség",
+      "step": {
+        "user": {
+          "title": "Helyiség hozzáadása",
+          "description": "Az ablakérzékelők segítségével a tanácsadó megtanulja, milyen gyorsan cserélődik a levegő és hűl ki ez a helyiség.",
+          "data": {
+            "name": "Név",
+            "temperature": "Hőmérséklet-érzékelő",
+            "humidity": "Páratartalom-érzékelő",
+            "co2": "CO₂-érzékelő",
+            "windows": "Ablak- / ajtóérzékelők",
+            "climate": "Termosztát",
+            "area": "Terület",
+            "persons": "A helyiség személyei"
+          },
+          "data_description": {
+            "co2": "Opcionális – a legutóbbi szellőztetés óta eltelt időn alapuló becslést váltja ki.",
+            "windows": "Opcionális, de ajánlott – a tanuláshoz és az ablakbezárási emlékeztetőkhöz szükséges.",
+            "climate": "Opcionális – ha ki van kapcsolva, a helyiség nem számít fűtöttnek.",
+            "area": "Opcionális – a helyiség eszközét egy területhez rendeli.",
+            "persons": "Opcionális – pl. egy emelet vagy háztartás lakói. A helyiség csak akkor számít lakottnak, ha közülük valaki otthon van, és az értesítései csak az ő telefonjukra mennek. Üres = az általános beállítások személyei."
+          }
+        },
+        "reconfigure": {
+          "title": "Helyiség szerkesztése",
+          "description": "Az ablakérzékelők segítségével a tanácsadó megtanulja, milyen gyorsan cserélődik a levegő és hűl ki ez a helyiség.",
+          "data": {
+            "name": "Név",
+            "temperature": "Hőmérséklet-érzékelő",
+            "humidity": "Páratartalom-érzékelő",
+            "co2": "CO₂-érzékelő",
+            "windows": "Ablak- / ajtóérzékelők",
+            "climate": "Termosztát",
+            "area": "Terület",
+            "persons": "A helyiség személyei"
+          },
+          "data_description": {
+            "co2": "Opcionális – a legutóbbi szellőztetés óta eltelt időn alapuló becslést váltja ki.",
+            "windows": "Opcionális, de ajánlott – a tanuláshoz és az ablakbezárási emlékeztetőkhöz szükséges.",
+            "climate": "Opcionális – ha ki van kapcsolva, a helyiség nem számít fűtöttnek.",
+            "area": "Opcionális – a helyiség eszközét egy területhez rendeli.",
+            "persons": "Opcionális – pl. egy emelet vagy háztartás lakói. A helyiség csak akkor számít lakottnak, ha közülük valaki otthon van, és az értesítései csak az ő telefonjukra mennek. Üres = az általános beállítások személyei."
+          }
+        }
+      },
+      "abort": {
+        "reconfigure_successful": "Helyiség frissítve."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Fresh Air Advisor",
+        "description": "Minden értéknek ésszerű alapértelmezése van – csak azt módosítsd, amire szükséged van.",
+        "sections": {
+          "sources": {
+            "name": "Kültéri viszonyok",
+            "data": {
+              "outdoor_temperature": "Kültéri hőmérséklet-érzékelő",
+              "outdoor_humidity": "Kültéri páratartalom-érzékelő",
+              "weather": "Időjárás-entitás"
+            },
+            "data_description": {
+              "outdoor_temperature": "Egy helyi érzékelő pontosabb, mint egy időjárás-szolgáltatás.",
+              "outdoor_humidity": "Kültéri relatív páratartalom.",
+              "weather": "Akkor használja, ha a fenti érzékelők hiányoznak vagy nem elérhetők."
+            }
+          },
+          "presence": {
+            "name": "Jelenlét és fűtés",
+            "data": {
+              "persons": "Személyek",
+              "heating_entity": "Fűtésjelző",
+              "heating_outdoor_threshold": "Fűtési szezon e kültéri hőmérséklet alatt"
+            },
+            "data_description": {
+              "persons": "Javaslatok csak akkor érkeznek, ha legalább egyikük otthon van, és az elhasznált levegő is csak akkor gyűlik, ha valaki otthon van. Üresen hagyva az otthon mindig lakottnak számít.",
+              "heating_entity": "Opcionális input_boolean / switch / binary_sensor / climate, amely jelzi, hogy fűtési szezon van-e. Nélküle az alábbi kültéri hőmérséklet-küszöböt használja.",
+              "heating_outdoor_threshold": "Akkor használja, ha nincs fűtésjelző beállítva."
+            }
+          },
+          "notifications": {
+            "name": "Értesítések",
+            "data": {
+              "notify_persons_at_home": "Az otthon lévők telefonjának értesítése",
+              "notify_services": "További notify szolgáltatások",
+              "notify_cooldown": "Emlékeztetők közötti minimális idő helyiségenként",
+              "quiet_start": "Csendes időszak kezdete",
+              "quiet_end": "Csendes időszak vége",
+              "notify_types": "Küldendő értesítések",
+              "actionable_notifications": "Gombok az értesítésben",
+              "language": "Értesítések nyelve"
+            },
+            "data_description": {
+              "notify_persons_at_home": "A kiválasztott, éppen otthon lévő személyek Companion alkalmazásába küldi.",
+              "notify_services": "Mindig értesülnek, pl. notify.csalad vagy egy Telegram-értesítő. Ha nincs címzett, állandó értesítés jön létre a HA-ban.",
+              "quiet_start": "A csendes időszakban nincs szellőztetési emlékeztető (az ablakbezárási emlékeztetők ilyenkor is mennek).",
+              "notify_types": "A nem bejelölt fajták nem kerülnek kiküldésre; az entitások és események továbbra is frissülnek. A „Kiszellőztetve” akkor érkezik, amikor a nyitott ablak eléri a javasolt időt; a „Csukd be az ablakot” később, ha még mindig nyitva van és kint hideg van (ha senki sincs otthon, a helyiség minden személyének).",
+              "actionable_notifications": "„Kész” és „Halasztás 1 órára” gombokat ad a Companion alkalmazás értesítéseihez.",
+              "language": "Alapértelmezés szerint a Home Assistant nyelve."
+            }
+          },
+          "ai": {
+            "name": "MI (opcionális)",
+            "description": "AI Task entitással az értesítés szövegét a MI-modelled írja. Csak a szöveg generált – a döntés és a számok mindig a beépített modelltől származnak.",
+            "data": {
+              "ai_task_entity": "AI Task entitás",
+              "ai_instructions": "További utasítások a MI-nek"
+            },
+            "data_description": {
+              "ai_task_entity": "Üresen hagyva csak a beépített szövegeket használja.",
+              "ai_instructions": "Pl. „Légy játékos, szólítsd a családot a nevükön.”"
+            }
+          },
+          "tuning": {
+            "name": "Finomhangolás",
+            "data": {
+              "rh_target": "Cél-páratartalom",
+              "rh_high": "Magas páratartalom",
+              "rh_low": "Száraz levegő ez alatt",
+              "vent_interval": "Szellőztess legalább ennyi időnként",
+              "need_threshold": "Javaslat ettől a szükségességtől",
+              "max_temp_drop": "Max. hőmérséklet-csökkenés fűtés közben",
+              "min_duration": "Minimális szellőztetési idő",
+              "max_duration": "Maximális szellőztetési idő",
+              "max_duration_heating": "Maximális szellőztetési idő fűtés közben",
+              "f_rsi": "Falak hőmérsékleti tényezője (fRsi)",
+              "comfort_max": "Komfort-hőmérséklet felső határa",
+              "cooling_enabled": "Szellőztetéses hűtés javaslata",
+              "min_open_minutes": "Szellőztetésnek számító legrövidebb nyitás",
+              "auto_detect": "Szellőztetés felismerése ablakérzékelők nélkül"
+            },
+            "data_description": {
+              "rh_target": "A szellőztetéssel elérni kívánt páratartalom.",
+              "rh_high": "E fölött egyértelműen szellőztetni kell.",
+              "rh_low": "E alatt a szellőztetés a lehető legrövidebb.",
+              "vent_interval": "Csak akkor számít, ha valaki otthon van (ha nincs CO₂-érzékelő).",
+              "need_threshold": "0–100; magasabb = kevesebb javaslat.",
+              "max_temp_drop": "A szellőztetési idő úgy rövidül, hogy a helyiség levegője legfeljebb ennyivel hűljön le.",
+              "max_duration": "A fűtési szezonon kívül.",
+              "f_rsi": "A leghidegebb felület minősége a penészkockázathoz: 0,7 átlagos régebbi ház, 0,8+ jól szigetelt, 0,5 erős hőhíd.",
+              "comfort_max": "E fölött a tanácsadó szellőztetéses hűtést javasol, ha kint hűvösebb van.",
+              "min_open_minutes": "A rövidebb ablaknyitások nem számítanak bele a „Mai szellőztetések” számába, és nem nullázzák a legutóbbi szellőztetés óta eltelt időt (perceik azért beleszámítanak a „Mai szellőztetési időbe”).",
+              "auto_detect": "A hőmérséklet és a páratartalom gyors csökkenéséből ismeri fel a szellőztetést."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "outdoor_source_required": "Válassz kültéri hőmérséklet- és páratartalom-érzékelőt, vagy egy időjárás-entitást."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "recommended": {
+        "name": "Szellőztetés javasolt"
+      },
+      "any_recommended": {
+        "name": "Valahol szellőztetés javasolt"
+      }
+    },
+    "button": {
+      "mark_ventilated": {
+        "name": "Kiszellőztetve"
+      }
+    },
+    "sensor": {
+      "need": {
+        "name": "Szellőztetési igény"
+      },
+      "duration": {
+        "name": "Javasolt szellőztetési idő"
+      },
+      "absolute_humidity": {
+        "name": "Abszolút páratartalom"
+      },
+      "dew_point": {
+        "name": "Harmatpont"
+      },
+      "mould_risk": {
+        "name": "Penészkockázat (felületi páratartalom)"
+      },
+      "last_ventilated": {
+        "name": "Utoljára szellőztetve"
+      },
+      "airing_time_today": {
+        "name": "Mai szellőztetési idő"
+      },
+      "airings_today": {
+        "name": "Mai szellőztetések"
+      },
+      "next_ventilation": {
+        "name": "Következő szellőztetés"
+      },
+      "tau_humidity": {
+        "name": "Tanult páracsere-idő"
+      },
+      "tau_temperature": {
+        "name": "Tanult lehűlési idő"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Kültéri abszolút páratartalom"
+      },
+      "advice": {
+        "name": "Javaslat"
+      }
+    },
+    "switch": {
+      "notifications": {
+        "name": "Értesítések"
+      }
+    }
+  },
+  "services": {
+    "snooze": {
+      "name": "Halasztás",
+      "description": "Szünetelteti a szellőztetési emlékeztetőket a kiválasztott helyiségekben.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitások",
+          "description": "Egy helyiség bármely entitása (vagy az egész ház eszközéé az összes helyiséghez). Üres = minden helyiség."
+        },
+        "minutes": {
+          "name": "Percek",
+          "description": "A 0 megszünteti a halasztást."
+        }
+      }
+    },
+    "mark_ventilated": {
+      "name": "Kiszellőztetve",
+      "description": "Jelzi a tanácsadónak, hogy a kiválasztott helyiségeket épp kiszellőztették.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitások",
+          "description": "Egy helyiség bármely entitása (vagy az egész ház eszközéé az összes helyiséghez). Üres = minden helyiség."
+        }
+      }
+    },
+    "reset_learning": {
+      "name": "Tanultak törlése",
+      "description": "Elfelejti, amit a kiválasztott helyiségekről tanult.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitások",
+          "description": "Egy helyiség bármely entitása (vagy az egész ház eszközéé az összes helyiséghez). Üres = minden helyiség."
+        }
+      }
+    },
+    "evaluate": {
+      "name": "Kiértékelés most",
+      "description": "Azonnal újraértékeli az összes helyiséget.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitások",
+          "description": "Egy helyiség bármely entitása (vagy az egész ház eszközéé az összes helyiséghez). Üres = minden helyiség."
+        },
+        "notify": {
+          "name": "Értesítés",
+          "description": "Az emlékeztetők közötti időt figyelmen kívül hagyva értesítést küld, ha szellőztetés javasolt."
+        }
+      }
+    }
+  },
+  "selector": {
+    "notify_types": {
+      "options": {
+        "recommendation": "Ideje szellőztetni (melyik helyiséget és meddig)",
+        "aired_enough": "Kiszellőztetve – becsukhatod az ablakot",
+        "close_window": "Túl sokáig nyitva az ablak – csukd be"
+      }
+    }
+  }
+}

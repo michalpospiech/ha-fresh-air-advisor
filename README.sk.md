@@ -2,7 +2,7 @@
 
 ![Fresh Air Advisor](https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/hero.png)
 
-🇬🇧 [English](README.md) · 🇨🇿 [Čeština](README.cs.md) · 🇸🇰 **Slovenčina** · 🇵🇱 [Polski](README.pl.md)
+🇬🇧 [English](README.md) · 🇨🇿 [Čeština](README.cs.md) · 🇸🇰 **Slovenčina** · 🇵🇱 [Polski](README.pl.md) · 🇩🇪 [Deutsch](README.de.md) · 🇭🇺 [Magyar](README.hu.md)
 
 Povie ti, **kedy** a **ktorú miestnosť** vyvetrať a **na ako dlho**, aby ti počas kúrenia nevychladol byt.
 Stačia senzory teploty a vlhkosti, ktoré už máš. Senzory CO₂ a okenné kontakty výsledky zlepšia, ale nie sú nutné.

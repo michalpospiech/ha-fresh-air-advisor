@@ -1,0 +1,47 @@
+# Szellőztetési tanácsadó Home Assistanthoz
+
+![Fresh Air Advisor](https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/hero.png)
+
+🇬🇧 [English](README.md) · 🇨🇿 [Čeština](README.cs.md) · 🇸🇰 [Slovenčina](README.sk.md) · 🇵🇱 [Polski](README.pl.md) · 🇩🇪 [Deutsch](README.de.md) · 🇭🇺 **Magyar**
+
+Megmondja, **mikor**, **melyik helyiséget** és **mennyi ideig** szellőztesd, hogy fűtés közben ne hűljön ki a lakás.
+Elegendők a meglévő hőmérséklet- és páratartalom-érzékelőid. A CO₂-érzékelők és ablakérzékelők javítják az eredményt, de nem kötelezők.
+
+- 💧 **Fizika, nem találgatás.** Az *abszolút* páratartalmat hasonlítja össze bent és kint, így soha nem javasol szellőztetést, ha kint párásabb van.
+- 🍄 **Penészkockázat.** Megbecsüli a relatív páratartalmat a fal leghidegebb pontján (fRsi hőmérsékleti tényező, EN ISO 13788).
+- 🫁 **Elhasznált levegő.** Ha van CO₂-érzékelőd, azt használja. Egyébként azt számolja, mennyi ideig volt otthon valaki a legutóbbi szellőztetés óta.
+- 🔥 **Kíméli a fűtést.** A lökésszerű szellőztetést úgy korlátozza, hogy a helyiség levegője legfeljebb a beállított értékkel hűljön le (alapértelmezés 2 °C). Ha télen száraz a levegő, csak röviden szellőztet a levegőcseréhez.
+- 🏠 **Jelenlét.** Kiválasztod a fontos személyeket. Az emlékeztetők csak az otthon lévők telefonjára mennek, az elhasznált levegő pedig csak akkor gyűlik, ha valaki otthon van. Egy helyiségnek saját személyei is lehetnek, pl. egy emelet vagy háztartás.
+- 🎓 **Tanul.** Minden ablaknyitásból megtanulja, milyen gyorsan cserélődik a levegő és hűl ki a helyiség. Azt is figyeli, milyen gyorsan nő a páratartalom, és ebből számolja a szellőztetési időt és a következő szellőztetést.
+- 🪟 **Nyitott ablaknál.** *Kiszellőztetve* értesítés, amikor az ablak eléri a javasolt időt, és *Csukd be az ablakot* emlékeztető, ha télen jóval tovább nyitva marad. Ha senki sincs otthon, a helyiség minden személye megkapja.
+- 📊 **Statisztika.** Mai szellőztetési idő és szellőztetések száma minden helyiségben, hosszú távú előzményekkel a HA-ban.
+- 🤖 **Opcionális MI.** Válassz bármilyen [AI Task](https://www.home-assistant.io/integrations/ai_task/) entitást (OpenAI, Google, Ollama…), és az írja meg az értesítés szövegét. A döntés és a számok mindig a beépített modelltől származnak.
+- 📱 **Értesítések választás szerint** (ideje szellőztetni / kiszellőztetve / csukd be az ablakot), *Kész* és *Halasztás 1 órára* gombokkal, csendes időszakkal, emlékeztetési szünettel és kapcsolóval.
+
+## Képernyőképek
+
+| Helyiség eszköze | Értesítések | Helyiség beállítása |
+|---|---|---|
+| <img src="https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/room.png" alt="Helyiség eszköze" width="420"> | <img src="https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/options.png" alt="Értesítések" width="260"> | <img src="https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/add-room.png" alt="Helyiség beállítása" width="260"> |
+
+## Telepítés
+
+**Home Assistant 2026.11+ (Marketplace):** *Beállítások → Marketplace → Hozzáadás hivatkozásból* → `https://github.com/michalpospiech/ha-fresh-air-advisor`, telepítsd a **Fresh Air Advisor**-t, és menj végig a beállításon.
+
+**Régebbi verziók HACS-szal:** HACS → ⋮ → *Egyéni tárolók* → a fenti cím, kategória *Integráció*, telepítés, HA újraindítása, majd *Beállítások → Eszközök és szolgáltatások → Integráció hozzáadása → Fresh Air Advisor*.
+
+Ezután az integráció kártyáján a **Helyiség hozzáadása** gombbal add hozzá az összes helyiséget. Home Assistant 2025.9 vagy újabb szükséges.
+
+## Beállítás
+
+**Emeletek / háztartások:** a helyiségeknél töltsd ki **A helyiség személyei** mezőt (pl. emelet = egyik család, földszint = másik). A helyiség ekkor csak akkor számít lakottnak, ha közülük valaki otthon van, és az emlékeztetők, a *Kész*/*Halasztás* gombok és az ablakbezárási emlékeztetők csak az ő telefonjukra mennek. A további notify szolgáltatások minden helyiséget megkapnak. Ha háztartásonként eltérő csendes időszakot vagy küszöböket szeretnél, add hozzá az integrációt kétszer.
+
+**Fűtési szezon:** vagy egy saját entitás (`input_boolean`, kapcsoló vagy `climate`, amelynek módja nem `off`), vagy a küszöb alatti kültéri hőmérséklet (alapértelmezés 14 °C). Ne a kazán napközben ki-be kapcsoló entitását használd. Az `off` állású termosztáttal rendelkező helyiség nem számít fűtöttnek.
+
+**Ablakérzékelők:** csak ablakok és kültéri ajtók érzékelőit add meg, belső ajtókét ne. A beállított minimumnál (alapértelmezés 1 perc) rövidebb nyitás nem számít szellőztetésnek.
+
+## Frissítések
+
+Az új verziók GitHub Release-ként jelennek meg; a Marketplace (vagy a HACS) megtalálja őket, a HA pedig a *Beállítások → Frissítések* alatt kínálja fel. Tesztverziókat (`b`/`rc`) csak bekapcsolt *Pre-release* kapcsolóval kapsz. A változások a [CHANGELOG.md](CHANGELOG.md) fájlban vannak.
+
+Az entitások, szolgáltatások, események és a számítás leírása az [angol README-ben](README.md) található.

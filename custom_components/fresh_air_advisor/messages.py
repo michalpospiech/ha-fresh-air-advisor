@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-LANGUAGES = ("cs", "sk", "pl", "en")
+LANGUAGES = ("cs", "sk", "pl", "de", "hu", "en")
 
 REASONS: dict[str, dict[str, str]] = {
     "humidity_high": {

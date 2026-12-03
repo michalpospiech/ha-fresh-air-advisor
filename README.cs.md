@@ -2,7 +2,7 @@
 
 ![Fresh Air Advisor](https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/hero.png)
 
-🇬🇧 [English](README.md) · 🇨🇿 **Čeština** · 🇸🇰 [Slovenčina](README.sk.md) · 🇵🇱 [Polski](README.pl.md)
+🇬🇧 [English](README.md) · 🇨🇿 **Čeština** · 🇸🇰 [Slovenčina](README.sk.md) · 🇵🇱 [Polski](README.pl.md) · 🇩🇪 [Deutsch](README.de.md) · 🇭🇺 [Magyar](README.hu.md)
 
 Řekne ti, **kdy** a **kterou místnost** vyvětrat a **na jak dlouho**, aby ti během topení nevychladl byt.
 Stačí čidla teploty a vlhkosti, která už máš. CO₂ čidla a okenní kontakty výsledky zlepší, ale nejsou nutné.

@@ -1,0 +1,47 @@
+# Lüftungsberater für Home Assistant
+
+![Fresh Air Advisor](https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/hero.png)
+
+🇬🇧 [English](README.md) · 🇨🇿 [Čeština](README.cs.md) · 🇸🇰 [Slovenčina](README.sk.md) · 🇵🇱 [Polski](README.pl.md) · 🇩🇪 **Deutsch** · 🇭🇺 [Magyar](README.hu.md)
+
+Sagt dir, **wann** du **welchen Raum** **wie lange** lüften solltest – ohne dass die Wohnung beim Heizen auskühlt.
+Es genügen die Temperatur- und Feuchtesensoren, die du schon hast. CO₂-Sensoren und Fensterkontakte verbessern die Ergebnisse, sind aber nicht nötig.
+
+- 💧 **Physik statt Raten.** Vergleicht die *absolute* Feuchte drinnen und draußen und empfiehlt deshalb nie zu lüften, wenn es draußen feuchter ist.
+- 🍄 **Schimmelrisiko.** Schätzt die relative Feuchte an der kältesten Wandstelle (Temperaturfaktor fRsi nach EN ISO 13788).
+- 🫁 **Verbrauchte Luft.** Mit CO₂-Sensor richtet er sich danach. Sonst zählt er, wie lange seit dem letzten Lüften jemand zu Hause war.
+- 🔥 **Heizungsfreundlich.** Stoßlüften wird so begrenzt, dass die Raumluft höchstens um den eingestellten Wert abkühlt (Standard 2 °C). Ist die Luft im Winter trocken, wird nur kurz für den Luftaustausch gelüftet.
+- 🏠 **Anwesenheit.** Du wählst die Personen, auf die es ankommt. Erinnerungen gehen nur an die Telefone der Anwesenden, und verbrauchte Luft zählt nur, solange jemand zu Hause ist. Ein Raum kann eigene Personen haben, z. B. ein Stockwerk oder Haushalt.
+- 🎓 **Lernt dazu.** Aus jeder Fensteröffnung lernt er, wie schnell der Raum die Luft austauscht und abkühlt. Er verfolgt auch, wie schnell die Feuchte steigt, und berechnet danach Lüftungsdauer und nächstes Lüften.
+- 🪟 **Bei offenem Fenster.** Hinweis *Genug gelüftet*, wenn das Fenster die empfohlene Zeit erreicht, und Erinnerung *Fenster schließen*, wenn es im Winter deutlich länger offen bleibt. Ist niemand zu Hause, bekommen sie alle Personen des Raums.
+- 📊 **Statistik.** Lüftungsdauer und Anzahl der Lüftungen heute für jeden Raum, mit Langzeitverlauf in HA.
+- 🤖 **Optional KI.** Wähle eine beliebige [AI-Task](https://www.home-assistant.io/integrations/ai_task/)-Entität (OpenAI, Google, Ollama…), und sie schreibt den Benachrichtigungstext. Entscheidung und Zahlen kommen immer vom eingebauten Modell.
+- 📱 **Benachrichtigungen nach Wahl** (Zeit zu lüften / genug gelüftet / Fenster schließen), mit den Schaltflächen *Erledigt* und *1 h später*, Ruhezeit, Erinnerungsabstand und Schalter.
+
+## Screenshots
+
+| Raumgerät | Benachrichtigungen | Raum einrichten |
+|---|---|---|
+| <img src="https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/room.png" alt="Raumgerät" width="420"> | <img src="https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/options.png" alt="Benachrichtigungen" width="260"> | <img src="https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/add-room.png" alt="Raum einrichten" width="260"> |
+
+## Installation
+
+**Home Assistant 2026.11+ (Marketplace):** *Einstellungen → Marketplace → Über Link hinzufügen* → `https://github.com/michalpospiech/ha-fresh-air-advisor`, **Fresh Air Advisor** installieren und die Einrichtung durchgehen.
+
+**Ältere Versionen mit HACS:** HACS → ⋮ → *Benutzerdefinierte Repositories* → obige Adresse, Kategorie *Integration*, installieren, HA neu starten, dann *Einstellungen → Geräte & Dienste → Integration hinzufügen → Fresh Air Advisor*.
+
+Danach auf der Integrationskarte mit **Raum hinzufügen** alle Räume hinzufügen. Benötigt Home Assistant 2025.9 oder neuer.
+
+## Einrichtung
+
+**Stockwerke / Haushalte:** Trage bei den Räumen **Personen für diesen Raum** ein (z. B. Obergeschoss = eine Familie, Erdgeschoss = eine andere). Der Raum gilt dann nur als bewohnt, wenn eine von ihnen zu Hause ist, und Erinnerungen, die Schaltflächen *Erledigt*/*1 h später* sowie Schließ-Erinnerungen gehen nur an ihre Telefone. Zusätzliche Notify-Dienste erhalten alle Räume. Für unterschiedliche Ruhezeiten oder Schwellen pro Haushalt die Integration zweimal hinzufügen.
+
+**Heizperiode:** entweder eine eigene Entität (`input_boolean`, Schalter oder `climate`, dessen Modus nicht `off` ist) oder die Außentemperatur unter einer Schwelle (Standard 14 °C). Verwende nicht die Kessel-Entität, die tagsüber an- und ausgeht. Ein Raum mit Thermostat auf `off` gilt als nicht beheizt.
+
+**Fenstersensoren:** nur Sensoren von Fenstern und Außentüren verwenden, keine Innentüren. Öffnungen kürzer als das eingestellte Minimum (Standard 1 min) zählen nicht als Lüften.
+
+## Updates
+
+Neue Versionen erscheinen als GitHub Releases; der Marketplace (oder HACS) findet sie und HA bietet sie unter *Einstellungen → Updates* an. Testversionen (`b`/`rc`) gibt es nur mit eingeschaltetem *Pre-release*-Schalter. Änderungen stehen im [CHANGELOG.md](CHANGELOG.md).
+
+Entitäten, Dienste, Ereignisse und die Berechnung sind im [englischen README](README.md) beschrieben.
