@@ -2,7 +2,7 @@
 
 ![Fresh Air Advisor](https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/hero.png)
 
-🇬🇧 [English](README.md) · 🇨🇿 [Čeština](README.cs.md) · 🇸🇰 [Slovenčina](README.sk.md) · 🇵🇱 [Polski](README.pl.md) · 🇩🇪 [Deutsch](README.de.md) · 🇭🇺 **Magyar**
+🇬🇧 [English](README.md) · 🇨🇿 [Čeština](README.cs.md) · 🇸🇰 [Slovenčina](README.sk.md) · 🇵🇱 [Polski](README.pl.md) · 🇩🇪 [Deutsch](README.de.md) · 🇭🇺 **Magyar** · 🇮🇹 [Italiano](README.it.md)
 
 Megmondja, **mikor**, **melyik helyiséget** és **mennyi ideig** szellőztesd, hogy fűtés közben ne hűljön ki a lakás.
 Elegendők a meglévő hőmérséklet- és páratartalom-érzékelőid. A CO₂-érzékelők és ablakérzékelők javítják az eredményt, de nem kötelezők.

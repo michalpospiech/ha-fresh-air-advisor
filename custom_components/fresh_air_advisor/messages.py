@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-LANGUAGES = ("cs", "sk", "pl", "de", "hu", "en")
+LANGUAGES = ("cs", "sk", "pl", "de", "hu", "it", "en")
 
 REASONS: dict[str, dict[str, str]] = {
     "humidity_high": {
@@ -13,6 +13,7 @@ REASONS: dict[str, dict[str, str]] = {
         "pl": "wysoka wilgotność",
         "de": "hohe Luftfeuchtigkeit",
         "hu": "magas páratartalom",
+        "it": "umidità alta",
         "en": "high humidity",
     },
     "mould_risk": {
@@ -21,6 +22,7 @@ REASONS: dict[str, dict[str, str]] = {
         "pl": "ryzyko pleśni przy zimnych ścianach",
         "de": "Schimmelrisiko an kalten Wänden",
         "hu": "penészkockázat a hideg falaknál",
+        "it": "rischio di muffa sulle pareti fredde",
         "en": "mould risk on cold surfaces",
     },
     "co2_high": {
@@ -29,6 +31,7 @@ REASONS: dict[str, dict[str, str]] = {
         "pl": "wysokie CO₂",
         "de": "hohes CO₂",
         "hu": "magas CO₂",
+        "it": "CO₂ alta",
         "en": "high CO₂",
     },
     "stale_air": {
@@ -37,6 +40,7 @@ REASONS: dict[str, dict[str, str]] = {
         "pl": "dawno nie wietrzono",
         "de": "lange nicht gelüftet",
         "hu": "régóta nem volt szellőztetve",
+        "it": "non si arieggia da tempo",
         "en": "not aired for a long time",
     },
     "cooling": {
@@ -45,6 +49,7 @@ REASONS: dict[str, dict[str, str]] = {
         "pl": "na zewnątrz jest chłodniej, schłodzisz mieszkanie",
         "de": "draußen ist es kühler, die Wohnung kühlt ab",
         "hu": "kint hűvösebb van, lehűtheted a lakást",
+        "it": "fuori è più fresco, rinfreschi la casa",
         "en": "free cooling, it is cooler outside",
     },
     "air_dry_keep_short": {
@@ -53,6 +58,7 @@ REASONS: dict[str, dict[str, str]] = {
         "pl": "powietrze jest suche, wietrz krótko",
         "de": "die Luft ist trocken, kurz lüften",
         "hu": "száraz a levegő, szellőztess röviden",
+        "it": "l'aria è secca, arieggia poco",
         "en": "air is dry, keep it short",
     },
     "outside_too_humid": {
@@ -61,6 +67,7 @@ REASONS: dict[str, dict[str, str]] = {
         "pl": "na zewnątrz jest wilgotniej, wietrzenie nie pomoże",
         "de": "draußen ist es feuchter, Lüften hilft nicht",
         "hu": "kint párásabb van, a szellőztetés nem segít",
+        "it": "fuori è più umido, arieggiare non serve",
         "en": "outside is more humid, airing won't help",
     },
 }
@@ -140,6 +147,21 @@ TEXTS: dict[str, dict[str, str]] = {
         "done": "Kész",
         "snooze": "Halasztás 1 órára",
         "ai_language": "in Hungarian",
+    },
+    "it": {
+        "rec_title": "È ora di arieggiare 🌬️",
+        "via": " + lascia la porta aperta: {rooms}",
+        "rec_line": "{room}: {minutes} min a finestra spalancata ({why})",
+        "rec_default_why": "ricambio d'aria",
+        "outside": "Fuori {t} °C.",
+        "drop": " La temperatura dovrebbe scendere solo di circa {drop} °C.",
+        "close_title": "Chiudi la finestra 🪟",
+        "close_body": "{room}: la finestra è aperta da {open} min (ne bastavano {rec}). Fuori {t} °C.",
+        "enough_title": "Arieggiato ✅",
+        "enough_body": "{room}: la finestra è aperta da {open} min, basta così. Puoi chiuderla.",
+        "done": "Fatto",
+        "snooze": "Rimanda di 1 h",
+        "ai_language": "in Italian",
     },
     "en": {
         "rec_title": "Time to air out 🌬️",

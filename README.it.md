@@ -1,0 +1,49 @@
+# Consulente di aerazione per Home Assistant
+
+![Fresh Air Advisor](https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/hero.png)
+
+🇬🇧 [English](README.md) · 🇨🇿 [Čeština](README.cs.md) · 🇸🇰 [Slovenčina](README.sk.md) · 🇵🇱 [Polski](README.pl.md) · 🇩🇪 [Deutsch](README.de.md) · 🇭🇺 [Magyar](README.hu.md) · 🇮🇹 **Italiano**
+
+Ti dice **quando** arieggiare **quale stanza** e **per quanto tempo**, senza raffreddare la casa mentre il riscaldamento è acceso.
+Bastano i sensori di temperatura e umidità che hai già. Sensori di CO₂ e contatti delle finestre migliorano i risultati, ma non sono necessari.
+
+- 💧 **Fisica, non tentativi.** Confronta l'umidità *assoluta* dentro e fuori, quindi non consiglia mai di arieggiare quando fuori è più umido.
+- 🍄 **Rischio di muffa.** Stima l'umidità relativa nel punto più freddo della parete (fattore di temperatura fRsi secondo EN ISO 13788).
+- 🫁 **Aria viziata.** Se hai un sensore di CO₂ lo usa. Altrimenti conta per quanto tempo qualcuno è stato in casa dall'ultima aerazione.
+- 🔥 **Amico del riscaldamento.** L'aerazione a finestre spalancate viene limitata in modo che l'aria della stanza si raffreddi al massimo del valore impostato (predefinito 2 °C). Se d'inverno l'aria è secca, arieggia solo brevemente per il ricambio d'aria.
+- 🏠 **Presenza.** Scegli le persone che contano. I promemoria vanno solo ai telefoni di chi è in casa, e l'aria viziata si accumula solo quando c'è qualcuno. Una stanza può avere persone proprie, ad es. un piano o un nucleo familiare.
+- 🎓 **Impara.** Da ogni apertura della finestra impara quanto velocemente la stanza ricambia l'aria e si raffredda. Segue anche quanto velocemente sale l'umidità e calcola di conseguenza la durata e la prossima aerazione.
+- 🪟 **Con la finestra aperta.** Avviso *Arieggiato* quando la finestra raggiunge il tempo consigliato e promemoria *Chiudi la finestra* se d'inverno resta aperta molto più a lungo. Se non c'è nessuno in casa, li ricevono tutte le persone della stanza.
+- 📊 **Statistiche.** Tempo e numero di aerazioni di oggi per ogni stanza, con lo storico a lungo termine in HA.
+- 🤖 **IA facoltativa.** Scegli qualsiasi entità [AI Task](https://www.home-assistant.io/integrations/ai_task/) (OpenAI, Google, Ollama…) e sarà lei a scrivere il testo delle notifiche. Decisioni e numeri vengono sempre dal modello integrato.
+- 📱 **Notifiche a scelta** (è ora di arieggiare / arieggiato / chiudi la finestra), con i pulsanti *Fatto* e *Rimanda di 1 h*, ore di silenzio, intervallo tra i promemoria e interruttore.
+
+## Screenshot
+
+| Dispositivo della stanza | Notifiche | Impostazione della stanza |
+|---|---|---|
+| <img src="https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/room.png" alt="Dispositivo della stanza" width="420"> | <img src="https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/options.png" alt="Notifiche" width="260"> | <img src="https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/add-room.png" alt="Impostazione della stanza" width="260"> |
+
+## Installazione
+
+**Home Assistant 2026.11+ (Marketplace):** *Impostazioni → Marketplace → Aggiungi tramite link* → `https://github.com/michalpospiech/ha-fresh-air-advisor`, installa **Fresh Air Advisor** e completa la configurazione.
+
+**Versioni precedenti con HACS:** HACS → ⋮ → *Repository personalizzati* → l'indirizzo sopra, categoria *Integrazione*, installa, riavvia HA, poi *Impostazioni → Dispositivi e servizi → Aggiungi integrazione → Fresh Air Advisor*.
+
+Poi aggiungi tutte le stanze con **Aggiungi stanza** nella scheda dell'integrazione. Richiede Home Assistant 2025.9 o successivo.
+
+## Configurazione
+
+**Piani / nuclei familiari:** imposta **Persone di questa stanza** nelle stanze (ad es. piano di sopra = una famiglia, piano terra = un'altra). La stanza è considerata abitata solo quando una di loro è in casa, e i promemoria, i pulsanti *Fatto*/*Rimanda di 1 h* e i promemoria di chiusura vanno solo ai loro telefoni. I servizi di notifica aggiuntivi ricevono tutte le stanze. Per ore di silenzio o soglie diverse per nucleo familiare, aggiungi l'integrazione due volte.
+
+**Stagione di riscaldamento:** un'entità a scelta (`input_boolean`, interruttore o `climate` la cui modalità non è `off`) oppure la temperatura esterna sotto una soglia (predefinita 14 °C). Non usare l'entità della caldaia che si accende e si spegne durante il giorno. Una stanza con il termostato su `off` non è considerata riscaldata.
+
+**Sensori delle finestre:** usa solo i sensori di finestre e porte verso l'esterno, non delle porte interne. Le aperture più brevi del minimo impostato (predefinito 1 min) non contano come aerazione.
+
+**Stanze senza finestre** (ad es. un corridoio interno): in **Arieggiata attraverso le stanze** indica le stanze vicine da cui riceve l'aria. La stanza non riceve più promemoria propri; quando ha bisogno di aria fresca viene consigliata la stanza vicina con l'invito a lasciare la porta aperta, e ogni aerazione delle stanze vicine (sensore della finestra o *Fatto*) vale anche per lei.
+
+## Aggiornamenti
+
+Le nuove versioni escono come GitHub Release; il Marketplace (o HACS) le trova e HA le propone in *Impostazioni → Aggiornamenti*. Le versioni di prova (`b`/`rc`) si ricevono solo con l'interruttore *Pre-release* attivo. Le modifiche sono nel [CHANGELOG.md](CHANGELOG.md).
+
+Entità, servizi, eventi e il calcolo sono descritti nel [README in inglese](README.md).

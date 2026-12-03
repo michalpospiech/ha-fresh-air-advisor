@@ -2,7 +2,7 @@
 
 ![Fresh Air Advisor](https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/hero.png)
 
-🇬🇧 [English](README.md) · 🇨🇿 [Čeština](README.cs.md) · 🇸🇰 [Slovenčina](README.sk.md) · 🇵🇱 **Polski** · 🇩🇪 [Deutsch](README.de.md) · 🇭🇺 [Magyar](README.hu.md)
+🇬🇧 [English](README.md) · 🇨🇿 [Čeština](README.cs.md) · 🇸🇰 [Slovenčina](README.sk.md) · 🇵🇱 **Polski** · 🇩🇪 [Deutsch](README.de.md) · 🇭🇺 [Magyar](README.hu.md) · 🇮🇹 [Italiano](README.it.md)
 
 Mówi, **kiedy**, **które pomieszczenie** i **jak długo** wietrzyć, żeby podczas ogrzewania nie wychłodzić mieszkania.
 Wystarczą czujniki temperatury i wilgotności, które już masz. Czujniki CO₂ i kontaktrony okien poprawiają wyniki, ale nie są wymagane.

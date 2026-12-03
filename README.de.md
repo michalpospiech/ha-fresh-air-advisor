@@ -2,7 +2,7 @@
 
 ![Fresh Air Advisor](https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/hero.png)
 
-🇬🇧 [English](README.md) · 🇨🇿 [Čeština](README.cs.md) · 🇸🇰 [Slovenčina](README.sk.md) · 🇵🇱 [Polski](README.pl.md) · 🇩🇪 **Deutsch** · 🇭🇺 [Magyar](README.hu.md)
+🇬🇧 [English](README.md) · 🇨🇿 [Čeština](README.cs.md) · 🇸🇰 [Slovenčina](README.sk.md) · 🇵🇱 [Polski](README.pl.md) · 🇩🇪 **Deutsch** · 🇭🇺 [Magyar](README.hu.md) · 🇮🇹 [Italiano](README.it.md)
 
 Sagt dir, **wann** du **welchen Raum** **wie lange** lüften solltest – ohne dass die Wohnung beim Heizen auskühlt.
 Es genügen die Temperatur- und Feuchtesensoren, die du schon hast. CO₂-Sensoren und Fensterkontakte verbessern die Ergebnisse, sind aber nicht nötig.

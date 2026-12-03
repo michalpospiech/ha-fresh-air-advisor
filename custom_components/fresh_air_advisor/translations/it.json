@@ -1,0 +1,320 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Fresh Air Advisor",
+        "description": "Scegli da dove arrivano le condizioni esterne e chi abita qui. Le stanze si aggiungono poi con **Aggiungi stanza**; tutto il resto si regola nelle opzioni.",
+        "data": {
+          "name": "Nome",
+          "outdoor_temperature": "Sensore di temperatura esterna",
+          "outdoor_humidity": "Sensore di umidità esterna",
+          "weather": "Entità meteo",
+          "persons": "Persone",
+          "heating_entity": "Indicatore di riscaldamento",
+          "heating_outdoor_threshold": "Stagione di riscaldamento sotto la temperatura esterna"
+        },
+        "data_description": {
+          "outdoor_temperature": "Un sensore locale è più preciso di un servizio meteo.",
+          "outdoor_humidity": "Umidità relativa esterna.",
+          "weather": "Usata quando i sensori sopra mancano o non sono disponibili.",
+          "persons": "I consigli vengono inviati solo quando almeno una di queste persone è in casa, e l'aria viziata si accumula solo quando c'è qualcuno. Lascia vuoto per considerare la casa sempre abitata.",
+          "heating_entity": "input_boolean / switch / binary_sensor / climate facoltativo che indica se la stagione di riscaldamento è attiva. Senza di esso si usa la soglia di temperatura esterna qui sotto.",
+          "heating_outdoor_threshold": "Usata quando non è impostato alcun indicatore di riscaldamento."
+        }
+      }
+    },
+    "error": {
+      "outdoor_source_required": "Seleziona un sensore di temperatura e umidità esterna oppure un'entità meteo."
+    }
+  },
+  "config_subentries": {
+    "room": {
+      "initiate_flow": {
+        "user": "Aggiungi stanza",
+        "reconfigure": "Modifica stanza"
+      },
+      "entry_type": "Stanza",
+      "step": {
+        "user": {
+          "title": "Aggiungi stanza",
+          "description": "I sensori delle finestre permettono di imparare quanto velocemente questa stanza ricambia l'aria e si raffredda.",
+          "data": {
+            "name": "Nome",
+            "temperature": "Sensore di temperatura",
+            "humidity": "Sensore di umidità",
+            "co2": "Sensore di CO₂",
+            "windows": "Sensori di finestre / porte",
+            "climate": "Termostato",
+            "area": "Area",
+            "persons": "Persone di questa stanza",
+            "aired_via": "Arieggiata attraverso le stanze"
+          },
+          "data_description": {
+            "co2": "Facoltativo - sostituisce la stima basata sul tempo dall'ultima aerazione.",
+            "windows": "Facoltativi ma consigliati - servono per l'apprendimento e per i promemoria di chiusura della finestra.",
+            "climate": "Facoltativo - quando è spento, la stanza non è considerata riscaldata.",
+            "area": "Facoltativa - assegna il dispositivo della stanza a un'area.",
+            "persons": "Facoltativo - ad es. le persone di un piano o di un nucleo familiare. La stanza è considerata abitata solo quando una di loro è in casa, e le sue notifiche vanno solo ai loro telefoni. Vuoto = le persone globali.",
+            "aired_via": "Solo per stanze senza finestre proprie, ad es. un corridoio interno. La stanza non riceve mai un proprio promemoria: quando ha bisogno di aria fresca, viene consigliata invece una di queste stanze (con l'invito a lasciare la porta aperta), e l'aerazione di queste stanze vale anche per questa."
+          }
+        },
+        "reconfigure": {
+          "title": "Modifica stanza",
+          "description": "I sensori delle finestre permettono di imparare quanto velocemente questa stanza ricambia l'aria e si raffredda.",
+          "data": {
+            "name": "Nome",
+            "temperature": "Sensore di temperatura",
+            "humidity": "Sensore di umidità",
+            "co2": "Sensore di CO₂",
+            "windows": "Sensori di finestre / porte",
+            "climate": "Termostato",
+            "area": "Area",
+            "persons": "Persone di questa stanza",
+            "aired_via": "Arieggiata attraverso le stanze"
+          },
+          "data_description": {
+            "co2": "Facoltativo - sostituisce la stima basata sul tempo dall'ultima aerazione.",
+            "windows": "Facoltativi ma consigliati - servono per l'apprendimento e per i promemoria di chiusura della finestra.",
+            "climate": "Facoltativo - quando è spento, la stanza non è considerata riscaldata.",
+            "area": "Facoltativa - assegna il dispositivo della stanza a un'area.",
+            "persons": "Facoltativo - ad es. le persone di un piano o di un nucleo familiare. La stanza è considerata abitata solo quando una di loro è in casa, e le sue notifiche vanno solo ai loro telefoni. Vuoto = le persone globali.",
+            "aired_via": "Solo per stanze senza finestre proprie, ad es. un corridoio interno. La stanza non riceve mai un proprio promemoria: quando ha bisogno di aria fresca, viene consigliata invece una di queste stanze (con l'invito a lasciare la porta aperta), e l'aerazione di queste stanze vale anche per questa."
+          }
+        }
+      },
+      "abort": {
+        "reconfigure_successful": "Stanza aggiornata."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Fresh Air Advisor",
+        "description": "Tutti i valori hanno impostazioni predefinite sensate - cambia solo ciò che ti serve.",
+        "sections": {
+          "sources": {
+            "name": "Condizioni esterne",
+            "data": {
+              "outdoor_temperature": "Sensore di temperatura esterna",
+              "outdoor_humidity": "Sensore di umidità esterna",
+              "weather": "Entità meteo"
+            },
+            "data_description": {
+              "outdoor_temperature": "Un sensore locale è più preciso di un servizio meteo.",
+              "outdoor_humidity": "Umidità relativa esterna.",
+              "weather": "Usata quando i sensori sopra mancano o non sono disponibili."
+            }
+          },
+          "presence": {
+            "name": "Presenza e riscaldamento",
+            "data": {
+              "persons": "Persone",
+              "heating_entity": "Indicatore di riscaldamento",
+              "heating_outdoor_threshold": "Stagione di riscaldamento sotto la temperatura esterna"
+            },
+            "data_description": {
+              "persons": "I consigli vengono inviati solo quando almeno una di queste persone è in casa, e l'aria viziata si accumula solo quando c'è qualcuno. Lascia vuoto per considerare la casa sempre abitata.",
+              "heating_entity": "input_boolean / switch / binary_sensor / climate facoltativo che indica se la stagione di riscaldamento è attiva. Senza di esso si usa la soglia di temperatura esterna qui sotto.",
+              "heating_outdoor_threshold": "Usata quando non è impostato alcun indicatore di riscaldamento."
+            }
+          },
+          "notifications": {
+            "name": "Notifiche",
+            "data": {
+              "notify_persons_at_home": "Notifica i telefoni delle persone in casa",
+              "notify_services": "Servizi di notifica aggiuntivi",
+              "notify_cooldown": "Tempo minimo tra i promemoria per una stanza",
+              "quiet_start": "Inizio ore di silenzio",
+              "quiet_end": "Fine ore di silenzio",
+              "notify_types": "Notifiche da inviare",
+              "actionable_notifications": "Notifiche interattive",
+              "language": "Lingua delle notifiche"
+            },
+            "data_description": {
+              "notify_persons_at_home": "Invia all'app Companion delle persone selezionate che sono attualmente in casa.",
+              "notify_services": "Notificati sempre, ad es. notify.family o un notificatore Telegram. Se non si trova alcun destinatario, viene creata una notifica persistente.",
+              "quiet_start": "Nessun promemoria di aerazione durante le ore di silenzio (i promemoria di chiusura della finestra vengono comunque inviati).",
+              "notify_types": "I tipi non selezionati non vengono inviati; entità ed eventi si aggiornano comunque. 'Arieggiato' arriva quando una finestra aperta raggiunge il tempo consigliato; 'chiudi la finestra' arriva più tardi se è ancora aperta e fuori fa freddo (a tutte le persone della stanza se non c'è nessuno in casa).",
+              "actionable_notifications": "Aggiunge i pulsanti 'Fatto' e 'Rimanda di 1 h' alle notifiche dell'app Companion.",
+              "language": "Per impostazione predefinita la lingua di Home Assistant."
+            }
+          },
+          "ai": {
+            "name": "IA (facoltativa)",
+            "description": "Con un'entità AI Task il testo della notifica viene scritto dal tuo modello di IA. Viene generato solo il testo - la decisione e i numeri vengono sempre dal modello integrato.",
+            "data": {
+              "ai_task_entity": "Entità AI Task",
+              "ai_instructions": "Istruzioni aggiuntive per l'IA"
+            },
+            "data_description": {
+              "ai_task_entity": "Lascia vuoto per usare solo i testi integrati.",
+              "ai_instructions": "Ad es. 'Sii scherzoso, chiama la famiglia per nome.'"
+            }
+          },
+          "tuning": {
+            "name": "Regolazione fine",
+            "data": {
+              "rh_target": "Umidità obiettivo",
+              "rh_high": "Umidità alta",
+              "rh_low": "Aria secca sotto",
+              "vent_interval": "Arieggia le stanze almeno ogni",
+              "need_threshold": "Consiglia dal punteggio di necessità",
+              "max_temp_drop": "Calo massimo di temperatura con il riscaldamento",
+              "min_duration": "Durata minima dell'aerazione",
+              "max_duration": "Durata massima dell'aerazione",
+              "max_duration_heating": "Durata massima dell'aerazione con il riscaldamento",
+              "f_rsi": "Fattore di temperatura della parete (fRsi)",
+              "comfort_max": "Temperatura massima di comfort",
+              "cooling_enabled": "Suggerisci il raffrescamento gratuito",
+              "min_open_minutes": "Apertura più breve che conta come aerazione",
+              "auto_detect": "Rileva l'aerazione senza sensori delle finestre"
+            },
+            "data_description": {
+              "rh_target": "Umidità che vuoi raggiungere arieggiando.",
+              "rh_high": "Sopra questo valore arieggiare è chiaramente necessario.",
+              "rh_low": "Sotto questo valore l'aerazione viene tenuta il più breve possibile.",
+              "vent_interval": "Conteggiato solo quando c'è qualcuno in casa (usato quando non c'è un sensore di CO₂).",
+              "need_threshold": "0-100; più alto = meno consigli.",
+              "max_temp_drop": "La durata dell'aerazione viene ridotta in modo che l'aria della stanza si raffreddi al massimo di questo valore.",
+              "max_duration": "Fuori dalla stagione di riscaldamento.",
+              "f_rsi": "Qualità della superficie più fredda per il rischio di muffa: 0.7 tipico per una casa più vecchia, 0.8+ ben isolata, 0.5 ponte termico scadente.",
+              "comfort_max": "Sopra questo valore il consulente suggerisce il raffrescamento gratuito quando fuori è più fresco.",
+              "min_open_minutes": "Le aperture più brevi non vengono conteggiate in 'Aerazioni oggi' e non azzerano il tempo dall'ultima aerazione (i loro minuti contano comunque in 'Tempo di aerazione oggi').",
+              "auto_detect": "Riconosce l'aerazione da un rapido calo di temperatura e umidità."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "outdoor_source_required": "Seleziona un sensore di temperatura e umidità esterna oppure un'entità meteo."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "recommended": {
+        "name": "Aerazione consigliata"
+      },
+      "any_recommended": {
+        "name": "Aerazione consigliata da qualche parte"
+      }
+    },
+    "button": {
+      "mark_ventilated": {
+        "name": "Segna come arieggiato"
+      }
+    },
+    "sensor": {
+      "need": {
+        "name": "Necessità di aerazione"
+      },
+      "duration": {
+        "name": "Durata di aerazione consigliata"
+      },
+      "absolute_humidity": {
+        "name": "Umidità assoluta"
+      },
+      "dew_point": {
+        "name": "Punto di rugiada"
+      },
+      "mould_risk": {
+        "name": "Rischio di muffa (umidità superficiale)"
+      },
+      "last_ventilated": {
+        "name": "Ultima aerazione"
+      },
+      "airing_time_today": {
+        "name": "Tempo di aerazione oggi"
+      },
+      "airings_today": {
+        "name": "Aerazioni oggi"
+      },
+      "next_ventilation": {
+        "name": "Prossima aerazione"
+      },
+      "aired_via": {
+        "name": "Arieggiata attraverso"
+      },
+      "also_airs": {
+        "name": "Arieggia anche"
+      },
+      "tau_humidity": {
+        "name": "Tempo di ricambio dell'umidità appreso"
+      },
+      "tau_temperature": {
+        "name": "Tempo di raffreddamento appreso"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Umidità assoluta esterna"
+      },
+      "advice": {
+        "name": "Consiglio"
+      }
+    },
+    "switch": {
+      "notifications": {
+        "name": "Notifiche"
+      }
+    }
+  },
+  "services": {
+    "snooze": {
+      "name": "Rimanda",
+      "description": "Sospende i promemoria di aerazione per le stanze selezionate.",
+      "fields": {
+        "entity_id": {
+          "name": "Entità",
+          "description": "Qualsiasi entità di una stanza (o del dispositivo dell'intera casa per tutte le stanze). Vuoto = tutte le stanze."
+        },
+        "minutes": {
+          "name": "Minuti",
+          "description": "0 annulla il rinvio."
+        }
+      }
+    },
+    "mark_ventilated": {
+      "name": "Segna come arieggiato",
+      "description": "Comunica al consulente che le stanze selezionate sono appena state arieggiate.",
+      "fields": {
+        "entity_id": {
+          "name": "Entità",
+          "description": "Qualsiasi entità di una stanza (o del dispositivo dell'intera casa per tutte le stanze). Vuoto = tutte le stanze."
+        }
+      }
+    },
+    "reset_learning": {
+      "name": "Azzera l'apprendimento",
+      "description": "Dimentica ciò che è stato appreso per le stanze selezionate.",
+      "fields": {
+        "entity_id": {
+          "name": "Entità",
+          "description": "Qualsiasi entità di una stanza (o del dispositivo dell'intera casa per tutte le stanze). Vuoto = tutte le stanze."
+        }
+      }
+    },
+    "evaluate": {
+      "name": "Valuta ora",
+      "description": "Rivaluta subito tutte le stanze.",
+      "fields": {
+        "entity_id": {
+          "name": "Entità",
+          "description": "Qualsiasi entità di una stanza (o del dispositivo dell'intera casa per tutte le stanze). Vuoto = tutte le stanze."
+        },
+        "notify": {
+          "name": "Notifica",
+          "description": "Ignora l'intervallo minimo tra i promemoria e invia una notifica se l'aerazione è consigliata."
+        }
+      }
+    }
+  },
+  "selector": {
+    "notify_types": {
+      "options": {
+        "recommendation": "È ora di arieggiare (quali stanze e per quanto)",
+        "aired_enough": "Arieggiato - puoi chiudere la finestra",
+        "close_window": "Finestra aperta troppo a lungo - chiudila"
+      }
+    }
+  }
+}

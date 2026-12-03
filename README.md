@@ -6,7 +6,7 @@
 [![release](https://img.shields.io/github/v/release/michalpospiech/ha-fresh-air-advisor?include_prereleases)](https://github.com/michalpospiech/ha-fresh-air-advisor/releases)
 [![Marketplace](https://img.shields.io/badge/HA%20Marketplace-custom%20repository-orange.svg)](https://www.home-assistant.io/integrations/marketplace/)
 
-🇬🇧 **English** · 🇨🇿 [Čeština](README.cs.md) · 🇸🇰 [Slovenčina](README.sk.md) · 🇵🇱 [Polski](README.pl.md) · 🇩🇪 [Deutsch](README.de.md) · 🇭🇺 [Magyar](README.hu.md)
+🇬🇧 **English** · 🇨🇿 [Čeština](README.cs.md) · 🇸🇰 [Slovenčina](README.sk.md) · 🇵🇱 [Polski](README.pl.md) · 🇩🇪 [Deutsch](README.de.md) · 🇭🇺 [Magyar](README.hu.md) · 🇮🇹 [Italiano](README.it.md)
 
 Tells you **when** to air out **which room** and **for how long**, without cooling your home down while the heating is on.
 It uses only the temperature and humidity sensors you already have. CO₂ sensors and window contacts make it better but aren't required.
@@ -20,7 +20,7 @@ It uses only the temperature and humidity sensors you already have. CO₂ sensor
 - 🪟 **While the window is open.** An *aired enough* notice when the recommended time is reached, and a *close the window* reminder if it stays open much longer in the cold. If nobody is home, everyone of the room gets it.
 - 🤖 **Optional AI.** Pick any [AI Task](https://www.home-assistant.io/integrations/ai_task/) entity (OpenAI, Google, Ollama…) and it writes the notification text. The decisions and numbers always come from the built-in model.
 - 📱 **Actionable notifications** with *Done* and *Snooze 1 h* buttons, plus quiet hours, a per-room cooldown and a global on/off switch.
-- 🌍 **Languages**: English, Czech, Slovak, Polish, German and Hungarian, for both the settings and the notifications.
+- 🌍 **Languages**: English, Czech, Slovak, Polish, German, Hungarian and Italian, for both the settings and the notifications.
 
 ## Screenshots
 
