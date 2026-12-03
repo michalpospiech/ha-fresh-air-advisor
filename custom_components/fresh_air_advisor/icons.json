@@ -41,6 +41,12 @@
       "next_ventilation": {
         "default": "mdi:calendar-clock"
       },
+      "aired_via": {
+        "default": "mdi:arrow-left-right"
+      },
+      "also_airs": {
+        "default": "mdi:door-open"
+      },
       "tau_humidity": {
         "default": "mdi:school-outline"
       },

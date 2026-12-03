@@ -233,6 +233,12 @@
       "next_ventilation": {
         "name": "Další větrání"
       },
+      "aired_via": {
+        "name": "Větrá se přes"
+      },
+      "also_airs": {
+        "name": "Větrá i místnosti"
+      },
       "tau_humidity": {
         "name": "Naučená doba výměny vlhkosti"
       },

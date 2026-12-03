@@ -16,6 +16,7 @@ from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTemperature, U
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from .const import CONF_AIRED_VIA
 from .coordinator import AdvisorData, RoomResult, VentilationConfigEntry, VentilationCoordinator
 from .entity import AdvisorEntity, RoomEntity
 
@@ -25,6 +26,7 @@ ABS_HUMIDITY_UNIT = "g/m³"
 @dataclass(frozen=True, kw_only=True)
 class RoomSensorDescription(SensorEntityDescription):
     value_fn: Callable[[RoomResult, VentilationCoordinator, str], Any]
+    exists_fn: Callable[[VentilationCoordinator, str], bool] = lambda c, s: True
 
 
 def _advice(attr: str) -> Callable[[RoomResult, VentilationCoordinator, str], Any]:
@@ -89,6 +91,16 @@ ROOM_SENSORS: tuple[RoomSensorDescription, ...] = (
         value_fn=lambda r, c, s: r.next_ventilation,
     ),
     RoomSensorDescription(
+        key="aired_via",
+        value_fn=lambda r, c, s: ", ".join(r.aired_via) or None,
+        exists_fn=lambda c, s: bool(c.rooms[s].get(CONF_AIRED_VIA)),
+    ),
+    RoomSensorDescription(
+        key="also_airs",
+        value_fn=lambda r, c, s: ", ".join(c.room_label(o) for o in c.aired_through(s)) or None,
+        exists_fn=lambda c, s: bool(c.aired_through(s)),
+    ),
+    RoomSensorDescription(
         key="tau_humidity",
         native_unit_of_measurement=UnitOfTime.MINUTES,
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -114,7 +126,7 @@ async def async_setup_entry(
     async_add_entities([OutdoorAbsHumiditySensor(coordinator), AdviceSensor(coordinator)])
     for sid in coordinator.rooms:
         async_add_entities(
-            [RoomSensor(coordinator, sid, d) for d in ROOM_SENSORS],
+            [RoomSensor(coordinator, sid, d) for d in ROOM_SENSORS if d.exists_fn(coordinator, sid)],
             config_subentry_id=sid,
         )
 

@@ -233,6 +233,12 @@
       "next_ventilation": {
         "name": "Nächstes Lüften"
       },
+      "aired_via": {
+        "name": "Gelüftet über"
+      },
+      "also_airs": {
+        "name": "Lüftet auch"
+      },
       "tau_humidity": {
         "name": "Gelernte Feuchteaustauschzeit"
       },

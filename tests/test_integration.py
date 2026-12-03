@@ -608,6 +608,18 @@ async def test_room_aired_through_neighbour(hass: HomeAssistant, freezer: Frozen
     message = calls[0].data["message"]
     assert message.startswith("Ložnice:") and "Chodba" in message and "\nChodba:" not in message
     assert hass.states.get("sensor.chodba_airing_need").attributes["aired_via"] == ["Ložnice"]
+    assert hass.states.get("sensor.chodba_aired_through").state == "Ložnice"
+    assert hass.states.get("sensor.loznice_also_airs").state == "Chodba"
+    assert hass.states.get("sensor.loznice_aired_through") is None
+    assert hass.states.get("sensor.chodba_also_airs") is None
+
+    # "next airing" of a due room stays put instead of moving to "now" every minute
+    due_since = hass.states.get("sensor.chodba_next_airing").state
+    for _ in range(3):
+        freezer.tick(timedelta(minutes=1))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+    assert hass.states.get("sensor.chodba_next_airing").state == due_since
 
     # airing the bedroom airs the hall too
     hass.states.async_set("binary_sensor.bed_window", "on")

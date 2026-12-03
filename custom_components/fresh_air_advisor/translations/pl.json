@@ -233,6 +233,12 @@
       "next_ventilation": {
         "name": "Następne wietrzenie"
       },
+      "aired_via": {
+        "name": "Wietrzone przez"
+      },
+      "also_airs": {
+        "name": "Wietrzy też"
+      },
       "tau_humidity": {
         "name": "Wyuczony czas wymiany wilgoci"
       },

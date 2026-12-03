@@ -161,6 +161,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         self._last_duration: dict[str, float] = {}
         self._ai_busy = False
         self._airings: dict[str, tuple[float, float]] = {}
+        self._next: dict[str, datetime] = {}
 
     # ------------------------------------------------------------------ setup --
     @property
@@ -442,7 +443,9 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         result.reasons_text = [reason_text(r, self.language) for r in advice.reasons]
         if not window_open:
             self._last_duration[sid] = advice.duration
-        result.next_ventilation = self._forecast(rt, advice, result, settings, now, co2)
+        result.next_ventilation = self._stable_next(
+            sid, self._forecast(rt, advice, result, settings, now, co2), now, due=result.recommended
+        )
         result.aired_via = [self.room_label(v) for v in self._aired_via(room)]
         return result
 
@@ -487,6 +490,10 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         """Name used in notifications (the area for generically named rooms)."""
         return room_labels(self.hass, self.config_entry).get(sid, self.rooms.get(sid, {}).get("name", sid))
 
+    def aired_through(self, sid: str) -> list[str]:
+        """Rooms (subentry ids) without own windows that are aired through this room."""
+        return [o for o, room in self.rooms.items() if o != sid and sid in room.get(CONF_AIRED_VIA, [])]
+
     def _aired_via(self, room: dict[str, Any]) -> list[str]:
         """Rooms (subentry ids) this room is aired through - only existing ones, never itself."""
         rooms = self.rooms
@@ -502,6 +509,21 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         if not changed:
             return now
         return max(min(changed), now - timedelta(hours=2))
+
+    def _stable_next(self, sid: str, when: datetime | None, now: datetime, *, due: bool) -> datetime | None:
+        """Keep "next airing" steady: recomputing it every minute moves it by seconds (or, when
+        airing is due, to "now"), which would write a new state and a logbook entry every minute."""
+        if when is None:
+            self._next.pop(sid, None)
+            return None
+        when = when.replace(second=0, microsecond=0)
+        prev = self._next.get(sid)
+        if prev is not None and due and prev <= now:
+            return prev  # due since then
+        if prev is not None and not due and prev > now and abs((when - prev).total_seconds()) < 300:
+            return prev
+        self._next[sid] = when
+        return when
 
     def _forecast(
         self,

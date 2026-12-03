@@ -233,6 +233,12 @@
       "next_ventilation": {
         "name": "Next airing"
       },
+      "aired_via": {
+        "name": "Aired through"
+      },
+      "also_airs": {
+        "name": "Also airs"
+      },
       "tau_humidity": {
         "name": "Learned humidity exchange time"
       },

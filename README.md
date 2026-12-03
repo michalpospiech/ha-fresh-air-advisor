@@ -69,6 +69,7 @@ Each room gets its own device:
 | `sensor.<room>_mould_risk_surface_humidity` | RH at the coldest surface (mould grows above about 80 %) |
 | `sensor.<room>_last_aired`, `_next_airing` | Timestamps; *next* is a forecast |
 | `sensor.<room>_airing_time_today`, `_airings_today` | Minutes with an open window and number of airings today (reset at midnight, kept in long-term statistics). Rooms without window sensors count manual or detected airings with the recommended time as an estimate |
+| `sensor.<room>_aired_through`, `_also_airs` | Only for rooms set up with *Aired through rooms*: the rooms it is aired through, and on those rooms the inner rooms they also air |
 | `sensor.<room>_learned_*` (diagnostic) | Learned time constants and the last airings |
 | `button.<room>_mark_as_aired` | For rooms without window sensors |
 

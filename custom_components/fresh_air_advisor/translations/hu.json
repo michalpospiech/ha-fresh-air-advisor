@@ -233,6 +233,12 @@
       "next_ventilation": {
         "name": "Következő szellőztetés"
       },
+      "aired_via": {
+        "name": "Szellőztetés ezen át"
+      },
+      "also_airs": {
+        "name": "Ezeket is szellőzteti"
+      },
       "tau_humidity": {
         "name": "Tanult páracsere-idő"
       },

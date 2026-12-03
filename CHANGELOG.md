@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.5.0b2] - 2026-12-03
+
+### Added
+- Sensors **Aired through** (on a room without windows: the rooms it is aired through) and **Also airs** (on those rooms: the inner rooms they also air), so the setup is visible on the room's device page. They exist only for rooms that use *Aired through rooms*.
+
+### Fixed
+- **Next airing** no longer changes every minute. While airing was due it jumped to "now" on every update, and the forecast moved by seconds, so each minute wrote a new state and a new logbook entry (visible in the device's *Activity*). It now stays at the moment airing became due, and a forecast only changes when it moves by 5 minutes or more.
+
 ## [0.5.0b1] - 2026-12-03
 
 ### Added
