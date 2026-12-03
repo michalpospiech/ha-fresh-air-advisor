@@ -42,6 +42,12 @@ Potom na karte integrácie cez **Pridať miestnosť** pridaj všetky miestnosti.
 
 **Miestnosti bez okien** (napr. vnútorná chodba): vyplň **Vetrá sa cez miestnosti** susednými miestnosťami, z ktorých dostáva vzduch. Miestnosť potom nedostáva vlastné výzvy; keď potrebuje vyvetrať, odporučí sa susedná miestnosť s poznámkou nechať otvorené dvere a každé vyvetranie susedov (okenný senzor alebo *Vyvetrané*) sa započíta aj jej.
 
+## Preklady a podpora
+
+Opravy prekladov aj nové jazyky sú vítané, návod je v [anglickom README](README.md#translations).
+
+Ak ti Fresh Air Advisor pomáha, môžeš mi [kúpiť kávu](https://buymeacoffee.com/poskol). ☕
+
 ## Aktualizácie
 
 Nové verzie vychádzajú ako GitHub Releases; Marketplace (alebo HACS) ich nájde a HA ich ponúkne v *Nastavenia → Aktualizácie*. Testovacie verzie (`b`/`rc`) dostaneš len so zapnutým prepínačom *Pre-release*. Prehľad zmien je v [CHANGELOG.md](CHANGELOG.md).

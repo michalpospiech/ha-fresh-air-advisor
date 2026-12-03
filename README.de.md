@@ -42,6 +42,12 @@ Danach auf der Integrationskarte mit **Raum hinzufügen** alle Räume hinzufüge
 
 **Räume ohne Fenster** (z. B. ein innenliegender Flur): Trage bei **Gelüftet über Räume** die Nachbarräume ein, aus denen er seine Luft bekommt. Der Raum bekommt dann keine eigenen Erinnerungen; braucht er frische Luft, wird der Nachbarraum mit dem Hinweis empfohlen, die Tür offen zu lassen, und jedes Lüften der Nachbarn (Fenstersensor oder *Erledigt*) zählt auch für ihn.
 
+## Übersetzungen und Unterstützung
+
+Korrekturen und neue Sprachen sind willkommen, die Anleitung steht im [englischen README](README.md#translations).
+
+Wenn dir Fresh Air Advisor hilft, kannst du mir [einen Kaffee spendieren](https://buymeacoffee.com/poskol). ☕
+
 ## Updates
 
 Neue Versionen erscheinen als GitHub Releases; der Marketplace (oder HACS) findet sie und HA bietet sie unter *Einstellungen → Updates* an. Testversionen (`b`/`rc`) gibt es nur mit eingeschaltetem *Pre-release*-Schalter. Änderungen stehen im [CHANGELOG.md](CHANGELOG.md).

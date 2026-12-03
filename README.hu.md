@@ -42,6 +42,12 @@ Ezután az integráció kártyáján a **Helyiség hozzáadása** gombbal add ho
 
 **Ablak nélküli helyiségek** (pl. belső folyosó): a **Szellőztetés ezeken a helyiségeken át** mezőben add meg a szomszédos helyiségeket, ahonnan a levegőt kapja. A helyiség ekkor nem kap saját emlékeztetőt; ha szellőztetni kell, a szomszédos helyiség javasolt azzal, hogy maradjon nyitva az ajtó, és a szomszédok minden szellőztetése (ablakérzékelő vagy *Kész*) neki is beszámít.
 
+## Fordítások és támogatás
+
+A fordítások javítását és új nyelveket szívesen fogadok, az útmutató az [angol README-ben](README.md#translations) található.
+
+Ha a Fresh Air Advisor segít, [meghívhatsz egy kávéra](https://buymeacoffee.com/poskol). ☕
+
 ## Frissítések
 
 Az új verziók GitHub Release-ként jelennek meg; a Marketplace (vagy a HACS) megtalálja őket, a HA pedig a *Beállítások → Frissítések* alatt kínálja fel. Tesztverziókat (`b`/`rc`) csak bekapcsolt *Pre-release* kapcsolóval kapsz. A változások a [CHANGELOG.md](CHANGELOG.md) fájlban vannak.

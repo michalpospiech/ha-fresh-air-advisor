@@ -42,6 +42,28 @@ Potom na kartě integrace přes **Přidat místnost** přidej všechny místnost
 
 **Místnosti bez oken** (např. vnitřní chodba): vyplň **Větrá se přes místnosti** sousedními místnostmi, ze kterých dostává vzduch. Místnost pak nedostává vlastní výzvy; když potřebuje vyvětrat, doporučí se sousední místnost s poznámkou nechat otevřené dveře a každé vyvětrání sousedů (okenní čidlo nebo *Vyvětráno*) se započítá i jí.
 
+## Překlady
+
+Integrace umí anglicky, česky, slovensky, polsky, německy, maďarsky a italsky. Opravy i nové jazyky jsou moc vítané.
+
+**Oprava formulace.** Založ [issue](https://github.com/michalpospiech/ha-fresh-air-advisor/issues) s jazykem, současným textem a návrhem. Nebo soubor uprav přímo na GitHubu tlačítkem ✏️: GitHub za tebe vytvoří fork i pull request.
+
+**Nový jazyk** (`xx` = kód jazyka, který používá Home Assistant, např. `fr`, `nl`, `es`):
+
+1. Zkopíruj `custom_components/fresh_air_advisor/translations/en.json` do `translations/xx.json` a přelož jen hodnoty. Klíče a strukturu nech beze změny. V souboru je nastavení, názvy entit, služby a druhy notifikací.
+2. V `custom_components/fresh_air_advisor/messages.py` (texty notifikací):
+   - přidej `"xx"` do `LANGUAGES`,
+   - ke každé položce `REASONS` přidej řádek `"xx": "…"`,
+   - do `TEXTS` přidej blok `"xx": {…}` (zkopíruj blok `"en"`). Zástupné hodnoty ve složených závorkách nech tak, jak jsou (`{room}`, `{minutes}`, `{why}`, `{rooms}`, `{t}`, `{drop}`, `{open}`, `{rec}`). `ai_language` zůstává anglicky, např. `"in French"`.
+3. Volitelně krátké `README.xx.md` (zkopíruj `README.de.md`) a odkaz na něj v řádku jazyků nahoře v každém README.
+4. Pošli pull request. Testy samy zkontrolují všechny jazyky v `LANGUAGES`.
+
+Tipy: piš krátce, notifikace se čtou na zamčené obrazovce. Tykej, stejně jako ostatní jazyky. Pro běžná slova (oblast, notifikace, osoby) používej výrazy, které v tvém jazyce používá sám Home Assistant.
+
+## Podpora
+
+Pokud ti Fresh Air Advisor pomáhá, můžeš mi [koupit kafe](https://buymeacoffee.com/poskol). ☕
+
 ## Aktualizace
 
 Nové verze vychází jako GitHub Releases; Marketplace (nebo HACS) je najde a HA je nabídne v *Nastavení → Aktualizace*. Testovací verze (`b`/`rc`) dostaneš jen se zapnutým přepínačem *Pre-release*. Přehled změn je v [CHANGELOG.md](CHANGELOG.md).

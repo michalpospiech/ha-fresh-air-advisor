@@ -105,6 +105,24 @@ The fit uses the lowest value seen up to 5 minutes after closing, because wirele
 The time constants are averaged (early samples count more, then α = 0.2).
 While the room is closed and occupied, the moisture rise in g/m³·h is tracked and used to forecast the next airing.
 
+## Translations
+
+The integration speaks English, Czech, Slovak, Polish, German, Hungarian and Italian. Corrections and new languages are very welcome.
+
+**Fix a wording.** Open an [issue](https://github.com/michalpospiech/ha-fresh-air-advisor/issues) with the language, the current text and your suggestion. Or edit the file right on GitHub with the ✏️ button: GitHub makes a fork and a pull request for you.
+
+**Add a language** (`xx` = the language code Home Assistant uses, e.g. `fr`, `nl`, `es`):
+
+1. Copy `custom_components/fresh_air_advisor/translations/en.json` to `translations/xx.json` and translate only the values. Keep the keys and the structure. This file holds the settings, entity names, services and the notification kinds.
+2. In `custom_components/fresh_air_advisor/messages.py` (the texts of the notifications):
+   - add `"xx"` to `LANGUAGES`,
+   - add an `"xx": "…"` line to every entry of `REASONS`,
+   - add an `"xx": {…}` block to `TEXTS` (copy the `"en"` block). Keep the placeholders in braces as they are (`{room}`, `{minutes}`, `{why}`, `{rooms}`, `{t}`, `{drop}`, `{open}`, `{rec}`). `ai_language` stays in English, e.g. `"in French"`.
+3. Optional: a short `README.xx.md` (copy `README.de.md`) and a link to it in the language line at the top of every README.
+4. Open a pull request. The tests check every language in `LANGUAGES` automatically.
+
+Tips: keep the texts short, notifications are read on a lock screen. Address the user informally, like the other languages do (Czech *ty*, German *du*). For common words (area, notifications, people) use the words Home Assistant itself uses in your language.
+
 ## Updates
 
 Releases are published on GitHub; the Marketplace (or HACS) picks them up and Home Assistant shows them under *Settings → Updates*. Pre-releases (`b`/`rc` versions) are offered only when the *Pre-release* switch is on for the repository. See [CHANGELOG.md](CHANGELOG.md).
@@ -118,6 +136,10 @@ pytest
 ```
 
 **Releasing:** bump `version` in `custom_components/fresh_air_advisor/manifest.json` and move `[Unreleased]` in `CHANGELOG.md` to a new `## [X.Y.Z] - YYYY-MM-DD` section in the same commit. After the checks pass on `master`, CI tags `X.Y.Z` (no `v` prefix), builds `fresh_air_advisor.zip` and publishes the GitHub Release with that changelog section. A lower version than the latest tag fails the build.
+
+## Support
+
+If Fresh Air Advisor helps you, you can [buy me a coffee](https://buymeacoffee.com/poskol). ☕
 
 ## License
 
