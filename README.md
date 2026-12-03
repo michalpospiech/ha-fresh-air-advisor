@@ -2,8 +2,8 @@
 
 # Fresh Air Advisor for Home Assistant
 
-[![Validate](https://github.com/michalpospiech/ha-ventilation-advisor/actions/workflows/ci.yml/badge.svg)](https://github.com/michalpospiech/ha-ventilation-advisor/actions/workflows/ci.yml)
-[![release](https://img.shields.io/github/v/release/michalpospiech/ha-ventilation-advisor?include_prereleases)](https://github.com/michalpospiech/ha-ventilation-advisor/releases)
+[![Validate](https://github.com/michalpospiech/ha-fresh-air-advisor/actions/workflows/ci.yml/badge.svg)](https://github.com/michalpospiech/ha-fresh-air-advisor/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/michalpospiech/ha-fresh-air-advisor?include_prereleases)](https://github.com/michalpospiech/ha-fresh-air-advisor/releases)
 [![Marketplace](https://img.shields.io/badge/HA%20Marketplace-custom%20repository-orange.svg)](https://www.home-assistant.io/integrations/marketplace/)
 
 🇨🇿 [Česky](README.cs.md)
@@ -23,7 +23,7 @@ It uses only the temperature and humidity sensors you already have. CO₂ sensor
 
 ## Installation
 
-**Home Assistant 2026.11+ (Marketplace):** *Settings → Marketplace → Add from link* → `https://github.com/michalpospiech/ha-ventilation-advisor`, install **Fresh Air Advisor** and follow the setup.
+**Home Assistant 2026.11+ (Marketplace):** *Settings → Marketplace → Add from link* → `https://github.com/michalpospiech/ha-fresh-air-advisor`, install **Fresh Air Advisor** and follow the setup.
 
 **Older versions with HACS:** HACS → ⋮ → *Custom repositories* → add the URL above with category *Integration*, install, restart Home Assistant, then *Settings → Devices & services → Add integration → Fresh Air Advisor*.
 

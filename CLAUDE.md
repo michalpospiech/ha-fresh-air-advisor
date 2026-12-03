@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-`fresh_air_advisor` is a Home Assistant custom integration distributed through the Home Assistant Marketplace (built into HA 2026.11+, successor of HACS; same `hacs.json` and catalog `hacs/default`) from `michalpospiech/ha-ventilation-advisor`. It advises when, where and how long to air out rooms. User-facing docs: `README.md` (English, full) and `README.cs.md` (Czech, short); keep them and `CHANGELOG.md` (Keep a Changelog + SemVer) in sync with behavior changes.
+`fresh_air_advisor` is a Home Assistant custom integration distributed through the Home Assistant Marketplace (built into HA 2026.11+, successor of HACS; same `hacs.json` and catalog `hacs/default`) from `michalpospiech/ha-fresh-air-advisor`. It advises when, where and how long to air out rooms. User-facing docs: `README.md` (English, full) and `README.cs.md` (Czech, short); keep them and `CHANGELOG.md` (Keep a Changelog + SemVer) in sync with behavior changes.
 
 ## Layout
 

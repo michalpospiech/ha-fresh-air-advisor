@@ -1,4 +1,4 @@
-# CI - michalpospiech/ha-ventilation-advisor
+# CI - michalpospiech/ha-fresh-air-advisor
 #
 # Every push to master and every pull request (and weekly, to catch new HA releases):
 #   hassfest (Home Assistant's own integration validator), HACS action (the same
