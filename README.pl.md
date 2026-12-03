@@ -1,0 +1,47 @@
+# Doradca wietrzenia dla Home Assistant
+
+![Fresh Air Advisor](https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/hero.png)
+
+🇬🇧 [English](README.md) · 🇨🇿 [Čeština](README.cs.md) · 🇸🇰 [Slovenčina](README.sk.md) · 🇵🇱 **Polski**
+
+Mówi, **kiedy**, **które pomieszczenie** i **jak długo** wietrzyć, żeby podczas ogrzewania nie wychłodzić mieszkania.
+Wystarczą czujniki temperatury i wilgotności, które już masz. Czujniki CO₂ i kontaktrony okien poprawiają wyniki, ale nie są wymagane.
+
+- 💧 **Fizyka, nie zgadywanie.** Porównuje wilgotność *bezwzględną* wewnątrz i na zewnątrz, więc nigdy nie zaleci wietrzenia, gdy na zewnątrz jest wilgotniej.
+- 🍄 **Ryzyko pleśni.** Szacuje wilgotność względną przy najzimniejszym miejscu ściany (czynnik temperaturowy fRsi wg EN ISO 13788).
+- 🫁 **Zużyte powietrze.** Jeśli masz czujnik CO₂, korzysta z niego. W przeciwnym razie liczy, jak długo od ostatniego wietrzenia ktoś był w domu.
+- 🔥 **Przyjazny dla ogrzewania.** Wietrzenie uderzeniowe skraca tak, aby powietrze w pomieszczeniu ochłodziło się najwyżej o ustawioną wartość (domyślnie 2 °C). Gdy zimą powietrze jest suche, wietrzy tylko krótko dla wymiany powietrza.
+- 🏠 **Obecność.** Wybierasz osoby, które się liczą. Przypomnienia trafiają tylko na telefony osób w domu, a zużyte powietrze narasta tylko wtedy, gdy ktoś jest w domu. Pomieszczenie może mieć własne osoby, np. jedno piętro lub gospodarstwo domowe.
+- 🎓 **Uczy się.** Z każdego otwarcia okna uczy się, jak szybko w pomieszczeniu wymienia się powietrze i jak szybko ono stygnie. Śledzi też, jak szybko przybywa wilgoci. Na tej podstawie liczy czas wietrzenia i prognozę kolejnego wietrzenia.
+- 🪟 **Przy otwartym oknie.** Powiadomienie *Wywietrzone*, gdy okno osiągnie zalecany czas, i przypomnienie *Zamknij okno*, gdy zimą zostanie otwarte znacznie dłużej. Gdy nikogo nie ma w domu, dostają je wszystkie osoby pomieszczenia.
+- 📊 **Statystyki.** Czas i liczba wietrzeń dziś dla każdego pomieszczenia, z długoterminową historią w HA.
+- 🤖 **Opcjonalnie AI.** Wybierz dowolną encję [AI Task](https://www.home-assistant.io/integrations/ai_task/) (OpenAI, Google, Ollama…), a ona napisze treść powiadomienia. Decyzja i liczby zawsze pochodzą z wbudowanego modelu.
+- 📱 **Powiadomienia według Twojego wyboru** (czas wywietrzyć / wywietrzone / zamknij okno), z przyciskami *Zrobione* i *Odłóż o 1 h*, ciszą nocną, odstępem przypomnień i przełącznikiem.
+
+## Zrzuty ekranu
+
+| Urządzenie pomieszczenia | Ustawienia powiadomień | Ustawienia pomieszczenia |
+|---|---|---|
+| <img src="https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/room.png" alt="Urządzenie pomieszczenia" width="420"> | <img src="https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/options.png" alt="Ustawienia powiadomień" width="260"> | <img src="https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/add-room.png" alt="Ustawienia pomieszczenia" width="260"> |
+
+## Instalacja
+
+**Home Assistant 2026.11+ (Marketplace):** *Ustawienia → Marketplace → Dodaj z linku* → `https://github.com/michalpospiech/ha-fresh-air-advisor`, zainstaluj **Fresh Air Advisor** i przejdź konfigurację.
+
+**Starsze wersje z HACS:** HACS → ⋮ → *Repozytoria niestandardowe* → powyższy adres, kategoria *Integracja*, zainstaluj, zrestartuj HA, a potem *Ustawienia → Urządzenia i usługi → Dodaj integrację → Fresh Air Advisor*.
+
+Następnie na karcie integracji przyciskiem **Dodaj pomieszczenie** dodaj wszystkie pomieszczenia. Wymaga Home Assistant 2025.9 lub nowszego.
+
+## Konfiguracja
+
+**Piętra / gospodarstwa domowe:** w pomieszczeniach wypełnij **Osoby dla tego pomieszczenia** (np. piętro = jedna rodzina, parter = druga). Pomieszczenie jest wtedy zajęte tylko, gdy ktoś z nich jest w domu, a przypomnienia, przyciski *Zrobione*/*Odłóż* i przypomnienia o zamknięciu okna trafiają tylko na ich telefony. Dodatkowe usługi notify dostają wszystkie pomieszczenia. Jeśli chcesz dla każdego gospodarstwa inną ciszę nocną lub progi, dodaj integrację dwa razy.
+
+**Sezon grzewczy:** albo własna encja (`input_boolean`, przełącznik lub `climate`, którego tryb nie jest `off`), albo temperatura zewnętrzna poniżej progu (domyślnie 14 °C). Nie używaj encji kotła, która w ciągu dnia się włącza i wyłącza. Pomieszczenie z termostatem ustawionym na `off` nie jest traktowane jako ogrzewane.
+
+**Czujniki okien:** dodawaj tylko czujniki okien i drzwi zewnętrznych, nie drzwi wewnętrznych. Otwarcie krótsze niż ustawione minimum (domyślnie 1 min) nie liczy się jako wietrzenie.
+
+## Aktualizacje
+
+Nowe wersje ukazują się jako GitHub Releases; Marketplace (lub HACS) je znajduje, a HA oferuje je w *Ustawienia → Aktualizacje*. Wersje testowe (`b`/`rc`) dostaniesz tylko z włączonym przełącznikiem *Pre-release*. Lista zmian jest w [CHANGELOG.md](CHANGELOG.md).
+
+Opis encji, usług, zdarzeń i obliczeń znajdziesz w [angielskim README](README.md).

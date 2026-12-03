@@ -80,3 +80,48 @@ def test_co2_drives_air_score() -> None:
     advice = evaluate(RoomInput(22, 45, 5, 80, True, 0, co2=1500), Settings())
     assert advice.air_score == 100
     assert "co2_high" in advice.reasons
+
+
+def test_messages_all_languages() -> None:
+    import json
+    from pathlib import Path
+
+    from custom_components.fresh_air_advisor.messages import (
+        LANGUAGES,
+        REASONS,
+        build_aired_enough_message,
+        build_close_message,
+        build_recommendation_message,
+        normalize_language,
+    )
+
+    room = {
+        "room": "X",
+        "duration_min": 5,
+        "reasons_text": [],
+        "heating": True,
+        "expected_temp_drop": 1.2,
+        "open_minutes": 7,
+        "recommended_minutes": 5,
+    }
+    for lang in LANGUAGES:
+        assert all(lang in r for r in REASONS.values())
+        for title, body in (
+            build_recommendation_message([room], -1.0, lang),
+            build_close_message(room, -1.0, lang),
+            build_aired_enough_message(room, -1.0, lang),
+        ):
+            assert title and "X" in body
+    assert normalize_language("pl-PL") == "pl" and normalize_language("fr") == "en"
+
+    # every translation file has exactly the same keys as en.json
+    base = Path(__file__).parents[1] / "custom_components" / "fresh_air_advisor" / "translations"
+
+    def keys(obj, prefix=""):
+        if isinstance(obj, dict):
+            return {k for key, val in obj.items() for k in keys(val, f"{prefix}/{key}")}
+        return {prefix}
+
+    en = keys(json.loads((base / "en.json").read_text(encoding="utf-8")))
+    for lang in LANGUAGES:
+        assert keys(json.loads((base / f"{lang}.json").read_text(encoding="utf-8"))) == en, lang

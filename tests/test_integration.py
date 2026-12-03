@@ -121,7 +121,7 @@ async def test_room_subentry_and_options(hass: HomeAssistant, entry: MockConfigE
             "notify_cooldown": 60,
             "quiet_start": "22:00:00",
             "quiet_end": "07:00:00",
-            "close_reminder": True,
+            "notify_types": ["recommendation"],
             "actionable_notifications": True,
         },
         "ai": {},
@@ -147,6 +147,7 @@ async def test_room_subentry_and_options(hass: HomeAssistant, entry: MockConfigE
     result = await hass.config_entries.options.async_configure(result["flow_id"], new)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options["notify_cooldown"] == 60
+    assert entry.options["notify_types"] == ["recommendation"]
 
 
 async def test_entities_and_recommendation(hass: HomeAssistant, entry: MockConfigEntry) -> None:
@@ -203,7 +204,12 @@ async def test_window_learning_and_close_reminder(
         async_fire_time_changed(hass)
         await hass.async_block_till_done()
     titles = [c.data["title"] for c in calls]
-    assert any("okno" in title.lower() or "window" in title.lower() for title in titles)
+    assert any(title.startswith(("Vyvětráno", "Aired enough")) for title in titles)
+    assert any(title.startswith(("Zavři okno", "Close the window")) for title in titles)
+    # "aired enough" comes first, "close it" clearly later
+    assert titles.index(next(t for t in titles if t.startswith(("Vyvětráno", "Aired")))) < titles.index(
+        next(t for t in titles if t.startswith(("Zavři", "Close")))
+    )
 
     hass.states.async_set("binary_sensor.bed_window", "off")
     await hass.async_block_till_done()
@@ -211,6 +217,8 @@ async def test_window_learning_and_close_reminder(
         freezer.tick(timedelta(minutes=1))
         async_fire_time_changed(hass)
         await hass.async_block_till_done()
+    assert float(hass.states.get("sensor.loznice_airing_time_today").state) == pytest.approx(20, abs=1.5)
+    assert hass.states.get("sensor.loznice_airings_today").state == "1"
     tau = hass.states.get("sensor.loznice_learned_humidity_exchange_time")
     assert tau.attributes["samples"] == 1
     assert hass.states.get("sensor.loznice_last_aired").state not in ("unknown", "unavailable")
@@ -328,6 +336,10 @@ async def test_floors_notify_only_their_people(hass: HomeAssistant) -> None:
     await hass.async_block_till_done()
     assert hass.states.get("sensor.obyvak_prizemi_last_aired").state not in ("unknown", "unavailable")
     assert hass.states.get("sensor.loznice_last_aired").state == "unknown"
+    # no window sensor -> the airing is counted with the recommended time as an estimate
+    assert hass.states.get("sensor.obyvak_prizemi_airings_today").state == "1"
+    today = hass.states.get("sensor.obyvak_prizemi_airing_time_today")
+    assert float(today.state) > 0 and today.attributes["estimated"] is True
 
 
 async def test_person_phone_resolution(hass: HomeAssistant, entry: MockConfigEntry) -> None:
@@ -422,3 +434,48 @@ async def test_ai_text(hass: HomeAssistant) -> None:
     assert len(ai) == 1 and ai[0].data["entity_id"] == "ai_task.openai"
     assert calls[0].data["message"] == "Otevři ložnici na 5 minut, je tam vlhko."
     assert hass.states.get("sensor.vetrani_advice").attributes["message"].startswith("Otevři")
+
+
+@pytest.mark.parametrize(
+    "options",
+    [{"notify_types": ["recommendation"]}, {"close_reminder": False, "notify_types": None}],
+)
+async def test_notify_types_filter(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, options: dict
+) -> None:
+    calls = async_mock_service(hass, "notify", "family")
+    opts = {**OPTIONS, **{k: v for k, v in options.items() if v is not None}}
+    if options.get("notify_types") is None:
+        opts.pop("notify_types", None)  # options saved by 0.3 and older
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Větrání",
+        options=opts,
+        subentries_data=[
+            ConfigSubentryData(
+                subentry_type=SUBENTRY_ROOM,
+                title="Ložnice",
+                unique_id=None,
+                data={
+                    CONF_TEMPERATURE: "sensor.bed_t",
+                    CONF_HUMIDITY: "sensor.bed_h",
+                    CONF_WINDOWS: ["binary_sensor.bed_window"],
+                },
+            )
+        ],
+    )
+    entry.add_to_hass(hass)
+    await _setup(hass, entry)
+    calls.clear()
+    hass.states.async_set("binary_sensor.bed_window", "on")
+    await hass.async_block_till_done()
+    for _ in range(25):
+        freezer.tick(timedelta(minutes=1))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+    titles = [c.data["title"] for c in calls]
+    if "close_reminder" in options:  # legacy switch off: "aired enough" yes, "close" no
+        assert any(t.startswith("Aired") or t.startswith("Vyvětráno") for t in titles)
+        assert not any(t.startswith(("Zavři", "Close")) for t in titles)
+    else:
+        assert titles == []

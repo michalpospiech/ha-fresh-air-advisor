@@ -123,7 +123,7 @@
               "notify_cooldown": "Minimální rozestup připomínek pro místnost",
               "quiet_start": "Noční klid od",
               "quiet_end": "Noční klid do",
-              "close_reminder": "Připomínat zavření oken",
+              "notify_types": "Které notifikace posílat",
               "actionable_notifications": "Tlačítka v notifikaci",
               "language": "Jazyk notifikací"
             },
@@ -131,7 +131,7 @@
               "notify_persons_at_home": "Pošle notifikaci do Companion aplikace vybraných osob, které jsou právě doma.",
               "notify_services": "Upozorní se vždy, např. notify.rodina nebo Telegram. Když se nenajde žádný cíl, vytvoří se trvalá notifikace v HA.",
               "quiet_start": "V noci nechodí výzvy k větrání (připomínka zavřít okno chodí vždy).",
-              "close_reminder": "Když je okno v zimě otevřené déle, než bylo potřeba. Když není nikdo doma, upozorní všechny.",
+              "notify_types": "Nezaškrtnuté druhy se neposílají; entity a události se aktualizují dál. „Vyvětráno“ přijde, když otevřené okno dosáhne doporučené doby; „zavři okno“ přijde později, když je pořád otevřené a venku je zima (když z lidí místnosti nikdo není doma, dostanou ji všichni).",
               "actionable_notifications": "Přidá do notifikace v Companion aplikaci tlačítka „Vyvětráno“ a „Odložit 1 h“.",
               "language": "Výchozí je jazyk Home Assistantu."
             }
@@ -163,6 +163,7 @@
               "f_rsi": "Teplotní faktor stěn (fRsi)",
               "comfort_max": "Maximální komfortní teplota",
               "cooling_enabled": "Navrhovat ochlazení větráním",
+              "min_open_minutes": "Nejkratší otevření, které se počítá jako větrání",
               "auto_detect": "Poznat větrání i bez okenních čidel"
             },
             "data_description": {
@@ -175,6 +176,7 @@
               "max_duration": "Mimo topnou sezónu.",
               "f_rsi": "Kvalita nejstudenějšího místa pro riziko plísní: 0,7 běžný starší dům, 0,8+ zateplený, 0,5 výrazný tepelný most.",
               "comfort_max": "Nad ní rádce navrhne ochlazení větráním, když je venku chladněji.",
+              "min_open_minutes": "Kratší otevření okna se nezapočítá do „Počtu větrání dnes“ a nevynuluje čas od posledního větrání (minuty se do „Doby větrání dnes“ přičtou i tak).",
               "auto_detect": "Pozná větrání podle rychlého poklesu teploty a vlhkosti."
             }
           }
@@ -217,6 +219,12 @@
       },
       "last_ventilated": {
         "name": "Naposledy vyvětráno"
+      },
+      "airing_time_today": {
+        "name": "Doba větrání dnes"
+      },
+      "airings_today": {
+        "name": "Počet větrání dnes"
       },
       "next_ventilation": {
         "name": "Další větrání"
@@ -287,6 +295,15 @@
           "name": "Upozornit",
           "description": "Ignorovat rozestup připomínek a poslat notifikaci, pokud je větrání doporučeno."
         }
+      }
+    }
+  },
+  "selector": {
+    "notify_types": {
+      "options": {
+        "recommendation": "Čas vyvětrat (které místnosti a jak dlouho)",
+        "aired_enough": "Vyvětráno – můžeš zavřít okno",
+        "close_window": "Okno je otevřené moc dlouho – zavři ho"
       }
     }
   }

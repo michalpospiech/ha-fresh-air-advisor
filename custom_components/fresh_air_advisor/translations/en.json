@@ -123,7 +123,7 @@
               "notify_cooldown": "Minimum time between reminders for a room",
               "quiet_start": "Quiet hours start",
               "quiet_end": "Quiet hours end",
-              "close_reminder": "Remind to close windows",
+              "notify_types": "Notifications to send",
               "actionable_notifications": "Actionable notifications",
               "language": "Notification language"
             },
@@ -131,7 +131,7 @@
               "notify_persons_at_home": "Sends to the Companion app of the selected people who are currently home.",
               "notify_services": "Always notified, e.g. notify.family or a Telegram notifier. If no target is found, a persistent notification is created.",
               "quiet_start": "No airing reminders during quiet hours (close-window reminders still go out).",
-              "close_reminder": "When a window stays open longer than recommended while it is cold outside. If nobody is home, everyone is notified.",
+              "notify_types": "Unchecked kinds are not sent; the entities and events still update. 'Aired enough' comes when an open window reaches the recommended time; 'close the window' comes later when it is still open and cold outside (to everyone of the room if nobody is home).",
               "actionable_notifications": "Adds 'Done' and 'Snooze 1 h' buttons on Companion app notifications.",
               "language": "Defaults to the Home Assistant language."
             }
@@ -163,6 +163,7 @@
               "f_rsi": "Wall temperature factor (fRsi)",
               "comfort_max": "Comfort temperature maximum",
               "cooling_enabled": "Suggest free cooling",
+              "min_open_minutes": "Shortest opening that counts as airing",
               "auto_detect": "Detect airing without window sensors"
             },
             "data_description": {
@@ -175,6 +176,7 @@
               "max_duration": "Outside the heating season.",
               "f_rsi": "Coldest surface quality for mould risk: 0.7 typical older house, 0.8+ well insulated, 0.5 poor thermal bridge.",
               "comfort_max": "Above this the advisor suggests free cooling when it is cooler outside.",
+              "min_open_minutes": "Shorter window openings are not counted in 'Airings today' and do not reset the time since the last airing (their minutes still count in 'Airing time today').",
               "auto_detect": "Recognises airing from a quick drop of temperature and humidity."
             }
           }
@@ -217,6 +219,12 @@
       },
       "last_ventilated": {
         "name": "Last aired"
+      },
+      "airing_time_today": {
+        "name": "Airing time today"
+      },
+      "airings_today": {
+        "name": "Airings today"
       },
       "next_ventilation": {
         "name": "Next airing"
@@ -287,6 +295,15 @@
           "name": "Notify",
           "description": "Ignore the reminder cooldown and send a notification if airing is recommended."
         }
+      }
+    }
+  },
+  "selector": {
+    "notify_types": {
+      "options": {
+        "recommendation": "Time to air out (which rooms and how long)",
+        "aired_enough": "Aired enough - you can close the window",
+        "close_window": "Window open too long - close it"
       }
     }
   }

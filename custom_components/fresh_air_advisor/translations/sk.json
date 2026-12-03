@@ -1,0 +1,310 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Fresh Air Advisor",
+        "description": "Vyber, odkiaľ brať vonkajšie podmienky a kto tu býva. Miestnosti potom pridáš cez **Pridať miestnosť**; všetko ostatné doladíš v nastaveniach.",
+        "data": {
+          "name": "Názov",
+          "outdoor_temperature": "Vonkajšia teplota",
+          "outdoor_humidity": "Vonkajšia vlhkosť",
+          "weather": "Počasie (weather)",
+          "persons": "Osoby",
+          "heating_entity": "Indikátor kúrenia",
+          "heating_outdoor_threshold": "Vykurovacia sezóna pod vonkajšou teplotou"
+        },
+        "data_description": {
+          "outdoor_temperature": "Vlastný senzor je presnejší ako predpoveď počasia.",
+          "outdoor_humidity": "Relatívna vlhkosť vonku.",
+          "weather": "Použije sa, keď senzory vyššie chýbajú alebo nie sú dostupné.",
+          "persons": "Odporúčania chodia len vtedy, keď je doma aspoň jedna z nich, a vydýchaný vzduch sa počíta len keď je niekto doma. Prázdne = domácnosť je stále obsadená.",
+          "heating_entity": "Voliteľne input_boolean / switch / binary_sensor / climate, ktorý hovorí, či je vykurovacia sezóna. Bez neho sa použije prah vonkajšej teploty nižšie.",
+          "heating_outdoor_threshold": "Použije sa, keď nie je nastavený indikátor kúrenia."
+        }
+      }
+    },
+    "error": {
+      "outdoor_source_required": "Vyber vonkajší senzor teploty aj vlhkosti, alebo entitu počasia."
+    }
+  },
+  "config_subentries": {
+    "room": {
+      "initiate_flow": {
+        "user": "Pridať miestnosť",
+        "reconfigure": "Upraviť miestnosť"
+      },
+      "entry_type": "Miestnosť",
+      "step": {
+        "user": {
+          "title": "Pridať miestnosť",
+          "description": "Vďaka okenným senzorom sa poradca naučí, ako rýchlo sa v miestnosti vymení vzduch a ako rýchlo chladne.",
+          "data": {
+            "name": "Názov",
+            "temperature": "Senzor teploty",
+            "humidity": "Senzor vlhkosti",
+            "co2": "Senzor CO₂",
+            "windows": "Okenné / dverové senzory",
+            "climate": "Termostat",
+            "area": "Oblasť",
+            "persons": "Osoby pre túto miestnosť"
+          },
+          "data_description": {
+            "co2": "Voliteľné – nahradí odhad podľa času od posledného vetrania.",
+            "windows": "Voliteľné, ale odporúčané – potrebné na učenie a pripomienky zatvorenia okna.",
+            "climate": "Voliteľné – keď je vypnutý, miestnosť sa neberie ako vykurovaná.",
+            "area": "Voliteľné – priradí zariadenie miestnosti do oblasti.",
+            "persons": "Voliteľné – napr. ľudia z jedného poschodia alebo domácnosti. Miestnosť sa berie ako obsadená len keď je doma niekto z nich a notifikácie k nej chodia len na ich telefóny. Prázdne = osoby z nastavení."
+          }
+        },
+        "reconfigure": {
+          "title": "Upraviť miestnosť",
+          "description": "Vďaka okenným senzorom sa poradca naučí, ako rýchlo sa v miestnosti vymení vzduch a ako rýchlo chladne.",
+          "data": {
+            "name": "Názov",
+            "temperature": "Senzor teploty",
+            "humidity": "Senzor vlhkosti",
+            "co2": "Senzor CO₂",
+            "windows": "Okenné / dverové senzory",
+            "climate": "Termostat",
+            "area": "Oblasť",
+            "persons": "Osoby pre túto miestnosť"
+          },
+          "data_description": {
+            "co2": "Voliteľné – nahradí odhad podľa času od posledného vetrania.",
+            "windows": "Voliteľné, ale odporúčané – potrebné na učenie a pripomienky zatvorenia okna.",
+            "climate": "Voliteľné – keď je vypnutý, miestnosť sa neberie ako vykurovaná.",
+            "area": "Voliteľné – priradí zariadenie miestnosti do oblasti.",
+            "persons": "Voliteľné – napr. ľudia z jedného poschodia alebo domácnosti. Miestnosť sa berie ako obsadená len keď je doma niekto z nich a notifikácie k nej chodia len na ich telefóny. Prázdne = osoby z nastavení."
+          }
+        }
+      },
+      "abort": {
+        "reconfigure_successful": "Miestnosť upravená."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Fresh Air Advisor",
+        "description": "Všetky hodnoty majú rozumné predvolené nastavenie – meň len to, čo potrebuješ.",
+        "sections": {
+          "sources": {
+            "name": "Vonkajšie podmienky",
+            "data": {
+              "outdoor_temperature": "Vonkajšia teplota",
+              "outdoor_humidity": "Vonkajšia vlhkosť",
+              "weather": "Počasie (weather)"
+            },
+            "data_description": {
+              "outdoor_temperature": "Vlastný senzor je presnejší ako predpoveď počasia.",
+              "outdoor_humidity": "Relatívna vlhkosť vonku.",
+              "weather": "Použije sa, keď senzory vyššie chýbajú alebo nie sú dostupné."
+            }
+          },
+          "presence": {
+            "name": "Prítomnosť a kúrenie",
+            "data": {
+              "persons": "Osoby",
+              "heating_entity": "Indikátor kúrenia",
+              "heating_outdoor_threshold": "Vykurovacia sezóna pod vonkajšou teplotou"
+            },
+            "data_description": {
+              "persons": "Odporúčania chodia len vtedy, keď je doma aspoň jedna z nich, a vydýchaný vzduch sa počíta len keď je niekto doma. Prázdne = domácnosť je stále obsadená.",
+              "heating_entity": "Voliteľne input_boolean / switch / binary_sensor / climate, ktorý hovorí, či je vykurovacia sezóna. Bez neho sa použije prah vonkajšej teploty nižšie.",
+              "heating_outdoor_threshold": "Použije sa, keď nie je nastavený indikátor kúrenia."
+            }
+          },
+          "notifications": {
+            "name": "Notifikácie",
+            "data": {
+              "notify_persons_at_home": "Upozorniť telefóny ľudí, ktorí sú doma",
+              "notify_services": "Ďalšie notify služby",
+              "notify_cooldown": "Minimálny odstup pripomienok pre miestnosť",
+              "quiet_start": "Nočný kľud od",
+              "quiet_end": "Nočný kľud do",
+              "notify_types": "Ktoré notifikácie posielať",
+              "actionable_notifications": "Tlačidlá v notifikácii",
+              "language": "Jazyk notifikácií"
+            },
+            "data_description": {
+              "notify_persons_at_home": "Pošle notifikáciu do Companion aplikácie vybraných osôb, ktoré sú práve doma.",
+              "notify_services": "Upozornia sa vždy, napr. notify.rodina alebo Telegram. Keď sa nenájde žiadny cieľ, vytvorí sa trvalá notifikácia v HA.",
+              "quiet_start": "V noci nechodia výzvy na vetranie (pripomienky zatvorenia okna chodia vždy).",
+              "notify_types": "Nezaškrtnuté druhy sa neposielajú; entity a udalosti sa aktualizujú ďalej. „Vyvetrané“ príde, keď otvorené okno dosiahne odporúčanú dobu; „zatvor okno“ príde neskôr, keď je stále otvorené a vonku je zima (keď z ľudí miestnosti nikto nie je doma, dostanú ju všetci).",
+              "actionable_notifications": "Pridá do notifikácie v Companion aplikácii tlačidlá „Vyvetrané“ a „Odložiť 1 h“.",
+              "language": "Predvolený je jazyk Home Assistantu."
+            }
+          },
+          "ai": {
+            "name": "AI (voliteľné)",
+            "description": "S entitou AI Task napíše text notifikácie tvoj AI model. Generuje len text – rozhodnutie a čísla vždy počíta vstavaný model.",
+            "data": {
+              "ai_task_entity": "Entita AI Task",
+              "ai_instructions": "Doplňujúce pokyny pre AI"
+            },
+            "data_description": {
+              "ai_task_entity": "Prázdne = len vstavané texty.",
+              "ai_instructions": "Napr. „Píš vtipne a oslovuj rodinu menom.“"
+            }
+          },
+          "tuning": {
+            "name": "Jemné doladenie",
+            "data": {
+              "rh_target": "Cieľová vlhkosť",
+              "rh_high": "Vysoká vlhkosť",
+              "rh_low": "Suchý vzduch pod",
+              "vent_interval": "Vetrať najmenej každých",
+              "need_threshold": "Odporučiť od potreby",
+              "max_temp_drop": "Max. pokles teploty pri kúrení",
+              "min_duration": "Minimálna doba vetrania",
+              "max_duration": "Maximálna doba vetrania",
+              "max_duration_heating": "Maximálna doba vetrania pri kúrení",
+              "f_rsi": "Teplotný faktor stien (fRsi)",
+              "comfort_max": "Maximálna komfortná teplota",
+              "cooling_enabled": "Navrhovať ochladenie vetraním",
+              "min_open_minutes": "Najkratšie otvorenie, ktoré sa počíta ako vetranie",
+              "auto_detect": "Rozpoznať vetranie aj bez okenných senzorov"
+            },
+            "data_description": {
+              "rh_target": "Vlhkosť, na ktorú sa chceš vetraním dostať.",
+              "rh_high": "Nad touto hodnotou je vetranie jednoznačne potrebné.",
+              "rh_low": "Pod touto hodnotou sa vetrá čo najkratšie.",
+              "vent_interval": "Počíta sa len čas, keď je niekto doma (keď miestnosť nemá senzor CO₂).",
+              "need_threshold": "0–100; vyššie = menej odporúčaní.",
+              "max_temp_drop": "Doba vetrania sa skráti tak, aby vzduch v miestnosti vychladol najviac o toľko.",
+              "max_duration": "Mimo vykurovacej sezóny.",
+              "f_rsi": "Kvalita najstudenejšieho miesta pre riziko plesní: 0,7 bežný starší dom, 0,8+ zateplený, 0,5 výrazný tepelný most.",
+              "comfort_max": "Nad ňou poradca navrhne ochladenie vetraním, keď je vonku chladnejšie.",
+              "min_open_minutes": "Kratšie otvorenie okna sa nezapočíta do „Počtu vetraní dnes“ a nevynuluje čas od posledného vetrania (minúty sa do „Doby vetrania dnes“ pripočítajú aj tak).",
+              "auto_detect": "Rozpozná vetranie podľa rýchleho poklesu teploty a vlhkosti."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "outdoor_source_required": "Vyber vonkajší senzor teploty aj vlhkosti, alebo entitu počasia."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "recommended": {
+        "name": "Odporúčané vetrať"
+      },
+      "any_recommended": {
+        "name": "Niekde treba vetrať"
+      }
+    },
+    "button": {
+      "mark_ventilated": {
+        "name": "Vyvetrané"
+      }
+    },
+    "sensor": {
+      "need": {
+        "name": "Potreba vetrania"
+      },
+      "duration": {
+        "name": "Odporúčaná doba vetrania"
+      },
+      "absolute_humidity": {
+        "name": "Absolútna vlhkosť"
+      },
+      "dew_point": {
+        "name": "Rosný bod"
+      },
+      "mould_risk": {
+        "name": "Riziko plesne (vlhkosť pri stene)"
+      },
+      "last_ventilated": {
+        "name": "Naposledy vyvetrané"
+      },
+      "airing_time_today": {
+        "name": "Doba vetrania dnes"
+      },
+      "airings_today": {
+        "name": "Počet vetraní dnes"
+      },
+      "next_ventilation": {
+        "name": "Ďalšie vetranie"
+      },
+      "tau_humidity": {
+        "name": "Naučená doba výmeny vlhkosti"
+      },
+      "tau_temperature": {
+        "name": "Naučená doba chladnutia"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Vonkajšia absolútna vlhkosť"
+      },
+      "advice": {
+        "name": "Odporúčanie"
+      }
+    },
+    "switch": {
+      "notifications": {
+        "name": "Notifikácie"
+      }
+    }
+  },
+  "services": {
+    "snooze": {
+      "name": "Odložiť",
+      "description": "Na čas vypne pripomienky vetrania pre vybrané miestnosti.",
+      "fields": {
+        "entity_id": {
+          "name": "Entity",
+          "description": "Ľubovoľná entita miestnosti (alebo celého domu pre všetky miestnosti). Prázdne = všetky miestnosti."
+        },
+        "minutes": {
+          "name": "Minúty",
+          "description": "0 odloženie zruší."
+        }
+      }
+    },
+    "mark_ventilated": {
+      "name": "Vyvetrané",
+      "description": "Povie poradcovi, že vybrané miestnosti boli práve vyvetrané.",
+      "fields": {
+        "entity_id": {
+          "name": "Entity",
+          "description": "Ľubovoľná entita miestnosti (alebo celého domu pre všetky miestnosti). Prázdne = všetky miestnosti."
+        }
+      }
+    },
+    "reset_learning": {
+      "name": "Zabudnúť naučené",
+      "description": "Zmaže, čo sa poradca naučil o vybraných miestnostiach.",
+      "fields": {
+        "entity_id": {
+          "name": "Entity",
+          "description": "Ľubovoľná entita miestnosti (alebo celého domu pre všetky miestnosti). Prázdne = všetky miestnosti."
+        }
+      }
+    },
+    "evaluate": {
+      "name": "Vyhodnotiť teraz",
+      "description": "Okamžite znova vyhodnotí všetky miestnosti.",
+      "fields": {
+        "entity_id": {
+          "name": "Entity",
+          "description": "Ľubovoľná entita miestnosti (alebo celého domu pre všetky miestnosti). Prázdne = všetky miestnosti."
+        },
+        "notify": {
+          "name": "Upozorniť",
+          "description": "Ignorovať odstup pripomienok a poslať notifikáciu, ak je vetranie odporúčané."
+        }
+      }
+    }
+  },
+  "selector": {
+    "notify_types": {
+      "options": {
+        "recommendation": "Čas vyvetrať (ktoré miestnosti a ako dlho)",
+        "aired_enough": "Vyvetrané – môžeš zatvoriť okno",
+        "close_window": "Okno je otvorené príliš dlho – zatvor ho"
+      }
+    }
+  }
+}

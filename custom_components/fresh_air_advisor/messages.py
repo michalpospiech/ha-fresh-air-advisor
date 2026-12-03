@@ -1,25 +1,170 @@
-"""Built-in (non-AI) notification texts in Czech and English."""
+"""Built-in (non-AI) notification texts."""
 
 from __future__ import annotations
 
 from typing import Any
 
+LANGUAGES = ("cs", "sk", "pl", "en")
+
 REASONS: dict[str, dict[str, str]] = {
-    "humidity_high": {"cs": "vysoká vlhkost", "en": "high humidity"},
-    "mould_risk": {"cs": "riziko plísně u studených stěn", "en": "mould risk on cold surfaces"},
-    "co2_high": {"cs": "vysoké CO₂", "en": "high CO₂"},
-    "stale_air": {"cs": "dlouho nevětráno", "en": "not aired for a long time"},
-    "cooling": {"cs": "venku je chladněji, ochladíš byt", "en": "free cooling, it is cooler outside"},
-    "air_dry_keep_short": {"cs": "vzduch je suchý, větrej krátce", "en": "air is dry, keep it short"},
+    "humidity_high": {
+        "cs": "vysoká vlhkost",
+        "sk": "vysoká vlhkosť",
+        "pl": "wysoka wilgotność",
+        "de": "hohe Luftfeuchtigkeit",
+        "hu": "magas páratartalom",
+        "en": "high humidity",
+    },
+    "mould_risk": {
+        "cs": "riziko plísně u studených stěn",
+        "sk": "riziko plesne pri studených stenách",
+        "pl": "ryzyko pleśni przy zimnych ścianach",
+        "de": "Schimmelrisiko an kalten Wänden",
+        "hu": "penészkockázat a hideg falaknál",
+        "en": "mould risk on cold surfaces",
+    },
+    "co2_high": {
+        "cs": "vysoké CO₂",
+        "sk": "vysoké CO₂",
+        "pl": "wysokie CO₂",
+        "de": "hohes CO₂",
+        "hu": "magas CO₂",
+        "en": "high CO₂",
+    },
+    "stale_air": {
+        "cs": "dlouho nevětráno",
+        "sk": "dlho nevetrané",
+        "pl": "dawno nie wietrzono",
+        "de": "lange nicht gelüftet",
+        "hu": "régóta nem volt szellőztetve",
+        "en": "not aired for a long time",
+    },
+    "cooling": {
+        "cs": "venku je chladněji, ochladíš byt",
+        "sk": "vonku je chladnejšie, ochladíš byt",
+        "pl": "na zewnątrz jest chłodniej, schłodzisz mieszkanie",
+        "de": "draußen ist es kühler, die Wohnung kühlt ab",
+        "hu": "kint hűvösebb van, lehűtheted a lakást",
+        "en": "free cooling, it is cooler outside",
+    },
+    "air_dry_keep_short": {
+        "cs": "vzduch je suchý, větrej krátce",
+        "sk": "vzduch je suchý, vetraj krátko",
+        "pl": "powietrze jest suche, wietrz krótko",
+        "de": "die Luft ist trocken, kurz lüften",
+        "hu": "száraz a levegő, szellőztess röviden",
+        "en": "air is dry, keep it short",
+    },
     "outside_too_humid": {
         "cs": "venku je vlhčeji, větrání nepomůže",
+        "sk": "vonku je vlhkejšie, vetranie nepomôže",
+        "pl": "na zewnątrz jest wilgotniej, wietrzenie nie pomoże",
+        "de": "draußen ist es feuchter, Lüften hilft nicht",
+        "hu": "kint párásabb van, a szellőztetés nem segít",
         "en": "outside is more humid, airing won't help",
     },
 }
 
+TEXTS: dict[str, dict[str, str]] = {
+    "cs": {
+        "rec_title": "Čas vyvětrat 🌬️",
+        "rec_line": "{room}: {minutes} min dokořán ({why})",
+        "rec_default_why": "výměna vzduchu",
+        "outside": "Venku {t} °C.",
+        "drop": " Teplota by měla klesnout jen asi o {drop} °C.",
+        "close_title": "Zavři okno 🪟",
+        "close_body": "{room}: okno je otevřené {open} min (stačilo {rec} min). Venku {t} °C.",
+        "enough_title": "Vyvětráno ✅",
+        "enough_body": "{room}: okno je otevřené {open} min, to stačí. Můžeš zavřít.",
+        "done": "Vyvětráno",
+        "snooze": "Odložit 1 h",
+        "ai_language": "in Czech",
+    },
+    "sk": {
+        "rec_title": "Čas vyvetrať 🌬️",
+        "rec_line": "{room}: {minutes} min dokorán ({why})",
+        "rec_default_why": "výmena vzduchu",
+        "outside": "Vonku {t} °C.",
+        "drop": " Teplota by mala klesnúť len asi o {drop} °C.",
+        "close_title": "Zatvor okno 🪟",
+        "close_body": "{room}: okno je otvorené {open} min (stačilo {rec} min). Vonku {t} °C.",
+        "enough_title": "Vyvetrané ✅",
+        "enough_body": "{room}: okno je otvorené {open} min, to stačí. Môžeš zatvoriť.",
+        "done": "Vyvetrané",
+        "snooze": "Odložiť 1 h",
+        "ai_language": "in Slovak",
+    },
+    "pl": {
+        "rec_title": "Czas wywietrzyć 🌬️",
+        "rec_line": "{room}: {minutes} min na oścież ({why})",
+        "rec_default_why": "wymiana powietrza",
+        "outside": "Na zewnątrz {t} °C.",
+        "drop": " Temperatura powinna spaść tylko o ok. {drop} °C.",
+        "close_title": "Zamknij okno 🪟",
+        "close_body": "{room}: okno jest otwarte od {open} min (wystarczyło {rec} min). Na zewnątrz {t} °C.",
+        "enough_title": "Wywietrzone ✅",
+        "enough_body": "{room}: okno jest otwarte od {open} min, to wystarczy. Możesz zamknąć.",
+        "done": "Zrobione",
+        "snooze": "Odłóż o 1 h",
+        "ai_language": "in Polish",
+    },
+    "de": {
+        "rec_title": "Zeit zu lüften 🌬️",
+        "rec_line": "{room}: {minutes} min weit öffnen ({why})",
+        "rec_default_why": "Luftaustausch",
+        "outside": "Draußen {t} °C.",
+        "drop": " Die Temperatur sollte nur um etwa {drop} °C sinken.",
+        "close_title": "Fenster schließen 🪟",
+        "close_body": "{room}: Das Fenster ist seit {open} min offen (empfohlen {rec} min). Draußen {t} °C.",
+        "enough_title": "Genug gelüftet ✅",
+        "enough_body": "{room}: Das Fenster ist seit {open} min offen, das reicht. Du kannst es schließen.",
+        "done": "Erledigt",
+        "snooze": "1 h später",
+        "ai_language": "in German",
+    },
+    "hu": {
+        "rec_title": "Ideje szellőztetni 🌬️",
+        "rec_line": "{room}: {minutes} percre tárd ki ({why})",
+        "rec_default_why": "levegőcsere",
+        "outside": "Kint {t} °C van.",
+        "drop": " A hőmérséklet várhatóan csak kb. {drop} °C-kal csökken.",
+        "close_title": "Csukd be az ablakot 🪟",
+        "close_body": "{room}: az ablak {open} perce van nyitva (elég lett volna {rec} perc). Kint {t} °C van.",
+        "enough_title": "Kiszellőztetve ✅",
+        "enough_body": "{room}: az ablak {open} perce van nyitva, ez elég. Becsukhatod.",
+        "done": "Kész",
+        "snooze": "Halasztás 1 órára",
+        "ai_language": "in Hungarian",
+    },
+    "en": {
+        "rec_title": "Time to air out 🌬️",
+        "rec_line": "{room}: {minutes} min wide open ({why})",
+        "rec_default_why": "fresh air",
+        "outside": "Outside {t} °C.",
+        "drop": " Expected temperature drop about {drop} °C.",
+        "close_title": "Close the window 🪟",
+        "close_body": "{room}: window open for {open} min (recommended {rec} min). Outside {t} °C.",
+        "enough_title": "Aired enough ✅",
+        "enough_body": "{room}: the window has been open for {open} min, that's enough. You can close it.",
+        "done": "Done",
+        "snooze": "Snooze 1 h",
+        "ai_language": "in English",
+    },
+}
+
+
+def normalize_language(lang: str | None) -> str:
+    """Map a HA language code (e.g. 'de-CH') to a supported notification language."""
+    code = (lang or "en").split("-")[0].split("_")[0].lower()
+    return code if code in LANGUAGES else "en"
+
+
+def text(lang: str, key: str) -> str:
+    return TEXTS.get(lang, TEXTS["en"])[key]
+
 
 def reason_text(reason: str, lang: str) -> str:
-    return REASONS.get(reason, {}).get(lang, reason)
+    return REASONS.get(reason, {}).get(lang) or REASONS.get(reason, {}).get("en", reason)
 
 
 def _fmt(value: Any, digits: int = 0) -> str:
@@ -31,39 +176,28 @@ def _fmt(value: Any, digits: int = 0) -> str:
 def build_recommendation_message(
     rooms: list[dict[str, Any]], t_out: float | None, lang: str
 ) -> tuple[str, str]:
-    if lang == "cs":
-        title = "Čas vyvětrat 🌬️"
-        lines = []
-        for r in rooms:
-            why = ", ".join(r["reasons_text"]) or "výměna vzduchu"
-            lines.append(f"{r['room']}: {r['duration_min']} min dokořán ({why})")
-        footer = f"Venku {_fmt(t_out, 1)} °C."
-        if any(r["heating"] for r in rooms):
-            drop = max(r["expected_temp_drop"] for r in rooms)
-            footer += f" Teplota by měla klesnout jen asi o {_fmt(drop, 1)} °C."
-        return title, "\n".join(lines) + "\n" + footer
-
-    title = "Time to air out 🌬️"
-    lines = []
-    for r in rooms:
-        why = ", ".join(r["reasons_text"]) or "fresh air"
-        lines.append(f"{r['room']}: {r['duration_min']} min wide open ({why})")
-    footer = f"Outside {_fmt(t_out, 1)} °C."
+    t = TEXTS.get(lang, TEXTS["en"])
+    lines = [
+        t["rec_line"].format(
+            room=r["room"],
+            minutes=r["duration_min"],
+            why=", ".join(r["reasons_text"]) or t["rec_default_why"],
+        )
+        for r in rooms
+    ]
+    footer = t["outside"].format(t=_fmt(t_out, 1))
     if any(r["heating"] for r in rooms):
-        drop = max(r["expected_temp_drop"] for r in rooms)
-        footer += f" Expected temperature drop about {_fmt(drop, 1)} °C."
-    return title, "\n".join(lines) + "\n" + footer
+        footer += t["drop"].format(drop=_fmt(max(r["expected_temp_drop"] for r in rooms), 1))
+    return t["rec_title"], "\n".join(lines) + "\n" + footer
 
 
 def build_close_message(room: dict[str, Any], t_out: float | None, lang: str) -> tuple[str, str]:
-    if lang == "cs":
-        return (
-            "Zavři okno 🪟",
-            f"{room['room']}: okno je otevřené {room['open_minutes']} min "
-            f"(stačilo {room['recommended_minutes']} min). Venku {_fmt(t_out, 1)} °C.",
-        )
-    return (
-        "Close the window 🪟",
-        f"{room['room']}: window open for {room['open_minutes']} min "
-        f"(recommended {room['recommended_minutes']} min). Outside {_fmt(t_out, 1)} °C.",
+    t = TEXTS.get(lang, TEXTS["en"])
+    return t["close_title"], t["close_body"].format(
+        room=room["room"], open=room["open_minutes"], rec=room["recommended_minutes"], t=_fmt(t_out, 1)
     )
+
+
+def build_aired_enough_message(room: dict[str, Any], t_out: float | None, lang: str) -> tuple[str, str]:
+    t = TEXTS.get(lang, TEXTS["en"])
+    return t["enough_title"], t["enough_body"].format(room=room["room"], open=room["open_minutes"])

@@ -1,0 +1,310 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Fresh Air Advisor",
+        "description": "Wybierz, skąd pobierać warunki zewnętrzne i kto tu mieszka. Pomieszczenia dodasz później przyciskiem **Dodaj pomieszczenie**; resztę dostroisz w opcjach.",
+        "data": {
+          "name": "Nazwa",
+          "outdoor_temperature": "Czujnik temperatury zewnętrznej",
+          "outdoor_humidity": "Czujnik wilgotności zewnętrznej",
+          "weather": "Encja pogody",
+          "persons": "Osoby",
+          "heating_entity": "Wskaźnik ogrzewania",
+          "heating_outdoor_threshold": "Sezon grzewczy poniżej temperatury zewnętrznej"
+        },
+        "data_description": {
+          "outdoor_temperature": "Lokalny czujnik jest dokładniejszy niż serwis pogodowy.",
+          "outdoor_humidity": "Wilgotność względna na zewnątrz.",
+          "weather": "Używana, gdy powyższych czujników brak lub są niedostępne.",
+          "persons": "Zalecenia są wysyłane tylko wtedy, gdy co najmniej jedna z tych osób jest w domu, a „zużyte powietrze” narasta tylko wtedy, gdy ktoś jest w domu. Puste = dom zawsze zajęty.",
+          "heating_entity": "Opcjonalnie input_boolean / switch / binary_sensor / climate określający, czy trwa sezon grzewczy. Bez niego używany jest poniższy próg temperatury zewnętrznej.",
+          "heating_outdoor_threshold": "Używany, gdy nie ustawiono wskaźnika ogrzewania."
+        }
+      }
+    },
+    "error": {
+      "outdoor_source_required": "Wybierz czujnik temperatury i wilgotności zewnętrznej albo encję pogody."
+    }
+  },
+  "config_subentries": {
+    "room": {
+      "initiate_flow": {
+        "user": "Dodaj pomieszczenie",
+        "reconfigure": "Edytuj pomieszczenie"
+      },
+      "entry_type": "Pomieszczenie",
+      "step": {
+        "user": {
+          "title": "Dodaj pomieszczenie",
+          "description": "Dzięki czujnikom okien doradca nauczy się, jak szybko w pomieszczeniu wymienia się powietrze i jak szybko ono stygnie.",
+          "data": {
+            "name": "Nazwa",
+            "temperature": "Czujnik temperatury",
+            "humidity": "Czujnik wilgotności",
+            "co2": "Czujnik CO₂",
+            "windows": "Czujniki okien / drzwi",
+            "climate": "Termostat",
+            "area": "Obszar",
+            "persons": "Osoby dla tego pomieszczenia"
+          },
+          "data_description": {
+            "co2": "Opcjonalnie – zastępuje szacunek na podstawie czasu od ostatniego wietrzenia.",
+            "windows": "Opcjonalnie, ale zalecane – potrzebne do nauki i przypomnień o zamknięciu okna.",
+            "climate": "Opcjonalnie – gdy jest wyłączony, pomieszczenie nie jest traktowane jako ogrzewane.",
+            "area": "Opcjonalnie – przypisuje urządzenie pomieszczenia do obszaru.",
+            "persons": "Opcjonalnie – np. osoby z jednego piętra lub gospodarstwa domowego. Pomieszczenie jest zajęte tylko wtedy, gdy ktoś z nich jest w domu, a powiadomienia trafiają tylko na ich telefony. Puste = osoby z ustawień ogólnych."
+          }
+        },
+        "reconfigure": {
+          "title": "Edytuj pomieszczenie",
+          "description": "Dzięki czujnikom okien doradca nauczy się, jak szybko w pomieszczeniu wymienia się powietrze i jak szybko ono stygnie.",
+          "data": {
+            "name": "Nazwa",
+            "temperature": "Czujnik temperatury",
+            "humidity": "Czujnik wilgotności",
+            "co2": "Czujnik CO₂",
+            "windows": "Czujniki okien / drzwi",
+            "climate": "Termostat",
+            "area": "Obszar",
+            "persons": "Osoby dla tego pomieszczenia"
+          },
+          "data_description": {
+            "co2": "Opcjonalnie – zastępuje szacunek na podstawie czasu od ostatniego wietrzenia.",
+            "windows": "Opcjonalnie, ale zalecane – potrzebne do nauki i przypomnień o zamknięciu okna.",
+            "climate": "Opcjonalnie – gdy jest wyłączony, pomieszczenie nie jest traktowane jako ogrzewane.",
+            "area": "Opcjonalnie – przypisuje urządzenie pomieszczenia do obszaru.",
+            "persons": "Opcjonalnie – np. osoby z jednego piętra lub gospodarstwa domowego. Pomieszczenie jest zajęte tylko wtedy, gdy ktoś z nich jest w domu, a powiadomienia trafiają tylko na ich telefony. Puste = osoby z ustawień ogólnych."
+          }
+        }
+      },
+      "abort": {
+        "reconfigure_successful": "Pomieszczenie zaktualizowane."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Fresh Air Advisor",
+        "description": "Wszystkie wartości mają rozsądne domyślne ustawienia – zmieniaj tylko to, czego potrzebujesz.",
+        "sections": {
+          "sources": {
+            "name": "Warunki zewnętrzne",
+            "data": {
+              "outdoor_temperature": "Czujnik temperatury zewnętrznej",
+              "outdoor_humidity": "Czujnik wilgotności zewnętrznej",
+              "weather": "Encja pogody"
+            },
+            "data_description": {
+              "outdoor_temperature": "Lokalny czujnik jest dokładniejszy niż serwis pogodowy.",
+              "outdoor_humidity": "Wilgotność względna na zewnątrz.",
+              "weather": "Używana, gdy powyższych czujników brak lub są niedostępne."
+            }
+          },
+          "presence": {
+            "name": "Obecność i ogrzewanie",
+            "data": {
+              "persons": "Osoby",
+              "heating_entity": "Wskaźnik ogrzewania",
+              "heating_outdoor_threshold": "Sezon grzewczy poniżej temperatury zewnętrznej"
+            },
+            "data_description": {
+              "persons": "Zalecenia są wysyłane tylko wtedy, gdy co najmniej jedna z tych osób jest w domu, a „zużyte powietrze” narasta tylko wtedy, gdy ktoś jest w domu. Puste = dom zawsze zajęty.",
+              "heating_entity": "Opcjonalnie input_boolean / switch / binary_sensor / climate określający, czy trwa sezon grzewczy. Bez niego używany jest poniższy próg temperatury zewnętrznej.",
+              "heating_outdoor_threshold": "Używany, gdy nie ustawiono wskaźnika ogrzewania."
+            }
+          },
+          "notifications": {
+            "name": "Powiadomienia",
+            "data": {
+              "notify_persons_at_home": "Powiadamiaj telefony osób obecnych w domu",
+              "notify_services": "Dodatkowe usługi notify",
+              "notify_cooldown": "Minimalny odstęp między przypomnieniami dla pomieszczenia",
+              "quiet_start": "Cisza nocna od",
+              "quiet_end": "Cisza nocna do",
+              "notify_types": "Które powiadomienia wysyłać",
+              "actionable_notifications": "Przyciski w powiadomieniu",
+              "language": "Język powiadomień"
+            },
+            "data_description": {
+              "notify_persons_at_home": "Wysyła do aplikacji Companion wybranych osób, które są teraz w domu.",
+              "notify_services": "Powiadamiane zawsze, np. notify.rodzina albo Telegram. Jeśli nie znaleziono odbiorcy, tworzone jest trwałe powiadomienie w HA.",
+              "quiet_start": "W czasie ciszy nocnej nie ma przypomnień o wietrzeniu (przypomnienia o zamknięciu okna są wysyłane zawsze).",
+              "notify_types": "Niezaznaczone rodzaje nie są wysyłane; encje i zdarzenia nadal się aktualizują. „Wywietrzone” przychodzi, gdy otwarte okno osiągnie zalecany czas; „zamknij okno” przychodzi później, gdy wciąż jest otwarte, a na zewnątrz jest zimno (do wszystkich osób pomieszczenia, jeśli nikogo nie ma w domu).",
+              "actionable_notifications": "Dodaje przyciski „Zrobione” i „Odłóż o 1 h” do powiadomień aplikacji Companion.",
+              "language": "Domyślnie język Home Assistanta."
+            }
+          },
+          "ai": {
+            "name": "AI (opcjonalnie)",
+            "description": "Z encją AI Task treść powiadomienia pisze Twój model AI. Generowany jest tylko tekst – decyzja i liczby zawsze pochodzą z wbudowanego modelu.",
+            "data": {
+              "ai_task_entity": "Encja AI Task",
+              "ai_instructions": "Dodatkowe instrukcje dla AI"
+            },
+            "data_description": {
+              "ai_task_entity": "Puste = tylko wbudowane teksty.",
+              "ai_instructions": "Np. „Pisz z humorem i zwracaj się do rodziny po imieniu.”"
+            }
+          },
+          "tuning": {
+            "name": "Dostrajanie",
+            "data": {
+              "rh_target": "Docelowa wilgotność",
+              "rh_high": "Wysoka wilgotność",
+              "rh_low": "Suche powietrze poniżej",
+              "vent_interval": "Wietrz co najmniej co",
+              "need_threshold": "Zalecaj od poziomu potrzeby",
+              "max_temp_drop": "Maks. spadek temperatury podczas ogrzewania",
+              "min_duration": "Minimalny czas wietrzenia",
+              "max_duration": "Maksymalny czas wietrzenia",
+              "max_duration_heating": "Maksymalny czas wietrzenia podczas ogrzewania",
+              "f_rsi": "Czynnik temperaturowy ścian (fRsi)",
+              "comfort_max": "Maksymalna temperatura komfortu",
+              "cooling_enabled": "Proponuj chłodzenie wietrzeniem",
+              "min_open_minutes": "Najkrótsze otwarcie liczone jako wietrzenie",
+              "auto_detect": "Wykrywaj wietrzenie bez czujników okien"
+            },
+            "data_description": {
+              "rh_target": "Wilgotność, którą chcesz osiągnąć wietrzeniem.",
+              "rh_high": "Powyżej tej wartości wietrzenie jest wyraźnie potrzebne.",
+              "rh_low": "Poniżej tej wartości wietrzenie jest możliwie krótkie.",
+              "vent_interval": "Liczony tylko wtedy, gdy ktoś jest w domu (gdy brak czujnika CO₂).",
+              "need_threshold": "0–100; wyżej = mniej zaleceń.",
+              "max_temp_drop": "Czas wietrzenia jest skracany tak, by powietrze w pomieszczeniu ochłodziło się najwyżej o tyle.",
+              "max_duration": "Poza sezonem grzewczym.",
+              "f_rsi": "Jakość najzimniejszego miejsca dla ryzyka pleśni: 0,7 typowy starszy dom, 0,8+ dobrze ocieplony, 0,5 wyraźny mostek termiczny.",
+              "comfort_max": "Powyżej tej wartości doradca zaproponuje chłodzenie wietrzeniem, gdy na zewnątrz jest chłodniej.",
+              "min_open_minutes": "Krótsze otwarcia okna nie są liczone w „Liczbie wietrzeń dziś” i nie zerują czasu od ostatniego wietrzenia (ich minuty i tak wliczają się do „Czasu wietrzenia dziś”).",
+              "auto_detect": "Rozpoznaje wietrzenie po szybkim spadku temperatury i wilgotności."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "outdoor_source_required": "Wybierz czujnik temperatury i wilgotności zewnętrznej albo encję pogody."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "recommended": {
+        "name": "Zalecane wietrzenie"
+      },
+      "any_recommended": {
+        "name": "Gdzieś zalecane wietrzenie"
+      }
+    },
+    "button": {
+      "mark_ventilated": {
+        "name": "Oznacz jako wywietrzone"
+      }
+    },
+    "sensor": {
+      "need": {
+        "name": "Potrzeba wietrzenia"
+      },
+      "duration": {
+        "name": "Zalecany czas wietrzenia"
+      },
+      "absolute_humidity": {
+        "name": "Wilgotność bezwzględna"
+      },
+      "dew_point": {
+        "name": "Punkt rosy"
+      },
+      "mould_risk": {
+        "name": "Ryzyko pleśni (wilgotność przy ścianie)"
+      },
+      "last_ventilated": {
+        "name": "Ostatnio wywietrzone"
+      },
+      "airing_time_today": {
+        "name": "Czas wietrzenia dziś"
+      },
+      "airings_today": {
+        "name": "Liczba wietrzeń dziś"
+      },
+      "next_ventilation": {
+        "name": "Następne wietrzenie"
+      },
+      "tau_humidity": {
+        "name": "Wyuczony czas wymiany wilgoci"
+      },
+      "tau_temperature": {
+        "name": "Wyuczony czas stygnięcia"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Wilgotność bezwzględna na zewnątrz"
+      },
+      "advice": {
+        "name": "Zalecenie"
+      }
+    },
+    "switch": {
+      "notifications": {
+        "name": "Powiadomienia"
+      }
+    }
+  },
+  "services": {
+    "snooze": {
+      "name": "Odłóż",
+      "description": "Wstrzymuje przypomnienia o wietrzeniu dla wybranych pomieszczeń.",
+      "fields": {
+        "entity_id": {
+          "name": "Encje",
+          "description": "Dowolna encja pomieszczenia (lub całego domu dla wszystkich pomieszczeń). Puste = wszystkie pomieszczenia."
+        },
+        "minutes": {
+          "name": "Minuty",
+          "description": "0 anuluje odłożenie."
+        }
+      }
+    },
+    "mark_ventilated": {
+      "name": "Oznacz jako wywietrzone",
+      "description": "Informuje doradcę, że wybrane pomieszczenia zostały właśnie wywietrzone.",
+      "fields": {
+        "entity_id": {
+          "name": "Encje",
+          "description": "Dowolna encja pomieszczenia (lub całego domu dla wszystkich pomieszczeń). Puste = wszystkie pomieszczenia."
+        }
+      }
+    },
+    "reset_learning": {
+      "name": "Zresetuj naukę",
+      "description": "Usuwa to, czego doradca nauczył się o wybranych pomieszczeniach.",
+      "fields": {
+        "entity_id": {
+          "name": "Encje",
+          "description": "Dowolna encja pomieszczenia (lub całego domu dla wszystkich pomieszczeń). Puste = wszystkie pomieszczenia."
+        }
+      }
+    },
+    "evaluate": {
+      "name": "Oceń teraz",
+      "description": "Natychmiast ponownie ocenia wszystkie pomieszczenia.",
+      "fields": {
+        "entity_id": {
+          "name": "Encje",
+          "description": "Dowolna encja pomieszczenia (lub całego domu dla wszystkich pomieszczeń). Puste = wszystkie pomieszczenia."
+        },
+        "notify": {
+          "name": "Powiadom",
+          "description": "Zignoruj odstęp przypomnień i wyślij powiadomienie, jeśli wietrzenie jest zalecane."
+        }
+      }
+    }
+  },
+  "selector": {
+    "notify_types": {
+      "options": {
+        "recommendation": "Czas wywietrzyć (które pomieszczenia i jak długo)",
+        "aired_enough": "Wywietrzone – możesz zamknąć okno",
+        "close_window": "Okno otwarte za długo – zamknij je"
+      }
+    }
+  }
+}

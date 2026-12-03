@@ -1,29 +1,86 @@
 {
   "entity": {
     "binary_sensor": {
-      "recommended": {"default": "mdi:window-closed-variant", "state": {"on": "mdi:window-open-variant"}},
-      "any_recommended": {"default": "mdi:home-outline", "state": {"on": "mdi:weather-windy"}}
+      "recommended": {
+        "default": "mdi:window-closed-variant",
+        "state": {
+          "on": "mdi:window-open-variant"
+        }
+      },
+      "any_recommended": {
+        "default": "mdi:home-outline",
+        "state": {
+          "on": "mdi:weather-windy"
+        }
+      }
     },
-    "button": {"mark_ventilated": {"default": "mdi:window-open-variant"}},
+    "button": {
+      "mark_ventilated": {
+        "default": "mdi:window-open-variant"
+      }
+    },
     "sensor": {
-      "need": {"default": "mdi:weather-windy"},
-      "duration": {"default": "mdi:timer-outline"},
-      "absolute_humidity": {"default": "mdi:water"},
-      "dew_point": {"default": "mdi:thermometer-water"},
-      "mould_risk": {"default": "mdi:bacteria-outline"},
-      "last_ventilated": {"default": "mdi:history"},
-      "next_ventilation": {"default": "mdi:calendar-clock"},
-      "tau_humidity": {"default": "mdi:school-outline"},
-      "tau_temperature": {"default": "mdi:school-outline"},
-      "outdoor_absolute_humidity": {"default": "mdi:water-outline"},
-      "advice": {"default": "mdi:message-text-outline"}
+      "need": {
+        "default": "mdi:weather-windy"
+      },
+      "duration": {
+        "default": "mdi:timer-outline"
+      },
+      "absolute_humidity": {
+        "default": "mdi:water"
+      },
+      "dew_point": {
+        "default": "mdi:thermometer-water"
+      },
+      "mould_risk": {
+        "default": "mdi:bacteria-outline"
+      },
+      "last_ventilated": {
+        "default": "mdi:history"
+      },
+      "next_ventilation": {
+        "default": "mdi:calendar-clock"
+      },
+      "tau_humidity": {
+        "default": "mdi:school-outline"
+      },
+      "tau_temperature": {
+        "default": "mdi:school-outline"
+      },
+      "outdoor_absolute_humidity": {
+        "default": "mdi:water-outline"
+      },
+      "advice": {
+        "default": "mdi:message-text-outline"
+      },
+      "airing_time_today": {
+        "default": "mdi:timer-sand"
+      },
+      "airings_today": {
+        "default": "mdi:counter"
+      }
     },
-    "switch": {"notifications": {"default": "mdi:bell-outline", "state": {"off": "mdi:bell-off-outline"}}}
+    "switch": {
+      "notifications": {
+        "default": "mdi:bell-outline",
+        "state": {
+          "off": "mdi:bell-off-outline"
+        }
+      }
+    }
   },
   "services": {
-    "snooze": {"service": "mdi:bell-sleep"},
-    "mark_ventilated": {"service": "mdi:window-open-variant"},
-    "reset_learning": {"service": "mdi:restore"},
-    "evaluate": {"service": "mdi:refresh"}
+    "snooze": {
+      "service": "mdi:bell-sleep"
+    },
+    "mark_ventilated": {
+      "service": "mdi:window-open-variant"
+    },
+    "reset_learning": {
+      "service": "mdi:restore"
+    },
+    "evaluate": {
+      "service": "mdi:refresh"
+    }
   }
 }

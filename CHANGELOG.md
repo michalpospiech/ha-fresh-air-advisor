@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-03
+
+### Added
+- **Airing time today** and **Airings today** sensors per room (reset at local midnight, kept in long-term statistics). Rooms without window sensors count manual or detected airings with the recommended time as an estimate (`estimated` attribute).
+- **"Aired enough" notification** when an open window reaches the recommended time, so you know you can close it; event `fresh_air_advisor_aired_enough`.
+- **Choose which notifications to send** (options → Notifications): time to air out, aired enough, close the window. Events still fire for every kind.
+- **Shortest opening that counts as airing** (options → Fine tuning, default 1 min, was fixed at 2 min). Shorter openings are not counted as an airing and do not reset the time since the last airing.
+- **Slovak and Polish** translations of the settings and the notifications (next to English and Czech). The notification language follows Home Assistant unless set in the options. README in Czech, Slovak and Polish.
+
+### Changed
+- With "aired enough" enabled, the close-window reminder comes later (recommended time + half of it, at least 5 min) instead of 2 minutes after the recommended time.
+- The *Remind to close windows* switch is replaced by the notification kinds; turning it off in 0.3 and older is respected until the options are saved again.
+
 ## [0.3.0] - 2026-12-03
 
 ### Changed

@@ -70,3 +70,29 @@ def test_moisture_rate() -> None:
     for m in range(0, 121, 5):
         rt.tick(T0 + timedelta(minutes=m), 5, True, False, 22.0, 8.0 + m / 60 * 0.4)
     assert rt.learned.moisture_rate == pytest.approx(0.4, rel=0.05)
+
+
+def test_daily_statistics() -> None:
+    rt = RoomRuntime()
+    rt.roll_day("2026-12-03")
+    rt.window_opened(T0, 22, 10, 0, 4)
+    for m in range(1, 7):
+        rt.tick(T0 + timedelta(minutes=m), 1, True, True, 21.5, 9)
+    rt.window_closed(T0 + timedelta(minutes=6), recommended_minutes=5)
+    assert rt.airings_today == 1
+    assert rt.airing_minutes_today == pytest.approx(6)
+    assert rt.last_airing_minutes == pytest.approx(6)
+    restored = RoomRuntime.from_dict(rt.as_dict())
+    assert restored.airings_today == 1 and restored.day == "2026-12-03"
+    restored.roll_day("2026-12-04")
+    assert restored.airings_today == 0 and restored.airing_minutes_today == 0
+
+
+def test_min_open_threshold() -> None:
+    rt = RoomRuntime(occupied_minutes=100)
+    rt.window_opened(T0, 22, 10, 0, 4)
+    assert rt.window_closed(T0 + timedelta(seconds=90), recommended_minutes=5, min_open=2) == 0
+    assert rt.airings_today == 0 and rt.occupied_minutes == 100
+    rt.window_opened(T0, 22, 10, 0, 4)
+    assert rt.window_closed(T0 + timedelta(seconds=90), recommended_minutes=5, min_open=1) > 0
+    assert rt.airings_today == 1 and rt.occupied_minutes < 100

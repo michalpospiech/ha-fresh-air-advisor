@@ -107,6 +107,12 @@ class RoomRuntime:
     snooze_until: datetime | None = None
     last_notified: datetime | None = None
     close_reminded_for: datetime | None = None
+    enough_notified_for: datetime | None = None
+    # daily statistics (reset at local midnight)
+    day: str | None = None
+    airing_minutes_today: float = 0.0
+    airings_today: int = 0
+    last_airing_minutes: float | None = None
     learned: Learned = field(default_factory=Learned)
 
     # not persisted
@@ -123,6 +129,10 @@ class RoomRuntime:
             "snooze_until": self.snooze_until.isoformat() if self.snooze_until else None,
             "last_notified": self.last_notified.isoformat() if self.last_notified else None,
             "learned": self.learned.as_dict(),
+            "day": self.day,
+            "airing_minutes_today": self.airing_minutes_today,
+            "airings_today": self.airings_today,
+            "last_airing_minutes": self.last_airing_minutes,
         }
 
     @classmethod
@@ -135,6 +145,10 @@ class RoomRuntime:
             snooze_until=_dt(data.get("snooze_until")),
             last_notified=_dt(data.get("last_notified")),
             learned=Learned.from_dict(data.get("learned")),
+            day=data.get("day"),
+            airing_minutes_today=float(data.get("airing_minutes_today", 0.0)),
+            airings_today=int(data.get("airings_today", 0)),
+            last_airing_minutes=data.get("last_airing_minutes"),
         )
 
     # ---- bookkeeping ---------------------------------------------------------
@@ -145,6 +159,20 @@ class RoomRuntime:
         if fraction >= 0.5:
             self.last_vented = when
         self._rate_anchor = None
+
+    def roll_day(self, today: str) -> None:
+        """Reset the daily statistics when the local date changes."""
+        if self.day != today:
+            self.day = today
+            self.airing_minutes_today = 0.0
+            self.airings_today = 0
+
+    def count_airing(self, minutes: float, *, add_minutes: bool) -> None:
+        """Record one airing in the daily statistics."""
+        self.airings_today += 1
+        self.last_airing_minutes = round(minutes, 1)
+        if add_minutes:
+            self.airing_minutes_today += minutes
 
     def tick(
         self,
@@ -158,6 +186,8 @@ class RoomRuntime:
         """Advance counters by `minutes` and keep a short history."""
         if occupied and not window_open:
             self.occupied_minutes += minutes
+        if window_open:
+            self.airing_minutes_today += minutes
         if t_in is not None and ah_in is not None:
             self.history.append((now, t_in, ah_in))
             self._update_moisture_rate(now, ah_in, occupied and not window_open)
@@ -192,14 +222,17 @@ class RoomRuntime:
             ah_min=ah_in,
         )
 
-    def window_closed(self, now: datetime, recommended_minutes: float) -> float:
+    def window_closed(
+        self, now: datetime, recommended_minutes: float, min_open: float = MIN_OPEN_MINUTES_TO_COUNT
+    ) -> float:
         """Close the session; returns the airing fraction that was applied."""
         if self.session is None or self.session.closed is not None:
             return 0.0
         self.session.closed = now
         minutes = self.session.open_minutes
-        if minutes < MIN_OPEN_MINUTES_TO_COUNT:
+        if minutes < min_open:
             return 0.0
+        self.count_airing(minutes, add_minutes=False)
         fraction = min(1.0, minutes / max(recommended_minutes, 1.0) * 1.25)
         self.mark_vented(now, fraction)
         return fraction
@@ -248,7 +281,7 @@ class RoomRuntime:
         del learned.events[:-MAX_EVENTS]
         return event
 
-    def detect_airing(self, now: datetime, t_out: float) -> bool:
+    def detect_airing(self, now: datetime, t_out: float, estimate_minutes: float = 5.0) -> bool:
         """Heuristic for rooms without window sensors: a fast drop of T and AH."""
         if self._auto_detect_cooldown and now < self._auto_detect_cooldown:
             return False
@@ -266,5 +299,6 @@ class RoomRuntime:
         if t_max - t_now >= AUTO_DETECT_TEMP_DROP and ah_max - ah_now >= AUTO_DETECT_AH_DROP:
             self._auto_detect_cooldown = now + timedelta(minutes=45)
             self.mark_vented(now)
+            self.count_airing(estimate_minutes, add_minutes=True)
             return True
         return False

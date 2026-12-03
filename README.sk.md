@@ -1,0 +1,47 @@
+# Poradca vetrania pre Home Assistant
+
+![Fresh Air Advisor](https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/hero.png)
+
+🇬🇧 [English](README.md) · 🇨🇿 [Čeština](README.cs.md) · 🇸🇰 **Slovenčina** · 🇵🇱 [Polski](README.pl.md)
+
+Povie ti, **kedy** a **ktorú miestnosť** vyvetrať a **na ako dlho**, aby ti počas kúrenia nevychladol byt.
+Stačia senzory teploty a vlhkosti, ktoré už máš. Senzory CO₂ a okenné kontakty výsledky zlepšia, ale nie sú nutné.
+
+- 💧 **Fyzika, nie odhad.** Porovnáva *absolútnu* vlhkosť vnútri a vonku, takže nikdy neodporučí vetrať, keď je vonku vlhkejšie.
+- 🍄 **Riziko plesní.** Odhaduje relatívnu vlhkosť pri najstudenejšom mieste steny (teplotný faktor fRsi podľa EN ISO 13788).
+- 🫁 **Vydýchaný vzduch.** Keď máš senzor CO₂, riadi sa ním. Inak počíta, ako dlho bol od posledného vetrania niekto doma.
+- 🔥 **Ohľaduplné ku kúreniu.** Nárazové vetranie skráti tak, aby vzduch v miestnosti vychladol najviac o nastavenú hodnotu (predvolene 2 °C). Keď je v zime vzduch suchý, vetrá len krátko kvôli výmene vzduchu.
+- 🏠 **Prítomnosť.** Vyberieš osoby, na ktorých záleží. Výzvy chodia len na telefóny tých, čo sú doma, a vydýchaný vzduch sa počíta len keď je niekto doma. Miestnosť môže mať vlastné osoby, napr. jedno poschodie alebo domácnosť.
+- 🎓 **Učí sa.** Z každého otvorenia okna sa naučí, ako rýchlo sa v danej miestnosti vymení vzduch a ako rýchlo chladne. Sleduje aj to, ako rýchlo pribúda vlhkosť. Podľa toho počíta dobu vetrania a predpoveď ďalšieho vetrania.
+- 🪟 **Pri otvorenom okne.** Upozornenie *Vyvetrané*, keď okno dosiahne odporúčanú dobu, a pripomienka *Zatvor okno*, keď zostane v zime otvorené oveľa dlhšie. Keď nie je nikto doma, dostanú ju všetci z miestnosti.
+- 📊 **Štatistiky.** Doba a počet vetraní dnes pre každú miestnosť, s dlhodobou históriou v HA.
+- 🤖 **Voliteľne AI.** Vyberieš ľubovoľnú entitu [AI Task](https://www.home-assistant.io/integrations/ai_task/) (OpenAI, Google, Ollama…) a tá napíše text notifikácie. Rozhodnutie a čísla vždy počíta vstavaný model.
+- 📱 **Notifikácie podľa tvojho výberu** (čas vyvetrať / vyvetrané / zatvor okno), s tlačidlami *Vyvetrané* a *Odložiť 1 h*, nočným kľudom, odstupom pripomienok a vypínačom.
+
+## Ukážky
+
+| Zariadenie miestnosti | Nastavenie notifikácií | Nastavenie miestnosti |
+|---|---|---|
+| <img src="https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/room.png" alt="Zariadenie miestnosti" width="420"> | <img src="https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/options.png" alt="Nastavenie notifikácií" width="260"> | <img src="https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/add-room.png" alt="Nastavenie miestnosti" width="260"> |
+
+## Inštalácia
+
+**Home Assistant 2026.11+ (Marketplace):** *Nastavenia → Marketplace → Pridať z odkazu* → `https://github.com/michalpospiech/ha-fresh-air-advisor`, nainštaluj **Fresh Air Advisor** a prejdi nastavenie.
+
+**Staršie verzie s HACS:** HACS → ⋮ → *Vlastné repozitáre* → adresa vyššie, kategória *Integrácia*, nainštaluj, reštartuj HA a potom *Nastavenia → Zariadenia a služby → Pridať integráciu → Fresh Air Advisor*.
+
+Potom na karte integrácie cez **Pridať miestnosť** pridaj všetky miestnosti. Vyžaduje Home Assistant 2025.9 alebo novší.
+
+## Nastavenie
+
+**Poschodia / domácnosti:** pri miestnostiach vyplň **Osoby pre túto miestnosť** (napr. poschodie = jedna rodina, prízemie = druhá). Miestnosť sa potom berie ako obsadená len keď je doma niekto z nich a výzvy, tlačidlá *Vyvetrané*/*Odložiť* aj pripomienky zatvorenia okna chodia len na ich telefóny. Ďalšie notify služby dostávajú všetky miestnosti. Ak chceš pre každú domácnosť iný nočný kľud alebo prahy, pridaj integráciu dvakrát.
+
+**Vykurovacia sezóna:** buď vlastná entita (`input_boolean`, spínač alebo `climate`, ktorého režim nie je `off`), alebo vonkajšia teplota pod prahom (predvolene 14 °C). Entitu kotla, ktorá sa počas dňa zapína a vypína, nepoužívaj. Miestnosť s termostatom vypnutým na `off` sa neberie ako vykurovaná.
+
+**Okenné senzory:** dávaj len senzory okien a vonkajších dverí, nie vnútorných dverí. Otvorenie kratšie ako nastavené minimum (predvolene 1 min) sa nepočíta ako vetranie.
+
+## Aktualizácie
+
+Nové verzie vychádzajú ako GitHub Releases; Marketplace (alebo HACS) ich nájde a HA ich ponúkne v *Nastavenia → Aktualizácie*. Testovacie verzie (`b`/`rc`) dostaneš len so zapnutým prepínačom *Pre-release*. Prehľad zmien je v [CHANGELOG.md](CHANGELOG.md).
+
+Popis entít, služieb, udalostí a výpočtu nájdeš v [anglickom README](README.md).

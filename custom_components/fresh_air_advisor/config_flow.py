@@ -25,7 +25,6 @@ from .const import (
     CONF_AREA,
     CONF_AUTO_DETECT,
     CONF_CLIMATE,
-    CONF_CLOSE_REMINDER,
     CONF_CO2,
     CONF_COMFORT_MAX,
     CONF_COOLING,
@@ -38,10 +37,12 @@ from .const import (
     CONF_MAX_DURATION_HEATING,
     CONF_MAX_TEMP_DROP,
     CONF_MIN_DURATION,
+    CONF_MIN_OPEN,
     CONF_NEED_THRESHOLD,
     CONF_NOTIFY_COOLDOWN,
     CONF_NOTIFY_PERSONS_AT_HOME,
     CONF_NOTIFY_SERVICES,
+    CONF_NOTIFY_TYPES,
     CONF_OUTDOOR_HUMIDITY,
     CONF_OUTDOOR_TEMPERATURE,
     CONF_PERSONS,
@@ -56,8 +57,10 @@ from .const import (
     CONF_WINDOWS,
     DEFAULTS,
     DOMAIN,
+    NOTIFY_TYPES,
     SUBENTRY_ROOM,
 )
+from .messages import LANGUAGES
 
 SECTION_SOURCES = "sources"
 SECTION_PRESENCE = "presence"
@@ -122,10 +125,17 @@ def _notify_schema(hass: HomeAssistant) -> vol.Schema:
             vol.Required(CONF_NOTIFY_COOLDOWN): _number(10, 1440, 5, "min"),
             vol.Required(CONF_QUIET_START): selector.TimeSelector(),
             vol.Required(CONF_QUIET_END): selector.TimeSelector(),
-            vol.Required(CONF_CLOSE_REMINDER): selector.BooleanSelector(),
+            vol.Optional(CONF_NOTIFY_TYPES): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=list(NOTIFY_TYPES),
+                    multiple=True,
+                    mode=selector.SelectSelectorMode.LIST,
+                    translation_key=CONF_NOTIFY_TYPES,
+                )
+            ),
             vol.Required(CONF_ACTIONABLE): selector.BooleanSelector(),
             vol.Optional(CONF_LANGUAGE): selector.LanguageSelector(
-                selector.LanguageSelectorConfig(languages=["cs", "en"])
+                selector.LanguageSelectorConfig(languages=list(LANGUAGES))
             ),
         }
     )
@@ -159,6 +169,7 @@ def _tuning_schema() -> vol.Schema:
             vol.Required(CONF_F_RSI): _number(0.4, 0.95, 0.01),
             vol.Required(CONF_COMFORT_MAX): _number(18, 32, 0.5, "°C"),
             vol.Required(CONF_COOLING): selector.BooleanSelector(),
+            vol.Required(CONF_MIN_OPEN): _number(0, 15, 0.5, "min"),
             vol.Required(CONF_AUTO_DETECT): selector.BooleanSelector(),
         }
     )
@@ -259,6 +270,8 @@ class VentilationOptionsFlow(OptionsFlow):
         values = {**DEFAULTS, **self.config_entry.options}
         if user_input is not None:
             data = _flatten(user_input)
+            # an empty multi-select is omitted by the frontend: nothing selected = no notifications
+            data.setdefault(CONF_NOTIFY_TYPES, [])
             errors = _validate_sources(data)
             if not errors:
                 return self.async_create_entry(data={**DEFAULTS, **data})

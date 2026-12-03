@@ -23,7 +23,12 @@ CONF_NOTIFY_PERSONS_AT_HOME: Final = "notify_persons_at_home"
 CONF_NOTIFY_COOLDOWN: Final = "notify_cooldown"
 CONF_QUIET_START: Final = "quiet_start"
 CONF_QUIET_END: Final = "quiet_end"
-CONF_CLOSE_REMINDER: Final = "close_reminder"
+CONF_CLOSE_REMINDER: Final = "close_reminder"  # legacy (<= 0.3), replaced by CONF_NOTIFY_TYPES
+CONF_NOTIFY_TYPES: Final = "notify_types"
+NOTIFY_RECOMMENDATION: Final = "recommendation"
+NOTIFY_AIRED_ENOUGH: Final = "aired_enough"
+NOTIFY_CLOSE_WINDOW: Final = "close_window"
+NOTIFY_TYPES: Final = (NOTIFY_RECOMMENDATION, NOTIFY_AIRED_ENOUGH, NOTIFY_CLOSE_WINDOW)
 CONF_ACTIONABLE: Final = "actionable_notifications"
 CONF_LANGUAGE: Final = "language"
 
@@ -43,6 +48,7 @@ CONF_F_RSI: Final = "f_rsi"
 CONF_COMFORT_MAX: Final = "comfort_max"
 CONF_COOLING: Final = "cooling_enabled"
 CONF_AUTO_DETECT: Final = "auto_detect"
+CONF_MIN_OPEN: Final = "min_open_minutes"
 
 # ---- room subentry ----------------------------------------------------------
 CONF_ROOM_NAME: Final = "name"
@@ -59,7 +65,7 @@ DEFAULTS: Final = {
     CONF_NOTIFY_COOLDOWN: 120,
     CONF_QUIET_START: "22:00:00",
     CONF_QUIET_END: "07:00:00",
-    CONF_CLOSE_REMINDER: True,
+    CONF_NOTIFY_TYPES: list(NOTIFY_TYPES),
     CONF_ACTIONABLE: True,
     CONF_RH_TARGET: 50.0,
     CONF_RH_HIGH: 60.0,
@@ -74,6 +80,7 @@ DEFAULTS: Final = {
     CONF_COMFORT_MAX: 25.0,
     CONF_COOLING: True,
     CONF_AUTO_DETECT: True,
+    CONF_MIN_OPEN: 1,
 }
 
 # ---- learning ---------------------------------------------------------------
@@ -81,7 +88,7 @@ DEFAULT_TAU_HUMIDITY: Final = 6.0  # minutes
 DEFAULT_TAU_TEMPERATURE: Final = 60.0  # minutes
 TAU_HUMIDITY_RANGE: Final = (2.0, 90.0)
 TAU_TEMPERATURE_RANGE: Final = (5.0, 300.0)
-MIN_OPEN_MINUTES_TO_COUNT: Final = 2.0
+MIN_OPEN_MINUTES_TO_COUNT: Final = 1.0  # default of CONF_MIN_OPEN
 LEARN_TAIL_MINUTES: Final = 5.0
 AUTO_DETECT_WINDOW_MINUTES: Final = 15.0
 AUTO_DETECT_TEMP_DROP: Final = 1.0
@@ -90,6 +97,7 @@ AUTO_DETECT_AH_DROP: Final = 0.6
 # ---- events / actions -------------------------------------------------------
 EVENT_RECOMMENDATION: Final = f"{DOMAIN}_recommendation"
 EVENT_CLOSE_WINDOW: Final = f"{DOMAIN}_close_window"
+EVENT_AIRED_ENOUGH: Final = f"{DOMAIN}_aired_enough"
 ACTION_DONE: Final = "VENTADV_DONE"
 ACTION_SNOOZE: Final = "VENTADV_SNOOZE"
 SNOOZE_FROM_NOTIFICATION_MIN: Final = 60

@@ -71,6 +71,19 @@ ROOM_SENSORS: tuple[RoomSensorDescription, ...] = (
         value_fn=lambda r, c, s: c.runtime[s].last_vented if s in c.runtime else None,
     ),
     RoomSensorDescription(
+        key="airing_time_today",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        suggested_display_precision=0,
+        value_fn=lambda r, c, s: round(c.runtime[s].airing_minutes_today, 1) if s in c.runtime else None,
+    ),
+    RoomSensorDescription(
+        key="airings_today",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        value_fn=lambda r, c, s: c.runtime[s].airings_today if s in c.runtime else None,
+    ),
+    RoomSensorDescription(
         key="next_ventilation",
         device_class=SensorDeviceClass.TIMESTAMP,
         value_fn=lambda r, c, s: r.next_ventilation,
@@ -159,6 +172,12 @@ class RoomSensor(RoomEntity, SensorEntity):
                 "expected_humidity_after": room.advice.expected_rh_after,
                 "limited_by": room.advice.limited_by,
                 "window_open_minutes": round(room.window_open_minutes, 1),
+            }
+        if key == "airing_time_today" and rt:
+            return {
+                "last_airing_minutes": rt.last_airing_minutes,
+                "window_open_minutes": round(room.window_open_minutes, 1),
+                "estimated": not self.coordinator.rooms[self.subentry_id].get("windows"),
             }
         if key in ("tau_humidity", "tau_temperature") and rt:
             learned = rt.learned

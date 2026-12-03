@@ -1,12 +1,12 @@
-<img src="custom_components/fresh_air_advisor/brand/icon@2x.png" alt="Fresh Air Advisor" width="96" align="right">
-
 # Fresh Air Advisor for Home Assistant
+
+![Fresh Air Advisor](https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/hero.png)
 
 [![Validate](https://github.com/michalpospiech/ha-fresh-air-advisor/actions/workflows/ci.yml/badge.svg)](https://github.com/michalpospiech/ha-fresh-air-advisor/actions/workflows/ci.yml)
 [![release](https://img.shields.io/github/v/release/michalpospiech/ha-fresh-air-advisor?include_prereleases)](https://github.com/michalpospiech/ha-fresh-air-advisor/releases)
 [![Marketplace](https://img.shields.io/badge/HA%20Marketplace-custom%20repository-orange.svg)](https://www.home-assistant.io/integrations/marketplace/)
 
-🇨🇿 [Česky](README.cs.md)
+🇬🇧 **English** · 🇨🇿 [Čeština](README.cs.md) · 🇸🇰 [Slovenčina](README.sk.md) · 🇵🇱 [Polski](README.pl.md)
 
 Tells you **when** to air out **which room** and **for how long**, without cooling your home down while the heating is on.
 It uses only the temperature and humidity sensors you already have. CO₂ sensors and window contacts make it better but aren't required.
@@ -17,9 +17,18 @@ It uses only the temperature and humidity sensors you already have. CO₂ sensor
 - 🔥 **Heating aware.** Shock ventilation is kept short enough that the room air cools by at most your limit (default 2 °C). Very dry winter air gets the shortest possible exchange.
 - 🏠 **Presence aware.** Choose the people who count. Reminders go only to the phones of people who are at home, and stale air builds up only while someone is home. Each room can have its own people (for example, the kids' room).
 - 🎓 **Learns your home.** From every window opening it learns how fast each room exchanges air and how fast it cools down, and it learns how quickly moisture builds up. These values feed the duration calculation and the "next airing" forecast.
-- 🪟 **Close-window reminders.** If a window stays open too long in the cold, you get a reminder. If nobody is home, everyone gets it.
+- 🪟 **While the window is open.** An *aired enough* notice when the recommended time is reached, and a *close the window* reminder if it stays open much longer in the cold. If nobody is home, everyone of the room gets it.
 - 🤖 **Optional AI.** Pick any [AI Task](https://www.home-assistant.io/integrations/ai_task/) entity (OpenAI, Google, Ollama…) and it writes the notification text. The decisions and numbers always come from the built-in model.
 - 📱 **Actionable notifications** with *Done* and *Snooze 1 h* buttons, plus quiet hours, a per-room cooldown and a global on/off switch.
+- 🌍 **Languages**: English, Czech, Slovak and Polish, for both the settings and the notifications.
+
+## Screenshots
+
+Screenshots are from a Czech installation; with Home Assistant in another language everything appears in that language.
+
+| Room device | Notification settings | Room setup |
+|---|---|---|
+| <img src="https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/room.png" alt="Room device with sensors" width="420"> | <img src="https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/options.png" alt="Notification options" width="260"> | <img src="https://raw.githubusercontent.com/michalpospiech/ha-fresh-air-advisor/master/docs/images/add-room.png" alt="Room setup form" width="260"> |
 
 ## Installation
 
@@ -35,7 +44,7 @@ Then click **Add room** on the integration card for every room. Requires Home As
 |---|---|
 | Initial setup | Outdoor temperature and humidity sensors and/or a weather entity, the people, a heating-season indicator |
 | **Add room** | Temperature and humidity sensor (required); CO₂ sensor, window/door contacts, thermostat, area and room-specific people (optional) |
-| Options | Notifications (phones of people at home, extra notify services, quiet hours, cooldown, close reminders, buttons, language), AI, fine tuning |
+| Options | Notifications (which kinds to send - time to air out / aired enough / close the window; phones of people at home, extra notify services, quiet hours, cooldown, buttons, language), AI, fine tuning |
 
 **Floors or households**: give rooms their own **People for this room** (e.g. upstairs = one family, downstairs = another).
 A room then counts as occupied only while one of its people is home, and its reminders, *Done*/*Snooze* buttons and close-window alerts go only to their phones. Extra notify services still receive every room.
@@ -56,6 +65,7 @@ Each room gets its own device:
 | `sensor.<room>_absolute_humidity`, `_dew_point` | g/m³ and °C |
 | `sensor.<room>_mould_risk_surface_humidity` | RH at the coldest surface (mould grows above about 80 %) |
 | `sensor.<room>_last_aired`, `_next_airing` | Timestamps; *next* is a forecast |
+| `sensor.<room>_airing_time_today`, `_airings_today` | Minutes with an open window and number of airings today (reset at midnight, kept in long-term statistics). Rooms without window sensors count manual or detected airings with the recommended time as an estimate |
 | `sensor.<room>_learned_*` (diagnostic) | Learned time constants and the last airings |
 | `button.<room>_mark_as_aired` | For rooms without window sensors |
 
@@ -66,7 +76,10 @@ Whole house: `binary_sensor.*_airing_recommended_somewhere`, `sensor.*_advice` (
 - `fresh_air_advisor.snooze` (`entity_id`, `minutes`), `mark_ventilated`, `reset_learning`, `evaluate` (`notify: true` ignores the cooldown).
   Target any entity of a room, or a whole-house entity to target all rooms.
 - Event `fresh_air_advisor_recommendation`: `{rooms: [{room, duration_min, need, reasons, …}], outdoor_temperature}`
+- Event `fresh_air_advisor_aired_enough`: `{room, open_minutes, recommended_minutes, …}` (window open for the recommended time)
 - Event `fresh_air_advisor_close_window`: `{room, open_minutes, recommended_minutes, …}`
+
+Events fire even for notification kinds you turned off, so you can handle them your own way.
 
 Use the events to build your own automations, for example announcing the advice on a speaker. See [`examples/`](examples).
 

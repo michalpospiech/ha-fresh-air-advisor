@@ -47,10 +47,12 @@ from .const import (
     CONF_MAX_DURATION_HEATING,
     CONF_MAX_TEMP_DROP,
     CONF_MIN_DURATION,
+    CONF_MIN_OPEN,
     CONF_NEED_THRESHOLD,
     CONF_NOTIFY_COOLDOWN,
     CONF_NOTIFY_PERSONS_AT_HOME,
     CONF_NOTIFY_SERVICES,
+    CONF_NOTIFY_TYPES,
     CONF_OUTDOOR_HUMIDITY,
     CONF_OUTDOOR_TEMPERATURE,
     CONF_PERSONS,
@@ -65,15 +67,27 @@ from .const import (
     CONF_WINDOWS,
     DEFAULTS,
     DOMAIN,
+    EVENT_AIRED_ENOUGH,
     EVENT_CLOSE_WINDOW,
     EVENT_RECOMMENDATION,
+    NOTIFY_AIRED_ENOUGH,
+    NOTIFY_CLOSE_WINDOW,
+    NOTIFY_RECOMMENDATION,
+    NOTIFY_TYPES,
     SNOOZE_FROM_NOTIFICATION_MIN,
     STORAGE_VERSION,
     SUBENTRY_ROOM,
     UPDATE_INTERVAL_SECONDS,
 )
 from .learning import RoomRuntime
-from .messages import build_close_message, build_recommendation_message, reason_text
+from .messages import (
+    build_aired_enough_message,
+    build_close_message,
+    build_recommendation_message,
+    normalize_language,
+    reason_text,
+    text,
+)
 from .physics import Advice, RoomInput, Settings, absolute_humidity, evaluate
 
 _LOGGER = logging.getLogger(__name__)
@@ -145,6 +159,17 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
     @property
     def opts(self) -> dict[str, Any]:
         return {**DEFAULTS, **self.config_entry.data, **self.config_entry.options}
+
+    @property
+    def notify_types(self) -> set[str]:
+        """Notification kinds the user wants (options from <= 0.3 had only a close-reminder switch)."""
+        options = {**self.config_entry.data, **self.config_entry.options}
+        if CONF_NOTIFY_TYPES in options:
+            return set(options[CONF_NOTIFY_TYPES])
+        types = set(NOTIFY_TYPES)
+        if options.get(CONF_CLOSE_REMINDER) is False:
+            types.discard(NOTIFY_CLOSE_WINDOW)
+        return types
 
     @property
     def rooms(self) -> dict[str, dict[str, Any]]:
@@ -283,8 +308,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
 
     @property
     def language(self) -> str:
-        lang = self.opts.get(CONF_LANGUAGE) or self.hass.config.language or "en"
-        return "cs" if lang.startswith("cs") else "en"
+        return normalize_language(self.opts.get(CONF_LANGUAGE) or self.hass.config.language)
 
     # ----------------------------------------------------------------- update --
     async def _async_update_data(self) -> AdvisorData:
@@ -351,15 +375,21 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             if window_open and (rt.session is None or rt.session.closed is not None):
                 rt.window_opened(now, t_in, ah_in, t_out, ah_out)
             elif not window_open and rt.session is not None and rt.session.closed is None:
-                rt.window_closed(now, self._last_duration.get(sid, 5.0))
+                rt.window_closed(now, self._last_duration.get(sid, 5.0), float(self.opts[CONF_MIN_OPEN]))
             learned = rt.observe_session(now, t_in, ah_in)
             if learned:
                 _LOGGER.debug("Room %s learned from airing: %s", room["name"], learned)
         elif not window_open and rt.session is not None and rt.session.closed is None:
-            rt.window_closed(now, self._last_duration.get(sid, 5.0))
+            rt.window_closed(now, self._last_duration.get(sid, 5.0), float(self.opts[CONF_MIN_OPEN]))
 
+        rt.roll_day(dt_util.now().date().isoformat())
         rt.tick(now, minutes, occupied, window_open, t_in, ah_in)
-        if not windows and self.opts[CONF_AUTO_DETECT] and t_out is not None and rt.detect_airing(now, t_out):
+        if (
+            not windows
+            and self.opts[CONF_AUTO_DETECT]
+            and t_out is not None
+            and rt.detect_airing(now, t_out, self._last_duration.get(sid, 5.0))
+        ):
             _LOGGER.debug("Room %s: airing detected from sensor drop", room["name"])
 
         result = RoomResult(
@@ -457,28 +487,46 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             self._advice_title, self._advice_text = build_recommendation_message(
                 payload, t_out, self.language
             )
-            if self.notifications_enabled:
+            if self.notifications_enabled and NOTIFY_RECOMMENDATION in self.notify_types:
                 await self._notify_recommendation(due, results, t_out)
 
-        if not o[CONF_CLOSE_REMINDER]:
-            return
+        await self._notify_open_windows(results, t_out)
+
+    async def _notify_open_windows(self, results: dict[str, RoomResult], t_out: float | None) -> None:
+        """While a window is open: "aired enough" at the recommended time, "close it" when far over."""
+        types = self.notify_types
+        send = self.notifications_enabled
         for sid, res in results.items():
             rt = self.runtime[sid]
             session = rt.session
             if not res.window_open or session is None or res.advice is None:
                 continue
-            if t_out is None or res.t_in is None or res.t_in - t_out < 5:
-                continue
-            limit = self._last_duration.get(sid, res.advice.duration) + 2
-            if res.window_open_minutes < limit or rt.close_reminded_for == session.start:
-                continue
-            rt.close_reminded_for = session.start
+            recommended = self._last_duration.get(sid, res.advice.duration)
             payload = self._room_payload(res) | {
                 "open_minutes": round(res.window_open_minutes),
-                "recommended_minutes": round(limit - 2),
+                "recommended_minutes": round(recommended),
             }
+
+            if res.window_open_minutes >= recommended and rt.enough_notified_for != session.start:
+                rt.enough_notified_for = session.start
+                self.hass.bus.async_fire(
+                    EVENT_AIRED_ENOUGH, {"entry_id": self.config_entry.entry_id, **payload}
+                )
+                if send and NOTIFY_AIRED_ENOUGH in types:
+                    targets = self.targets_for_room(self.rooms[sid], everyone=False)
+                    if targets:  # nobody of the room's people at home: the close reminder covers it
+                        title, message = build_aired_enough_message(payload, t_out, self.language)
+                        await self._send(title, message, targets, actionable_rooms=None)
+
+            # "close it" only matters when it is cold outside
+            if t_out is None or res.t_in is None or res.t_in - t_out < 5:
+                continue
+            grace = max(5.0, recommended * 0.5) if NOTIFY_AIRED_ENOUGH in types else 2.0
+            if res.window_open_minutes < recommended + grace or rt.close_reminded_for == session.start:
+                continue
+            rt.close_reminded_for = session.start
             self.hass.bus.async_fire(EVENT_CLOSE_WINDOW, {"entry_id": self.config_entry.entry_id, **payload})
-            if self.notifications_enabled:
+            if send and NOTIFY_CLOSE_WINDOW in types:
                 title, message = build_close_message(payload, t_out, self.language)
                 # nobody of the room's people at home -> tell all of them, an open
                 # window must not be forgotten
@@ -545,7 +593,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         entity_id = self.opts.get(CONF_AI_TASK_ENTITY)
         if not entity_id or self._ai_busy or not self.hass.services.has_service("ai_task", "generate_data"):
             return None
-        lang = "česky" if self.language == "cs" else "in English"
+        lang = text(self.language, "ai_language")
         instructions = (
             f"You are a smart-home assistant. Write a short push notification {lang} "
             "(max 2 sentences, max 220 characters, no greeting, no markdown) telling the "
@@ -629,7 +677,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             )
             return
         entry_id = self.config_entry.entry_id
-        done, later = ("Vyvětráno", "Odložit 1 h") if self.language == "cs" else ("Done", "Snooze 1 h")
+        done, later = text(self.language, "done"), text(self.language, "snooze")
         for target in targets:
             data: dict[str, Any] = {"title": title, "message": message}
             if actionable_rooms and self.opts[CONF_ACTIONABLE] and target.startswith("mobile_app_"):
@@ -671,18 +719,29 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         self._save()
 
     def mark_vented(self, subentry_ids: list[str]) -> None:
+        """Manual airing (button, service, notification): counted with the recommended time as estimate."""
         now = dt_util.utcnow()
+        today = dt_util.now().date().isoformat()
         for sid in subentry_ids:
-            if sid in self.runtime:
-                self.runtime[sid].mark_vented(now)
+            if (rt := self.runtime.get(sid)) is None:
+                continue
+            rt.mark_vented(now)
+            if not self.rooms.get(sid, {}).get(CONF_WINDOWS):
+                rt.roll_day(today)
+                rt.count_airing(self._last_duration.get(sid, 5.0), add_minutes=True)
         self._save()
 
     def reset_learning(self, subentry_ids: list[str]) -> None:
         for sid in subentry_ids:
             if sid in self.runtime:
+                old = self.runtime[sid]
                 self.runtime[sid] = RoomRuntime(
-                    last_vented=self.runtime[sid].last_vented,
-                    occupied_minutes=self.runtime[sid].occupied_minutes,
+                    last_vented=old.last_vented,
+                    occupied_minutes=old.occupied_minutes,
+                    day=old.day,
+                    airing_minutes_today=old.airing_minutes_today,
+                    airings_today=old.airings_today,
+                    last_airing_minutes=old.last_airing_minutes,
                 )
         self._save()
 
