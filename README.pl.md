@@ -40,6 +40,8 @@ Następnie na karcie integracji przyciskiem **Dodaj pomieszczenie** dodaj wszyst
 
 **Czujniki okien:** dodawaj tylko czujniki okien i drzwi zewnętrznych, nie drzwi wewnętrznych. Otwarcie krótsze niż ustawione minimum (domyślnie 1 min) nie liczy się jako wietrzenie.
 
+**Pomieszczenia bez okien** (np. wewnętrzny korytarz): ustaw **Wietrzone przez pomieszczenia** na sąsiednie pomieszczenia, z których dostaje powietrze. Pomieszczenie nie dostaje wtedy własnych przypomnień; gdy potrzebuje wietrzenia, zalecane jest sąsiednie pomieszczenie z uwagą, by zostawić otwarte drzwi, a każde wietrzenie sąsiadów (czujnik okna lub *Zrobione*) liczy się także dla niego.
+
 ## Aktualizacje
 
 Nowe wersje ukazują się jako GitHub Releases; Marketplace (lub HACS) je znajduje, a HA oferuje je w *Ustawienia → Aktualizacje*. Wersje testowe (`b`/`rc`) dostaniesz tylko z włączonym przełącznikiem *Pre-release*. Lista zmian jest w [CHANGELOG.md](CHANGELOG.md).

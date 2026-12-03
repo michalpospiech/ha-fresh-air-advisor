@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.5.0b1] - 2026-12-03
+
+### Added
+- **Rooms without windows** (e.g. an inner hallway) can be *aired through* neighbouring rooms (room setting *Aired through rooms*). Such a room never gets its own airing reminder. When it needs fresh air, the neighbour that needs it most is recommended instead, for the longer of both airing times and with a note to keep the door open. Every airing of those neighbours (window sensor, *Mark as aired*, *Done* in a notification) also counts for this room: *Last aired*, *Airings today* and *Airing time today*. Automatic airing detection is off for such rooms.
+- Attributes `aired_via` and `also_airs` on the *Airing need* sensor.
+
 ## [0.4.2] - 2026-12-03
 
 ### Fixed

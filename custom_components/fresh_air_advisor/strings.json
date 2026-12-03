@@ -46,14 +46,16 @@
             "windows": "Window / door sensors",
             "climate": "Thermostat",
             "area": "Area",
-            "persons": "People for this room"
+            "persons": "People for this room",
+            "aired_via": "Aired through rooms"
           },
           "data_description": {
             "co2": "Optional - replaces the 'time since last airing' estimate.",
             "windows": "Optional but recommended - needed for learning and close-window reminders.",
             "climate": "Optional - when it is off, the room is not treated as heated.",
             "area": "Optional - assigns the room device to an area.",
-            "persons": "Optional - e.g. the people of one floor or household. The room counts as occupied only while one of them is home, and its notifications go only to their phones. Empty = the global people."
+            "persons": "Optional - e.g. the people of one floor or household. The room counts as occupied only while one of them is home, and its notifications go only to their phones. Empty = the global people.",
+            "aired_via": "Only for rooms without their own windows, e.g. an inner hallway. The room never gets its own airing reminder: when it needs fresh air, one of these rooms is recommended instead (with a note to keep the door open), and an airing of these rooms also counts for this room."
           }
         },
         "reconfigure": {
@@ -67,14 +69,16 @@
             "windows": "Window / door sensors",
             "climate": "Thermostat",
             "area": "Area",
-            "persons": "People for this room"
+            "persons": "People for this room",
+            "aired_via": "Aired through rooms"
           },
           "data_description": {
             "co2": "Optional - replaces the 'time since last airing' estimate.",
             "windows": "Optional but recommended - needed for learning and close-window reminders.",
             "climate": "Optional - when it is off, the room is not treated as heated.",
             "area": "Optional - assigns the room device to an area.",
-            "persons": "Optional - e.g. the people of one floor or household. The room counts as occupied only while one of them is home, and its notifications go only to their phones. Empty = the global people."
+            "persons": "Optional - e.g. the people of one floor or household. The room counts as occupied only while one of them is home, and its notifications go only to their phones. Empty = the global people.",
+            "aired_via": "Only for rooms without their own windows, e.g. an inner hallway. The room never gets its own airing reminder: when it needs fresh air, one of these rooms is recommended instead (with a note to keep the door open), and an airing of these rooms also counts for this room."
           }
         }
       },

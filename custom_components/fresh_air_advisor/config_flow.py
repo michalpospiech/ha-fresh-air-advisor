@@ -22,6 +22,7 @@ from .const import (
     CONF_ACTIONABLE,
     CONF_AI_INSTRUCTIONS,
     CONF_AI_TASK_ENTITY,
+    CONF_AIRED_VIA,
     CONF_AREA,
     CONF_AUTO_DETECT,
     CONF_CLIMATE,
@@ -61,6 +62,7 @@ from .const import (
     SUBENTRY_ROOM,
 )
 from .messages import LANGUAGES
+from .rooms import room_labels
 
 SECTION_SOURCES = "sources"
 SECTION_PRESENCE = "presence"
@@ -281,7 +283,14 @@ class VentilationOptionsFlow(OptionsFlow):
         )
 
 
-def _room_schema(values: dict[str, Any]) -> vol.Schema:
+def _room_schema(values: dict[str, Any], other_rooms: dict[str, str]) -> vol.Schema:
+    via = selector.SelectSelector(
+        selector.SelectSelectorConfig(
+            options=[selector.SelectOptionDict(value=k, label=v) for k, v in other_rooms.items()],
+            multiple=True,
+            mode=selector.SelectSelectorMode.DROPDOWN,
+        )
+    )
     base = vol.Schema(
         {
             vol.Required(CONF_NAME): str,
@@ -298,6 +307,7 @@ def _room_schema(values: dict[str, Any]) -> vol.Schema:
                 selector.EntitySelectorConfig(domain="person", multiple=True)
             ),
             vol.Optional(CONF_AREA): selector.AreaSelector(),
+            vol.Optional(CONF_AIRED_VIA): via,
         }
     )
     return _with_values(base, values)
@@ -306,11 +316,15 @@ def _room_schema(values: dict[str, Any]) -> vol.Schema:
 class RoomSubentryFlow(ConfigSubentryFlow):
     """Add or edit a room."""
 
+    def _other_rooms(self, exclude: str | None = None) -> dict[str, str]:
+        labels = room_labels(self.hass, self._get_entry())
+        return {sid: label for sid, label in sorted(labels.items(), key=lambda x: x[1]) if sid != exclude}
+
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
         if user_input is not None:
             name = user_input.pop(CONF_NAME)
             return self.async_create_entry(title=name, data=user_input)
-        return self.async_show_form(step_id="user", data_schema=_room_schema({}))
+        return self.async_show_form(step_id="user", data_schema=_room_schema({}, self._other_rooms()))
 
     async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
         subentry = self._get_reconfigure_subentry()
@@ -318,4 +332,7 @@ class RoomSubentryFlow(ConfigSubentryFlow):
             name = user_input.pop(CONF_NAME)
             return self.async_update_and_abort(self._get_entry(), subentry, title=name, data=user_input)
         values = {**subentry.data, CONF_NAME: subentry.title}
-        return self.async_show_form(step_id="reconfigure", data_schema=_room_schema(values))
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=_room_schema(values, self._other_rooms(subentry.subentry_id)),
+        )

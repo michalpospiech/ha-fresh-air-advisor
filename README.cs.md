@@ -40,6 +40,8 @@ Potom na kartě integrace přes **Přidat místnost** přidej všechny místnost
 
 **Okenní čidla:** dávej jen čidla oken a venkovních dveří, ne vnitřních dveří. Otevření kratší než nastavené minimum (výchozí 1 min) se nepočítá jako větrání.
 
+**Místnosti bez oken** (např. vnitřní chodba): vyplň **Větrá se přes místnosti** sousedními místnostmi, ze kterých dostává vzduch. Místnost pak nedostává vlastní výzvy; když potřebuje vyvětrat, doporučí se sousední místnost s poznámkou nechat otevřené dveře a každé vyvětrání sousedů (okenní čidlo nebo *Vyvětráno*) se započítá i jí.
+
 ## Aktualizace
 
 Nové verze vychází jako GitHub Releases; Marketplace (nebo HACS) je najde a HA je nabídne v *Nastavení → Aktualizace*. Testovací verze (`b`/`rc`) dostaneš jen se zapnutým přepínačem *Pre-release*. Přehled změn je v [CHANGELOG.md](CHANGELOG.md).

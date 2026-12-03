@@ -68,6 +68,7 @@ REASONS: dict[str, dict[str, str]] = {
 TEXTS: dict[str, dict[str, str]] = {
     "cs": {
         "rec_title": "Čas vyvětrat 🌬️",
+        "via": " + nech otevřené dveře: {rooms}",
         "rec_line": "{room}: {minutes} min dokořán ({why})",
         "rec_default_why": "výměna vzduchu",
         "outside": "Venku {t} °C.",
@@ -82,6 +83,7 @@ TEXTS: dict[str, dict[str, str]] = {
     },
     "sk": {
         "rec_title": "Čas vyvetrať 🌬️",
+        "via": " + nechaj otvorené dvere: {rooms}",
         "rec_line": "{room}: {minutes} min dokorán ({why})",
         "rec_default_why": "výmena vzduchu",
         "outside": "Vonku {t} °C.",
@@ -96,6 +98,7 @@ TEXTS: dict[str, dict[str, str]] = {
     },
     "pl": {
         "rec_title": "Czas wywietrzyć 🌬️",
+        "via": " + zostaw otwarte drzwi: {rooms}",
         "rec_line": "{room}: {minutes} min na oścież ({why})",
         "rec_default_why": "wymiana powietrza",
         "outside": "Na zewnątrz {t} °C.",
@@ -110,6 +113,7 @@ TEXTS: dict[str, dict[str, str]] = {
     },
     "de": {
         "rec_title": "Zeit zu lüften 🌬️",
+        "via": " + Tür offen lassen: {rooms}",
         "rec_line": "{room}: {minutes} min weit öffnen ({why})",
         "rec_default_why": "Luftaustausch",
         "outside": "Draußen {t} °C.",
@@ -124,6 +128,7 @@ TEXTS: dict[str, dict[str, str]] = {
     },
     "hu": {
         "rec_title": "Ideje szellőztetni 🌬️",
+        "via": " + hagyd nyitva az ajtót: {rooms}",
         "rec_line": "{room}: {minutes} percre tárd ki ({why})",
         "rec_default_why": "levegőcsere",
         "outside": "Kint {t} °C van.",
@@ -138,6 +143,7 @@ TEXTS: dict[str, dict[str, str]] = {
     },
     "en": {
         "rec_title": "Time to air out 🌬️",
+        "via": " + keep the door open: {rooms}",
         "rec_line": "{room}: {minutes} min wide open ({why})",
         "rec_default_why": "fresh air",
         "outside": "Outside {t} °C.",
@@ -183,6 +189,7 @@ def build_recommendation_message(
             minutes=r["duration_min"],
             why=", ".join(r["reasons_text"]) or t["rec_default_why"],
         )
+        + (t["via"].format(rooms=", ".join(r["via_rooms"])) if r.get("via_rooms") else "")
         for r in rooms
     ]
     footer = t["outside"].format(t=_fmt(t_out, 1))

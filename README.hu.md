@@ -40,6 +40,8 @@ Ezután az integráció kártyáján a **Helyiség hozzáadása** gombbal add ho
 
 **Ablakérzékelők:** csak ablakok és kültéri ajtók érzékelőit add meg, belső ajtókét ne. A beállított minimumnál (alapértelmezés 1 perc) rövidebb nyitás nem számít szellőztetésnek.
 
+**Ablak nélküli helyiségek** (pl. belső folyosó): a **Szellőztetés ezeken a helyiségeken át** mezőben add meg a szomszédos helyiségeket, ahonnan a levegőt kapja. A helyiség ekkor nem kap saját emlékeztetőt; ha szellőztetni kell, a szomszédos helyiség javasolt azzal, hogy maradjon nyitva az ajtó, és a szomszédok minden szellőztetése (ablakérzékelő vagy *Kész*) neki is beszámít.
+
 ## Frissítések
 
 Az új verziók GitHub Release-ként jelennek meg; a Marketplace (vagy a HACS) megtalálja őket, a HA pedig a *Beállítások → Frissítések* alatt kínálja fel. Tesztverziókat (`b`/`rc`) csak bekapcsolt *Pre-release* kapcsolóval kapsz. A változások a [CHANGELOG.md](CHANGELOG.md) fájlban vannak.

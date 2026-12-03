@@ -554,3 +554,106 @@ async def test_generic_room_names_use_area(hass: HomeAssistant) -> None:
     await _setup(hass, entry)
     message = calls[0].data["message"]
     assert "Ložnice:" in message and "Kuchyně:" in message and "Větrání:" not in message
+
+
+def _hall_entry(hass: HomeAssistant) -> MockConfigEntry:
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Větrání",
+        options=OPTIONS,
+        subentries_data=[
+            ConfigSubentryData(
+                subentry_type=SUBENTRY_ROOM,
+                title="Ložnice",
+                unique_id=None,
+                subentry_id="bedroom",
+                data={
+                    CONF_TEMPERATURE: "sensor.bed_t",
+                    CONF_HUMIDITY: "sensor.bed_h",
+                    CONF_WINDOWS: ["binary_sensor.bed_window"],
+                },
+            ),
+            ConfigSubentryData(
+                subentry_type=SUBENTRY_ROOM,
+                title="Chodba",
+                unique_id=None,
+                subentry_id="hall",
+                data={
+                    CONF_TEMPERATURE: "sensor.hall_t",
+                    CONF_HUMIDITY: "sensor.hall_h",
+                    "aired_via": ["bedroom"],
+                },
+            ),
+        ],
+    )
+    entry.add_to_hass(hass)
+    return entry
+
+
+async def test_room_aired_through_neighbour(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    calls = async_mock_service(hass, "notify", "family")
+    entry = _hall_entry(hass)
+    hass.states.async_set("sensor.hall_t", "22", {"unit_of_measurement": "°C"})
+    hass.states.async_set("sensor.hall_h", "70", {"unit_of_measurement": "%"})
+    await async_setup_component(hass, "persistent_notification", {})
+    hass.states.async_set("person.michal", "home")
+    hass.states.async_set("binary_sensor.bed_window", "off")
+    _set_climate(hass, rh_in=45)  # the bedroom itself is fine
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    # the hall needs air, but the reminder names the bedroom and asks to keep the door open
+    assert hass.states.get("binary_sensor.chodba_airing_recommended").state == "on"
+    assert hass.states.get("binary_sensor.loznice_airing_recommended").state == "on"
+    message = calls[0].data["message"]
+    assert message.startswith("Ložnice:") and "Chodba" in message and "\nChodba:" not in message
+    assert hass.states.get("sensor.chodba_airing_need").attributes["aired_via"] == ["Ložnice"]
+
+    # airing the bedroom airs the hall too
+    hass.states.async_set("binary_sensor.bed_window", "on")
+    await hass.async_block_till_done()
+    for _ in range(6):
+        freezer.tick(timedelta(minutes=1))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+    hass.states.async_set("binary_sensor.bed_window", "off")
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(minutes=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.chodba_last_aired").state not in ("unknown", "unavailable")
+    assert hass.states.get("sensor.chodba_airings_today").state == "1"
+    assert float(hass.states.get("sensor.chodba_airing_time_today").state) >= 5
+
+
+async def test_manual_airing_of_neighbour_counts(hass: HomeAssistant) -> None:
+    async_mock_service(hass, "notify", "family")
+    entry = _hall_entry(hass)
+    hass.states.async_set("sensor.hall_t", "22", {"unit_of_measurement": "°C"})
+    hass.states.async_set("sensor.hall_h", "45", {"unit_of_measurement": "%"})
+    await _setup(hass, entry)
+    await hass.services.async_call(
+        "button", "press", {"entity_id": "button.loznice_mark_as_aired"}, blocking=True
+    )
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.chodba_last_aired").state not in ("unknown", "unavailable")
+    assert hass.states.get("sensor.chodba_airings_today").state == "1"
+
+
+async def test_aired_via_options_in_room_form(hass: HomeAssistant) -> None:
+    async_mock_service(hass, "notify", "family")
+    entry = _hall_entry(hass)
+    hass.states.async_set("sensor.hall_t", "22", {"unit_of_measurement": "°C"})
+    hass.states.async_set("sensor.hall_h", "45", {"unit_of_measurement": "%"})
+    await _setup(hass, entry)
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, SUBENTRY_ROOM),
+        context={"source": config_entries.SOURCE_RECONFIGURE, "subentry_id": "hall"},
+    )
+    import voluptuous_serialize
+    from homeassistant.helpers import config_validation as cv
+
+    fields = voluptuous_serialize.convert(result["data_schema"], custom_serializer=cv.custom_serializer)
+    via = next(f for f in fields if f["name"] == "aired_via")
+    assert via["selector"]["select"]["options"] == [{"value": "bedroom", "label": "Ložnice"}]
+    assert via["description"]["suggested_value"] == ["bedroom"]

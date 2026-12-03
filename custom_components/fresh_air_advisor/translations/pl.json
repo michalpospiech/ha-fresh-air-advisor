@@ -46,14 +46,16 @@
             "windows": "Czujniki okien / drzwi",
             "climate": "Termostat",
             "area": "Obszar",
-            "persons": "Osoby dla tego pomieszczenia"
+            "persons": "Osoby dla tego pomieszczenia",
+            "aired_via": "Wietrzone przez pomieszczenia"
           },
           "data_description": {
             "co2": "Opcjonalnie – zastępuje szacunek na podstawie czasu od ostatniego wietrzenia.",
             "windows": "Opcjonalnie, ale zalecane – potrzebne do nauki i przypomnień o zamknięciu okna.",
             "climate": "Opcjonalnie – gdy jest wyłączony, pomieszczenie nie jest traktowane jako ogrzewane.",
             "area": "Opcjonalnie – przypisuje urządzenie pomieszczenia do obszaru.",
-            "persons": "Opcjonalnie – np. osoby z jednego piętra lub gospodarstwa domowego. Pomieszczenie jest zajęte tylko wtedy, gdy ktoś z nich jest w domu, a powiadomienia trafiają tylko na ich telefony. Puste = osoby z ustawień ogólnych."
+            "persons": "Opcjonalnie – np. osoby z jednego piętra lub gospodarstwa domowego. Pomieszczenie jest zajęte tylko wtedy, gdy ktoś z nich jest w domu, a powiadomienia trafiają tylko na ich telefony. Puste = osoby z ustawień ogólnych.",
+            "aired_via": "Tylko dla pomieszczeń bez własnych okien, np. wewnętrznego korytarza. Pomieszczenie nigdy nie dostaje własnego przypomnienia: gdy potrzebuje świeżego powietrza, zalecane jest wywietrzenie jednego z tych pomieszczeń (z uwagą, by zostawić otwarte drzwi), a ich wietrzenie liczy się także dla tego pomieszczenia."
           }
         },
         "reconfigure": {
@@ -67,14 +69,16 @@
             "windows": "Czujniki okien / drzwi",
             "climate": "Termostat",
             "area": "Obszar",
-            "persons": "Osoby dla tego pomieszczenia"
+            "persons": "Osoby dla tego pomieszczenia",
+            "aired_via": "Wietrzone przez pomieszczenia"
           },
           "data_description": {
             "co2": "Opcjonalnie – zastępuje szacunek na podstawie czasu od ostatniego wietrzenia.",
             "windows": "Opcjonalnie, ale zalecane – potrzebne do nauki i przypomnień o zamknięciu okna.",
             "climate": "Opcjonalnie – gdy jest wyłączony, pomieszczenie nie jest traktowane jako ogrzewane.",
             "area": "Opcjonalnie – przypisuje urządzenie pomieszczenia do obszaru.",
-            "persons": "Opcjonalnie – np. osoby z jednego piętra lub gospodarstwa domowego. Pomieszczenie jest zajęte tylko wtedy, gdy ktoś z nich jest w domu, a powiadomienia trafiają tylko na ich telefony. Puste = osoby z ustawień ogólnych."
+            "persons": "Opcjonalnie – np. osoby z jednego piętra lub gospodarstwa domowego. Pomieszczenie jest zajęte tylko wtedy, gdy ktoś z nich jest w domu, a powiadomienia trafiają tylko na ich telefony. Puste = osoby z ustawień ogólnych.",
+            "aired_via": "Tylko dla pomieszczeń bez własnych okien, np. wewnętrznego korytarza. Pomieszczenie nigdy nie dostaje własnego przypomnienia: gdy potrzebuje świeżego powietrza, zalecane jest wywietrzenie jednego z tych pomieszczeń (z uwagą, by zostawić otwarte drzwi), a ich wietrzenie liczy się także dla tego pomieszczenia."
           }
         }
       },

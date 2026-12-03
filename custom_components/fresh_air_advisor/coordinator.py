@@ -17,7 +17,6 @@ from homeassistant.const import (
     UnitOfTemperature,
 )
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
-from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_state_change_event
@@ -33,7 +32,7 @@ from .const import (
     CONF_ACTIONABLE,
     CONF_AI_INSTRUCTIONS,
     CONF_AI_TASK_ENTITY,
-    CONF_AREA,
+    CONF_AIRED_VIA,
     CONF_AUTO_DETECT,
     CONF_CLIMATE,
     CONF_CLOSE_REMINDER,
@@ -91,6 +90,7 @@ from .messages import (
     text,
 )
 from .physics import Advice, RoomInput, Settings, absolute_humidity, evaluate
+from .rooms import room_labels
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -114,6 +114,10 @@ class RoomResult:
     next_ventilation: datetime | None = None
     snoozed_until: datetime | None = None
     reasons_text: list[str] = field(default_factory=list)
+    # rooms without own windows that are aired through this room in this recommendation
+    via_rooms: list[str] = field(default_factory=list)
+    # this room has no own windows and is aired through these rooms
+    aired_via: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -156,6 +160,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         self._advice_title: str | None = None
         self._last_duration: dict[str, float] = {}
         self._ai_busy = False
+        self._airings: dict[str, tuple[float, float]] = {}
 
     # ------------------------------------------------------------------ setup --
     @property
@@ -333,6 +338,8 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
                 sid, room, rt, now, minutes, occupied, season, t_out, rh_out, ah_out, threshold
             )
 
+        self._propagate_airings(now)
+        self._carry_needs(results)
         if results:
             await self._maybe_notify(results, now, occupied, t_out)
         self._save()
@@ -382,22 +389,24 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
                     opened, t_in, ah_in, t_out, ah_out, learnable=(now - opened) <= timedelta(minutes=2)
                 )
             elif not window_open and rt.session is not None and rt.session.closed is None:
-                rt.window_closed(now, self._last_duration.get(sid, 5.0), float(self.opts[CONF_MIN_OPEN]))
+                self._window_closed(sid, rt, now)
             learned = rt.observe_session(now, t_in, ah_in)
             if learned:
                 _LOGGER.debug("Room %s learned from airing: %s", room["name"], learned)
         elif not window_open and rt.session is not None and rt.session.closed is None:
-            rt.window_closed(now, self._last_duration.get(sid, 5.0), float(self.opts[CONF_MIN_OPEN]))
+            self._window_closed(sid, rt, now)
 
         rt.roll_day(dt_util.now().date().isoformat())
         rt.tick(now, minutes, occupied, window_open, t_in, ah_in)
         if (
             not windows
+            and not self._aired_via(room)  # credited through its neighbours instead
             and self.opts[CONF_AUTO_DETECT]
             and t_out is not None
             and rt.detect_airing(now, t_out, self._last_duration.get(sid, 5.0))
         ):
             _LOGGER.debug("Room %s: airing detected from sensor drop", room["name"])
+            self._airings[sid] = (1.0, self._last_duration.get(sid, 5.0))
 
         result = RoomResult(
             name=self.room_label(sid),
@@ -434,23 +443,54 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         if not window_open:
             self._last_duration[sid] = advice.duration
         result.next_ventilation = self._forecast(rt, advice, result, settings, now, co2)
+        result.aired_via = [self.room_label(v) for v in self._aired_via(room)]
         return result
 
-    def room_label(self, sid: str) -> str:
-        """Name used in notifications.
+    def _window_closed(self, sid: str, rt: RoomRuntime, now: datetime) -> None:
+        session = rt.session
+        fraction = rt.window_closed(now, self._last_duration.get(sid, 5.0), float(self.opts[CONF_MIN_OPEN]))
+        if fraction > 0 and session is not None:
+            self._airings[sid] = (fraction, session.open_minutes)
 
-        A room whose name says nothing about the room (the same name as another room,
-        or the integration's own name, e.g. every room called "Ventilation" inside its
-        own area) is shown by its area instead.
-        """
+    def _propagate_airings(self, now: datetime) -> None:
+        """An airing of a room also airs the rooms that are aired through it."""
+        if self._airings:
+            today = dt_util.now().date().isoformat()
+            for sid, room in self.rooms.items():
+                for via in self._aired_via(room):
+                    if via in self._airings and (rt := self.runtime.get(sid)) is not None:
+                        fraction, minutes = self._airings[via]
+                        rt.roll_day(today)
+                        rt.mark_vented(now, fraction)
+                        rt.count_airing(minutes, add_minutes=True)
+                        break
+        self._airings = {}
+
+    def _carry_needs(self, results: dict[str, RoomResult]) -> None:
+        """A room without own windows that needs airing is recommended through a neighbour."""
+        for sid, room in self.rooms.items():
+            res = results.get(sid)
+            vias = [v for v in self._aired_via(room) if v in results and results[v].advice]
+            if res is None or res.advice is None or not res.recommended or not vias:
+                continue
+            if any(results[v].window_open for v in vias):
+                continue  # already being aired
+            target = max(vias, key=lambda v: results[v].advice.need)  # type: ignore[union-attr]
+            tres = results[target]
+            tres.recommended = True
+            tres.via_rooms.append(res.name)
+            tres.advice.duration = max(tres.advice.duration, res.advice.duration)  # type: ignore[union-attr]
+            tres.next_ventilation = res.next_ventilation or tres.next_ventilation
+            self._last_duration[target] = tres.advice.duration  # type: ignore[union-attr]
+
+    def room_label(self, sid: str) -> str:
+        """Name used in notifications (the area for generically named rooms)."""
+        return room_labels(self.hass, self.config_entry).get(sid, self.rooms.get(sid, {}).get("name", sid))
+
+    def _aired_via(self, room: dict[str, Any]) -> list[str]:
+        """Rooms (subentry ids) this room is aired through - only existing ones, never itself."""
         rooms = self.rooms
-        room = rooms[sid]
-        name = room["name"]
-        duplicate = sum(1 for r in rooms.values() if r["name"].casefold() == name.casefold()) > 1
-        if (duplicate or name.casefold() == self.config_entry.title.casefold()) and room.get(CONF_AREA):
-            if area := ar.async_get(self.hass).async_get_area(room[CONF_AREA]):
-                return area.name
-        return name
+        return [v for v in room.get(CONF_AIRED_VIA, []) if v in rooms]
 
     def _window_opened_at(self, windows: list[str], now: datetime) -> datetime:
         """When the currently open window(s) of a room were opened (earliest), capped at 2 hours."""
@@ -502,7 +542,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         due: list[str] = []
         for sid, res in results.items():
             rt = self.runtime[sid]
-            if not res.recommended or res.advice is None or not res.occupied:
+            if not res.recommended or res.advice is None or not res.occupied or res.aired_via:
                 continue
             if rt.snooze_until and rt.snooze_until > now:
                 continue
@@ -619,6 +659,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             "reasons": a.reasons,
             "reasons_text": res.reasons_text,
             "limited_by": a.limited_by,
+            "via_rooms": list(res.via_rooms),
         }
 
     async def _ai_rewrite(
@@ -763,6 +804,8 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             if not self.rooms.get(sid, {}).get(CONF_WINDOWS):
                 rt.roll_day(today)
                 rt.count_airing(self._last_duration.get(sid, 5.0), add_minutes=True)
+            self._airings[sid] = (1.0, self._last_duration.get(sid, 5.0))
+        self._propagate_airings(now)
         self._save()
 
     def reset_learning(self, subentry_ids: list[str]) -> None:

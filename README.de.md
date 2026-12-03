@@ -40,6 +40,8 @@ Danach auf der Integrationskarte mit **Raum hinzufügen** alle Räume hinzufüge
 
 **Fenstersensoren:** nur Sensoren von Fenstern und Außentüren verwenden, keine Innentüren. Öffnungen kürzer als das eingestellte Minimum (Standard 1 min) zählen nicht als Lüften.
 
+**Räume ohne Fenster** (z. B. ein innenliegender Flur): Trage bei **Gelüftet über Räume** die Nachbarräume ein, aus denen er seine Luft bekommt. Der Raum bekommt dann keine eigenen Erinnerungen; braucht er frische Luft, wird der Nachbarraum mit dem Hinweis empfohlen, die Tür offen zu lassen, und jedes Lüften der Nachbarn (Fenstersensor oder *Erledigt*) zählt auch für ihn.
+
 ## Updates
 
 Neue Versionen erscheinen als GitHub Releases; der Marketplace (oder HACS) findet sie und HA bietet sie unter *Einstellungen → Updates* an. Testversionen (`b`/`rc`) gibt es nur mit eingeschaltetem *Pre-release*-Schalter. Änderungen stehen im [CHANGELOG.md](CHANGELOG.md).

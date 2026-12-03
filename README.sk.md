@@ -40,6 +40,8 @@ Potom na karte integrácie cez **Pridať miestnosť** pridaj všetky miestnosti.
 
 **Okenné senzory:** dávaj len senzory okien a vonkajších dverí, nie vnútorných dverí. Otvorenie kratšie ako nastavené minimum (predvolene 1 min) sa nepočíta ako vetranie.
 
+**Miestnosti bez okien** (napr. vnútorná chodba): vyplň **Vetrá sa cez miestnosti** susednými miestnosťami, z ktorých dostáva vzduch. Miestnosť potom nedostáva vlastné výzvy; keď potrebuje vyvetrať, odporučí sa susedná miestnosť s poznámkou nechať otvorené dvere a každé vyvetranie susedov (okenný senzor alebo *Vyvetrané*) sa započíta aj jej.
+
 ## Aktualizácie
 
 Nové verzie vychádzajú ako GitHub Releases; Marketplace (alebo HACS) ich nájde a HA ich ponúkne v *Nastavenia → Aktualizácie*. Testovacie verzie (`b`/`rc`) dostaneš len so zapnutým prepínačom *Pre-release*. Prehľad zmien je v [CHANGELOG.md](CHANGELOG.md).

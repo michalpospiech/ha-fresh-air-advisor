@@ -46,14 +46,16 @@
             "windows": "Ablak- / ajtóérzékelők",
             "climate": "Termosztát",
             "area": "Terület",
-            "persons": "A helyiség személyei"
+            "persons": "A helyiség személyei",
+            "aired_via": "Szellőztetés ezeken a helyiségeken át"
           },
           "data_description": {
             "co2": "Opcionális – a legutóbbi szellőztetés óta eltelt időn alapuló becslést váltja ki.",
             "windows": "Opcionális, de ajánlott – a tanuláshoz és az ablakbezárási emlékeztetőkhöz szükséges.",
             "climate": "Opcionális – ha ki van kapcsolva, a helyiség nem számít fűtöttnek.",
             "area": "Opcionális – a helyiség eszközét egy területhez rendeli.",
-            "persons": "Opcionális – pl. egy emelet vagy háztartás lakói. A helyiség csak akkor számít lakottnak, ha közülük valaki otthon van, és az értesítései csak az ő telefonjukra mennek. Üres = az általános beállítások személyei."
+            "persons": "Opcionális – pl. egy emelet vagy háztartás lakói. A helyiség csak akkor számít lakottnak, ha közülük valaki otthon van, és az értesítései csak az ő telefonjukra mennek. Üres = az általános beállítások személyei.",
+            "aired_via": "Csak saját ablak nélküli helyiségekhez, pl. belső folyosóhoz. A helyiség soha nem kap saját emlékeztetőt: ha friss levegő kell neki, helyette e helyiségek egyikének szellőztetése javasolt (azzal, hogy maradjon nyitva az ajtó), és ezek szellőztetése ennek a helyiségnek is beszámít."
           }
         },
         "reconfigure": {
@@ -67,14 +69,16 @@
             "windows": "Ablak- / ajtóérzékelők",
             "climate": "Termosztát",
             "area": "Terület",
-            "persons": "A helyiség személyei"
+            "persons": "A helyiség személyei",
+            "aired_via": "Szellőztetés ezeken a helyiségeken át"
           },
           "data_description": {
             "co2": "Opcionális – a legutóbbi szellőztetés óta eltelt időn alapuló becslést váltja ki.",
             "windows": "Opcionális, de ajánlott – a tanuláshoz és az ablakbezárási emlékeztetőkhöz szükséges.",
             "climate": "Opcionális – ha ki van kapcsolva, a helyiség nem számít fűtöttnek.",
             "area": "Opcionális – a helyiség eszközét egy területhez rendeli.",
-            "persons": "Opcionális – pl. egy emelet vagy háztartás lakói. A helyiség csak akkor számít lakottnak, ha közülük valaki otthon van, és az értesítései csak az ő telefonjukra mennek. Üres = az általános beállítások személyei."
+            "persons": "Opcionális – pl. egy emelet vagy háztartás lakói. A helyiség csak akkor számít lakottnak, ha közülük valaki otthon van, és az értesítései csak az ő telefonjukra mennek. Üres = az általános beállítások személyei.",
+            "aired_via": "Csak saját ablak nélküli helyiségekhez, pl. belső folyosóhoz. A helyiség soha nem kap saját emlékeztetőt: ha friss levegő kell neki, helyette e helyiségek egyikének szellőztetése javasolt (azzal, hogy maradjon nyitva az ajtó), és ezek szellőztetése ennek a helyiségnek is beszámít."
           }
         }
       },

@@ -50,6 +50,9 @@ Then click **Add room** on the integration card for every room. Requires Home As
 A room then counts as occupied only while one of its people is home, and its reminders, *Done*/*Snooze* buttons and close-window alerts go only to their phones. Extra notify services still receive every room.
 Two separate instances (one per household) work too if you want different quiet hours or thresholds.
 
+**Rooms without windows** (e.g. an inner hallway): set **Aired through rooms** to the neighbouring rooms it gets its air from.
+The room then never gets its own reminder; when it needs fresh air, the neighbour that needs it most is recommended with a note to keep the door open, and every airing of those neighbours (window sensor or *Mark as aired*) also counts for this room.
+
 **Heating season**: either an entity you choose (an `input_boolean`, a switch, or a `climate` whose `hvac_mode` isn't `off`) or outdoor temperature below a threshold (default 14 °C).
 A room with a thermostat set to `off` doesn't count as heated.
 

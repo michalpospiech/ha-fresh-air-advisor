@@ -46,14 +46,16 @@
             "windows": "Fenster-/Türsensoren",
             "climate": "Thermostat",
             "area": "Bereich",
-            "persons": "Personen für diesen Raum"
+            "persons": "Personen für diesen Raum",
+            "aired_via": "Gelüftet über Räume"
           },
           "data_description": {
             "co2": "Optional – ersetzt die Schätzung über die Zeit seit dem letzten Lüften.",
             "windows": "Optional, aber empfohlen – nötig für das Lernen und die Erinnerung, das Fenster zu schließen.",
             "climate": "Optional – ist er aus, gilt der Raum als nicht beheizt.",
             "area": "Optional – ordnet das Raumgerät einem Bereich zu.",
-            "persons": "Optional – z. B. die Personen eines Stockwerks oder Haushalts. Der Raum gilt nur als bewohnt, wenn eine von ihnen zu Hause ist, und Benachrichtigungen gehen nur an ihre Telefone. Leer = Personen aus den allgemeinen Einstellungen."
+            "persons": "Optional – z. B. die Personen eines Stockwerks oder Haushalts. Der Raum gilt nur als bewohnt, wenn eine von ihnen zu Hause ist, und Benachrichtigungen gehen nur an ihre Telefone. Leer = Personen aus den allgemeinen Einstellungen.",
+            "aired_via": "Nur für Räume ohne eigene Fenster, z. B. einen innenliegenden Flur. Der Raum bekommt nie eine eigene Lüftungserinnerung: Braucht er frische Luft, wird stattdessen einer dieser Räume empfohlen (mit dem Hinweis, die Tür offen zu lassen), und das Lüften dieser Räume zählt auch für diesen Raum."
           }
         },
         "reconfigure": {
@@ -67,14 +69,16 @@
             "windows": "Fenster-/Türsensoren",
             "climate": "Thermostat",
             "area": "Bereich",
-            "persons": "Personen für diesen Raum"
+            "persons": "Personen für diesen Raum",
+            "aired_via": "Gelüftet über Räume"
           },
           "data_description": {
             "co2": "Optional – ersetzt die Schätzung über die Zeit seit dem letzten Lüften.",
             "windows": "Optional, aber empfohlen – nötig für das Lernen und die Erinnerung, das Fenster zu schließen.",
             "climate": "Optional – ist er aus, gilt der Raum als nicht beheizt.",
             "area": "Optional – ordnet das Raumgerät einem Bereich zu.",
-            "persons": "Optional – z. B. die Personen eines Stockwerks oder Haushalts. Der Raum gilt nur als bewohnt, wenn eine von ihnen zu Hause ist, und Benachrichtigungen gehen nur an ihre Telefone. Leer = Personen aus den allgemeinen Einstellungen."
+            "persons": "Optional – z. B. die Personen eines Stockwerks oder Haushalts. Der Raum gilt nur als bewohnt, wenn eine von ihnen zu Hause ist, und Benachrichtigungen gehen nur an ihre Telefone. Leer = Personen aus den allgemeinen Einstellungen.",
+            "aired_via": "Nur für Räume ohne eigene Fenster, z. B. einen innenliegenden Flur. Der Raum bekommt nie eine eigene Lüftungserinnerung: Braucht er frische Luft, wird stattdessen einer dieser Räume empfohlen (mit dem Hinweis, die Tür offen zu lassen), und das Lüften dieser Räume zählt auch für diesen Raum."
           }
         }
       },

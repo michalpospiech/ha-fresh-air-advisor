@@ -151,6 +151,8 @@ class RoomSensor(RoomEntity, SensorEntity):
                 "window_open": room.window_open,
                 "heating": room.heating,
                 "occupied": room.occupied,
+                "aired_via": room.aired_via,
+                "also_airs": room.via_rooms,
                 "reasons": a.reasons if a else [],
                 "reasons_text": room.reasons_text,
                 "snoozed_until": room.snoozed_until,

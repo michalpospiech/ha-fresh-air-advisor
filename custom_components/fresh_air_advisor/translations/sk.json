@@ -46,14 +46,16 @@
             "windows": "Okenné / dverové senzory",
             "climate": "Termostat",
             "area": "Oblasť",
-            "persons": "Osoby pre túto miestnosť"
+            "persons": "Osoby pre túto miestnosť",
+            "aired_via": "Vetrá sa cez miestnosti"
           },
           "data_description": {
             "co2": "Voliteľné – nahradí odhad podľa času od posledného vetrania.",
             "windows": "Voliteľné, ale odporúčané – potrebné na učenie a pripomienky zatvorenia okna.",
             "climate": "Voliteľné – keď je vypnutý, miestnosť sa neberie ako vykurovaná.",
             "area": "Voliteľné – priradí zariadenie miestnosti do oblasti.",
-            "persons": "Voliteľné – napr. ľudia z jedného poschodia alebo domácnosti. Miestnosť sa berie ako obsadená len keď je doma niekto z nich a notifikácie k nej chodia len na ich telefóny. Prázdne = osoby z nastavení."
+            "persons": "Voliteľné – napr. ľudia z jedného poschodia alebo domácnosti. Miestnosť sa berie ako obsadená len keď je doma niekto z nich a notifikácie k nej chodia len na ich telefóny. Prázdne = osoby z nastavení.",
+            "aired_via": "Len pre miestnosti bez vlastných okien, napr. vnútornú chodbu. Miestnosť nikdy nedostane vlastnú výzvu na vetranie: keď potrebuje čerstvý vzduch, odporučí sa vyvetrať jednu z týchto miestností (s poznámkou nechať otvorené dvere) a ich vyvetranie sa započíta aj tejto miestnosti."
           }
         },
         "reconfigure": {
@@ -67,14 +69,16 @@
             "windows": "Okenné / dverové senzory",
             "climate": "Termostat",
             "area": "Oblasť",
-            "persons": "Osoby pre túto miestnosť"
+            "persons": "Osoby pre túto miestnosť",
+            "aired_via": "Vetrá sa cez miestnosti"
           },
           "data_description": {
             "co2": "Voliteľné – nahradí odhad podľa času od posledného vetrania.",
             "windows": "Voliteľné, ale odporúčané – potrebné na učenie a pripomienky zatvorenia okna.",
             "climate": "Voliteľné – keď je vypnutý, miestnosť sa neberie ako vykurovaná.",
             "area": "Voliteľné – priradí zariadenie miestnosti do oblasti.",
-            "persons": "Voliteľné – napr. ľudia z jedného poschodia alebo domácnosti. Miestnosť sa berie ako obsadená len keď je doma niekto z nich a notifikácie k nej chodia len na ich telefóny. Prázdne = osoby z nastavení."
+            "persons": "Voliteľné – napr. ľudia z jedného poschodia alebo domácnosti. Miestnosť sa berie ako obsadená len keď je doma niekto z nich a notifikácie k nej chodia len na ich telefóny. Prázdne = osoby z nastavení.",
+            "aired_via": "Len pre miestnosti bez vlastných okien, napr. vnútornú chodbu. Miestnosť nikdy nedostane vlastnú výzvu na vetranie: keď potrebuje čerstvý vzduch, odporučí sa vyvetrať jednu z týchto miestností (s poznámkou nechať otvorené dvere) a ich vyvetranie sa započíta aj tejto miestnosti."
           }
         }
       },

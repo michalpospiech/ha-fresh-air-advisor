@@ -58,6 +58,7 @@ CONF_CO2: Final = "co2"
 CONF_WINDOWS: Final = "windows"
 CONF_CLIMATE: Final = "climate"
 CONF_AREA: Final = "area"
+CONF_AIRED_VIA: Final = "aired_via"
 
 DEFAULTS: Final = {
     CONF_HEATING_OUTDOOR_THRESHOLD: 14.0,
