@@ -23,7 +23,7 @@ class AdvisorEntity(CoordinatorEntity[VentilationCoordinator]):
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.title,
-            manufacturer="Ventilation Advisor",
+            manufacturer="Fresh Air Advisor",
             entry_type=DeviceEntryType.SERVICE,
         )
 
@@ -47,7 +47,7 @@ class RoomEntity(CoordinatorEntity[VentilationCoordinator]):
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, f"{entry.entry_id}_{subentry_id}")},
             name=room["name"],
-            manufacturer="Ventilation Advisor",
+            manufacturer="Fresh Air Advisor",
             model="Room",
             suggested_area=area_name,
             via_device=(DOMAIN, entry.entry_id),

@@ -27,7 +27,7 @@ from pathlib import Path
 from awesomeversion import AwesomeVersion, AwesomeVersionStrategy
 
 ROOT = Path(__file__).resolve().parents[2]
-MANIFEST = ROOT / "custom_components" / "ventilation_advisor" / "manifest.json"
+MANIFEST = ROOT / "custom_components" / "fresh_air_advisor" / "manifest.json"
 CHANGELOG = ROOT / "CHANGELOG.md"
 STRATEGIES = [AwesomeVersionStrategy.SEMVER, AwesomeVersionStrategy.PEP440]
 

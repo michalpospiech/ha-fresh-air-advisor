@@ -1,6 +1,6 @@
 {
-  "domain": "ventilation_advisor",
-  "name": "Ventilation Advisor",
+  "domain": "fresh_air_advisor",
+  "name": "Fresh Air Advisor",
   "after_dependencies": ["ai_task", "mobile_app", "person"],
   "codeowners": ["@michalpospiech"],
   "config_flow": true,
@@ -10,5 +10,5 @@
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/michalpospiech/ha-ventilation-advisor/issues",
   "requirements": [],
-  "version": "0.1.1"
+  "version": "0.2.0"
 }

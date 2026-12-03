@@ -5,8 +5,8 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from custom_components.ventilation_advisor.learning import RoomRuntime
-from custom_components.ventilation_advisor.physics import absolute_humidity
+from custom_components.fresh_air_advisor.learning import RoomRuntime
+from custom_components.fresh_air_advisor.physics import absolute_humidity
 
 T0 = datetime(2026, 12, 3, 12, 0)
 

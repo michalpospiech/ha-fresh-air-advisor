@@ -7,7 +7,7 @@
 #
 # Push to master, after all checks pass:
 #   Version check + conditional tag and GitHub Release from manifest.json "version":
-#     - version > latest tag  -> tag, build ventilation_advisor.zip and publish
+#     - version > latest tag  -> tag, build fresh_air_advisor.zip and publish
 #                                a GitHub Release (notes = CHANGELOG.md section)
 #     - version == latest tag -> skip (normal dev commit)
 #     - version < latest tag  -> fail (protection against accidental downgrade)
@@ -19,7 +19,7 @@
 # not enough). Catalog data is regenerated every 4 h and read by HA every 6 h;
 # repositories added from a link are checked every 48 h. The update shows up as
 # an update entity under Settings -> Updates. With "zip_release" in hacs.json the
-# Marketplace installs the release asset ventilation_advisor.zip, whose
+# Marketplace installs the release asset fresh_air_advisor.zip, whose
 # manifest.json carries the released version - so it always matches the tag.
 
 name: CI
@@ -98,11 +98,11 @@ jobs:
       - name: Build release asset
         if: steps.version.outputs.release == 'true'
         run: |
-          cd custom_components/ventilation_advisor
+          cd custom_components/fresh_air_advisor
           find . -name '__pycache__' -prune -exec rm -rf {} +
-          # HACS unpacks the zip straight into custom_components/ventilation_advisor/
-          zip -r "${GITHUB_WORKSPACE}/ventilation_advisor.zip" . -x '*.pyc'
-          unzip -l "${GITHUB_WORKSPACE}/ventilation_advisor.zip"
+          # HACS unpacks the zip straight into custom_components/fresh_air_advisor/
+          zip -r "${GITHUB_WORKSPACE}/fresh_air_advisor.zip" . -x '*.pyc'
+          unzip -l "${GITHUB_WORKSPACE}/fresh_air_advisor.zip"
 
       - name: Tag and publish GitHub Release
         if: steps.version.outputs.release == 'true'
@@ -122,9 +122,9 @@ jobs:
 
           if [ ! -s release-notes.md ]; then
             echo "::warning::CHANGELOG.md has no section for ${VERSION} - using generated release notes."
-            gh release create "${VERSION}" ventilation_advisor.zip "${args[@]}" --generate-notes
+            gh release create "${VERSION}" fresh_air_advisor.zip "${args[@]}" --generate-notes
           else
             printf '\n**Full changelog:** [CHANGELOG.md](%s/%s/blob/%s/CHANGELOG.md)\n' \
               "${GITHUB_SERVER_URL}" "${GITHUB_REPOSITORY}" "${VERSION}" >> release-notes.md
-            gh release create "${VERSION}" ventilation_advisor.zip "${args[@]}" --notes-file release-notes.md
+            gh release create "${VERSION}" fresh_air_advisor.zip "${args[@]}" --notes-file release-notes.md
           fi

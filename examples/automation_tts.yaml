@@ -2,7 +2,7 @@
 alias: Větrání – hlášení na reproduktor
 triggers:
   - trigger: event
-    event_type: ventilation_advisor_recommendation
+    event_type: fresh_air_advisor_recommendation
 actions:
   - action: tts.speak
     target:

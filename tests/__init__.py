@@ -1,1 +1,1 @@
-"""Tests for Ventilation Advisor."""
+"""Tests for Fresh Air Advisor."""

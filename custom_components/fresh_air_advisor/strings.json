@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Ventilation Advisor",
+        "title": "Fresh Air Advisor",
         "description": "Choose where outdoor conditions come from and who lives here. Rooms are added afterwards with **Add room**; everything else can be tuned in the options.",
         "data": {
           "name": "Name",
@@ -86,7 +86,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Ventilation Advisor",
+        "title": "Fresh Air Advisor",
         "description": "All values have sensible defaults - change only what you need.",
         "sections": {
           "sources": {

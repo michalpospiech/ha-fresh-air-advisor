@@ -1,4 +1,4 @@
-"""Ventilation Advisor - tells you when, where and how long to air out."""
+"""Fresh Air Advisor - tells you when, where and how long to air out."""
 
 from __future__ import annotations
 

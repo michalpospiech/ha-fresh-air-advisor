@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-03
+
+### Changed
+- **Renamed to Fresh Air Advisor, domain `fresh_air_advisor`** (was `ventilation_advisor`). The old domain is already used by other community integrations, which made the Marketplace show a foreign icon and would block inclusion in the catalog. Services are now `fresh_air_advisor.*`, events `fresh_air_advisor_recommendation` and `fresh_air_advisor_close_window`, and the release asset `fresh_air_advisor.zip`. **Upgrading from 0.1.x:** remove the old integration and its repository, install this version and set the rooms up again (learned values start from scratch).
+
 ## [0.1.1] - 2026-12-03
 
 ### Added

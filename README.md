@@ -1,6 +1,6 @@
-<img src="custom_components/ventilation_advisor/brand/icon@2x.png" alt="Ventilation Advisor" width="96" align="right">
+<img src="custom_components/fresh_air_advisor/brand/icon@2x.png" alt="Fresh Air Advisor" width="96" align="right">
 
-# Ventilation Advisor for Home Assistant
+# Fresh Air Advisor for Home Assistant
 
 [![Validate](https://github.com/michalpospiech/ha-ventilation-advisor/actions/workflows/ci.yml/badge.svg)](https://github.com/michalpospiech/ha-ventilation-advisor/actions/workflows/ci.yml)
 [![release](https://img.shields.io/github/v/release/michalpospiech/ha-ventilation-advisor?include_prereleases)](https://github.com/michalpospiech/ha-ventilation-advisor/releases)
@@ -23,9 +23,9 @@ It uses only the temperature and humidity sensors you already have. CO₂ sensor
 
 ## Installation
 
-**Home Assistant 2026.11+ (Marketplace):** *Settings → Marketplace → Add from link* → `https://github.com/michalpospiech/ha-ventilation-advisor`, install **Ventilation Advisor** and follow the setup.
+**Home Assistant 2026.11+ (Marketplace):** *Settings → Marketplace → Add from link* → `https://github.com/michalpospiech/ha-ventilation-advisor`, install **Fresh Air Advisor** and follow the setup.
 
-**Older versions with HACS:** HACS → ⋮ → *Custom repositories* → add the URL above with category *Integration*, install, restart Home Assistant, then *Settings → Devices & services → Add integration → Ventilation Advisor*.
+**Older versions with HACS:** HACS → ⋮ → *Custom repositories* → add the URL above with category *Integration*, install, restart Home Assistant, then *Settings → Devices & services → Add integration → Fresh Air Advisor*.
 
 Then click **Add room** on the integration card for every room. Requires Home Assistant 2025.9 or newer (config subentries).
 
@@ -59,10 +59,10 @@ Whole house: `binary_sensor.*_airing_recommended_somewhere`, `sensor.*_advice` (
 
 ## Services and events
 
-- `ventilation_advisor.snooze` (`entity_id`, `minutes`), `mark_ventilated`, `reset_learning`, `evaluate` (`notify: true` ignores the cooldown).
+- `fresh_air_advisor.snooze` (`entity_id`, `minutes`), `mark_ventilated`, `reset_learning`, `evaluate` (`notify: true` ignores the cooldown).
   Target any entity of a room, or a whole-house entity to target all rooms.
-- Event `ventilation_advisor_recommendation`: `{rooms: [{room, duration_min, need, reasons, …}], outdoor_temperature}`
-- Event `ventilation_advisor_close_window`: `{room, open_minutes, recommended_minutes, …}`
+- Event `fresh_air_advisor_recommendation`: `{rooms: [{room, duration_min, need, reasons, …}], outdoor_temperature}`
+- Event `fresh_air_advisor_close_window`: `{room, open_minutes, recommended_minutes, …}`
 
 Use the events to build your own automations, for example announcing the advice on a speaker. See [`examples/`](examples).
 
@@ -96,7 +96,7 @@ ruff check custom_components tests .github/scripts --select E,F,W,I,B,UP --ignor
 pytest
 ```
 
-**Releasing:** bump `version` in `custom_components/ventilation_advisor/manifest.json` and move `[Unreleased]` in `CHANGELOG.md` to a new `## [X.Y.Z] - YYYY-MM-DD` section in the same commit. After the checks pass on `master`, CI tags `X.Y.Z` (no `v` prefix), builds `ventilation_advisor.zip` and publishes the GitHub Release with that changelog section. A lower version than the latest tag fails the build.
+**Releasing:** bump `version` in `custom_components/fresh_air_advisor/manifest.json` and move `[Unreleased]` in `CHANGELOG.md` to a new `## [X.Y.Z] - YYYY-MM-DD` section in the same commit. After the checks pass on `master`, CI tags `X.Y.Z` (no `v` prefix), builds `fresh_air_advisor.zip` and publishes the GitHub Release with that changelog section. A lower version than the latest tag fails the build.
 
 ## License
 

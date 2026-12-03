@@ -1,10 +1,10 @@
-"""Constants for Ventilation Advisor."""
+"""Constants for Fresh Air Advisor."""
 
 from __future__ import annotations
 
 from typing import Final
 
-DOMAIN: Final = "ventilation_advisor"
+DOMAIN: Final = "fresh_air_advisor"
 SUBENTRY_ROOM: Final = "room"
 
 STORAGE_VERSION: Final = 1

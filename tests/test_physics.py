@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from custom_components.ventilation_advisor.physics import (
+from custom_components.fresh_air_advisor.physics import (
     RoomInput,
     Settings,
     absolute_humidity,

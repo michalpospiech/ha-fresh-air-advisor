@@ -17,7 +17,7 @@ from pytest_homeassistant_custom_component.common import (
     async_mock_service,
 )
 
-from custom_components.ventilation_advisor.const import (
+from custom_components.fresh_air_advisor.const import (
     ACTION_SNOOZE,
     CONF_HUMIDITY,
     CONF_NOTIFY_SERVICES,
