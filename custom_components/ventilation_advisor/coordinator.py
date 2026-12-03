@@ -1,0 +1,658 @@
+"""Coordinator: reads sensors, evaluates every room, learns and notifies."""
+
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass, field
+from datetime import datetime, time, timedelta
+from typing import Any
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import (
+    ATTR_UNIT_OF_MEASUREMENT,
+    STATE_HOME,
+    STATE_ON,
+    STATE_UNAVAILABLE,
+    STATE_UNKNOWN,
+    UnitOfTemperature,
+)
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.helpers.storage import Store
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.util import dt as dt_util
+from homeassistant.util import slugify
+from homeassistant.util.unit_conversion import TemperatureConverter
+
+from .const import (
+    ACTION_DONE,
+    ACTION_SNOOZE,
+    CONF_ACTIONABLE,
+    CONF_AI_INSTRUCTIONS,
+    CONF_AI_TASK_ENTITY,
+    CONF_AUTO_DETECT,
+    CONF_CLIMATE,
+    CONF_CLOSE_REMINDER,
+    CONF_CO2,
+    CONF_COMFORT_MAX,
+    CONF_COOLING,
+    CONF_F_RSI,
+    CONF_HEATING_ENTITY,
+    CONF_HEATING_OUTDOOR_THRESHOLD,
+    CONF_HUMIDITY,
+    CONF_LANGUAGE,
+    CONF_MAX_DURATION,
+    CONF_MAX_DURATION_HEATING,
+    CONF_MAX_TEMP_DROP,
+    CONF_MIN_DURATION,
+    CONF_NEED_THRESHOLD,
+    CONF_NOTIFY_COOLDOWN,
+    CONF_NOTIFY_PERSONS_AT_HOME,
+    CONF_NOTIFY_SERVICES,
+    CONF_OUTDOOR_HUMIDITY,
+    CONF_OUTDOOR_TEMPERATURE,
+    CONF_PERSONS,
+    CONF_QUIET_END,
+    CONF_QUIET_START,
+    CONF_RH_HIGH,
+    CONF_RH_LOW,
+    CONF_RH_TARGET,
+    CONF_TEMPERATURE,
+    CONF_VENT_INTERVAL,
+    CONF_WEATHER,
+    CONF_WINDOWS,
+    DEFAULTS,
+    DOMAIN,
+    EVENT_CLOSE_WINDOW,
+    EVENT_RECOMMENDATION,
+    SNOOZE_FROM_NOTIFICATION_MIN,
+    STORAGE_VERSION,
+    SUBENTRY_ROOM,
+    UPDATE_INTERVAL_SECONDS,
+)
+from .learning import RoomRuntime
+from .messages import build_close_message, build_recommendation_message, reason_text
+from .physics import Advice, RoomInput, Settings, absolute_humidity, evaluate
+
+_LOGGER = logging.getLogger(__name__)
+
+HEATING_HVAC_MODES = {"heat", "auto", "heat_cool"}
+
+
+@dataclass
+class RoomResult:
+    """Evaluation result of one room, consumed by entities."""
+
+    name: str
+    available: bool
+    advice: Advice | None = None
+    recommended: bool = False
+    window_open: bool = False
+    window_open_minutes: float = 0.0
+    heating: bool = False
+    occupied: bool = True
+    t_in: float | None = None
+    rh_in: float | None = None
+    next_ventilation: datetime | None = None
+    snoozed_until: datetime | None = None
+    reasons_text: list[str] = field(default_factory=list)
+
+
+@dataclass
+class AdvisorData:
+    """Whole snapshot published to entities."""
+
+    rooms: dict[str, RoomResult]
+    outdoor_temperature: float | None
+    outdoor_humidity: float | None
+    outdoor_abs_humidity: float | None
+    occupied: bool
+    heating_season: bool
+    advice_text: str | None
+    advice_title: str | None
+
+
+type VentilationConfigEntry = ConfigEntry[VentilationCoordinator]
+
+
+class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
+    """Brain of the integration."""
+
+    config_entry: VentilationConfigEntry
+
+    def __init__(self, hass: HomeAssistant, entry: VentilationConfigEntry) -> None:
+        super().__init__(
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name=DOMAIN,
+            update_interval=timedelta(seconds=UPDATE_INTERVAL_SECONDS),
+            always_update=True,
+        )
+        self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}")
+        self.runtime: dict[str, RoomRuntime] = {}
+        self.notifications_enabled = True
+        self._last_tick: datetime | None = None
+        self._last_notified_rooms: list[str] = []
+        self._advice_text: str | None = None
+        self._advice_title: str | None = None
+        self._last_duration: dict[str, float] = {}
+        self._ai_busy = False
+
+    # ------------------------------------------------------------------ setup --
+    @property
+    def opts(self) -> dict[str, Any]:
+        return {**DEFAULTS, **self.config_entry.data, **self.config_entry.options}
+
+    @property
+    def rooms(self) -> dict[str, dict[str, Any]]:
+        return {
+            sid: {**sub.data, "name": sub.title}
+            for sid, sub in self.config_entry.subentries.items()
+            if sub.subentry_type == SUBENTRY_ROOM
+        }
+
+    async def async_setup(self) -> None:
+        stored = await self._store.async_load() or {}
+        self.notifications_enabled = stored.get("notifications_enabled", True)
+        rooms_data = stored.get("rooms", {})
+        for sid in self.rooms:
+            self.runtime[sid] = RoomRuntime.from_dict(rooms_data.get(sid))
+
+        windows = [w for room in self.rooms.values() for w in room.get(CONF_WINDOWS, [])]
+        if windows:
+            self.config_entry.async_on_unload(
+                async_track_state_change_event(self.hass, windows, self._window_changed)
+            )
+        self.config_entry.async_on_unload(
+            self.hass.bus.async_listen("mobile_app_notification_action", self._mobile_action)
+        )
+
+    @callback
+    def _window_changed(self, event: Event[EventStateChangedData]) -> None:
+        self.hass.async_create_task(self.async_request_refresh())
+
+    def _save(self) -> None:
+        self._store.async_delay_save(self._data_to_save, 15)
+
+    @callback
+    def _data_to_save(self) -> dict[str, Any]:
+        return {
+            "notifications_enabled": self.notifications_enabled,
+            "rooms": {sid: rt.as_dict() for sid, rt in self.runtime.items()},
+        }
+
+    async def async_shutdown(self) -> None:
+        await self._store.async_save(self._data_to_save())
+        await super().async_shutdown()
+
+    # ---------------------------------------------------------------- readers --
+    def _float(self, entity_id: str | None) -> float | None:
+        if not entity_id:
+            return None
+        state = self.hass.states.get(entity_id)
+        if state is None or state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE, ""):
+            return None
+        try:
+            return float(state.state)
+        except ValueError:
+            return None
+
+    def _temperature(self, entity_id: str | None) -> float | None:
+        value = self._float(entity_id)
+        if value is None:
+            return None
+        state = self.hass.states.get(entity_id)  # type: ignore[arg-type]
+        unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT) if state else None
+        if unit == UnitOfTemperature.FAHRENHEIT:
+            return TemperatureConverter.convert(
+                value, UnitOfTemperature.FAHRENHEIT, UnitOfTemperature.CELSIUS
+            )
+        return value
+
+    def _outdoor(self) -> tuple[float | None, float | None]:
+        o = self.opts
+        t = self._temperature(o.get(CONF_OUTDOOR_TEMPERATURE))
+        rh = self._float(o.get(CONF_OUTDOOR_HUMIDITY))
+        weather = self.hass.states.get(o[CONF_WEATHER]) if o.get(CONF_WEATHER) else None
+        if weather is not None and weather.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+            if t is None and (wt := weather.attributes.get("temperature")) is not None:
+                t = float(wt)
+                if weather.attributes.get("temperature_unit") == UnitOfTemperature.FAHRENHEIT:
+                    t = TemperatureConverter.convert(
+                        t, UnitOfTemperature.FAHRENHEIT, UnitOfTemperature.CELSIUS
+                    )
+            if rh is None and (wh := weather.attributes.get("humidity")) is not None:
+                rh = float(wh)
+        return t, rh
+
+    def persons_home(self) -> list[str]:
+        return [
+            p
+            for p in self.opts.get(CONF_PERSONS, [])
+            if (s := self.hass.states.get(p)) is not None and s.state == STATE_HOME
+        ]
+
+    def _occupied(self, persons: list[str] | None = None) -> bool:
+        persons = persons or self.opts.get(CONF_PERSONS)
+        if not persons:
+            return True
+        return any((s := self.hass.states.get(p)) is not None and s.state == STATE_HOME for p in persons)
+
+    def _heating_season(self, t_out: float | None) -> bool:
+        entity_id = self.opts.get(CONF_HEATING_ENTITY)
+        if entity_id and (state := self.hass.states.get(entity_id)) is not None:
+            if state.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+                if entity_id.startswith("climate."):
+                    return state.state in HEATING_HVAC_MODES
+                return state.state == STATE_ON
+        if t_out is None:
+            return False
+        return t_out < float(self.opts[CONF_HEATING_OUTDOOR_THRESHOLD])
+
+    def _room_heating(self, room: dict[str, Any], season: bool) -> bool:
+        climate = room.get(CONF_CLIMATE)
+        if climate and (state := self.hass.states.get(climate)) is not None:
+            if state.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+                return state.state in HEATING_HVAC_MODES and season
+        return season
+
+    def _quiet_now(self) -> bool:
+        start = time.fromisoformat(str(self.opts[CONF_QUIET_START]))
+        end = time.fromisoformat(str(self.opts[CONF_QUIET_END]))
+        now = dt_util.now().time()
+        if start == end:
+            return False
+        if start < end:
+            return start <= now < end
+        return now >= start or now < end
+
+    def _settings(self, rt: RoomRuntime) -> Settings:
+        o = self.opts
+        return Settings(
+            rh_target=float(o[CONF_RH_TARGET]),
+            rh_high=float(o[CONF_RH_HIGH]),
+            rh_low=float(o[CONF_RH_LOW]),
+            mould_f_rsi=float(o[CONF_F_RSI]),
+            vent_interval_min=float(o[CONF_VENT_INTERVAL]),
+            max_temp_drop=float(o[CONF_MAX_TEMP_DROP]),
+            min_duration=float(o[CONF_MIN_DURATION]),
+            max_duration=float(o[CONF_MAX_DURATION]),
+            max_duration_heating=float(o[CONF_MAX_DURATION_HEATING]),
+            comfort_max=float(o[CONF_COMFORT_MAX]),
+            cooling_enabled=bool(o[CONF_COOLING]),
+            need_threshold=float(o[CONF_NEED_THRESHOLD]),
+            tau_humidity=rt.learned.tau_humidity,
+            tau_temperature=rt.learned.tau_temperature,
+        )
+
+    @property
+    def language(self) -> str:
+        lang = self.opts.get(CONF_LANGUAGE) or self.hass.config.language or "en"
+        return "cs" if lang.startswith("cs") else "en"
+
+    # ----------------------------------------------------------------- update --
+    async def _async_update_data(self) -> AdvisorData:
+        now = dt_util.utcnow()
+        minutes = 0.0
+        if self._last_tick is not None:
+            minutes = min((now - self._last_tick).total_seconds() / 60.0, 30.0)
+        self._last_tick = now
+
+        t_out, rh_out = self._outdoor()
+        occupied = self._occupied()
+        season = self._heating_season(t_out)
+        ah_out = absolute_humidity(t_out, rh_out) if t_out is not None and rh_out is not None else None
+        threshold = float(self.opts[CONF_NEED_THRESHOLD])
+
+        results: dict[str, RoomResult] = {}
+        for sid, room in self.rooms.items():
+            rt = self.runtime.setdefault(sid, RoomRuntime())
+            results[sid] = self._evaluate_room(
+                sid, room, rt, now, minutes, occupied, season, t_out, rh_out, ah_out, threshold
+            )
+
+        if results:
+            await self._maybe_notify(results, now, occupied, t_out)
+        self._save()
+
+        return AdvisorData(
+            rooms=results,
+            outdoor_temperature=t_out,
+            outdoor_humidity=rh_out,
+            outdoor_abs_humidity=round(ah_out, 2) if ah_out is not None else None,
+            occupied=occupied,
+            heating_season=season,
+            advice_text=self._advice_text,
+            advice_title=self._advice_title,
+        )
+
+    def _evaluate_room(
+        self,
+        sid: str,
+        room: dict[str, Any],
+        rt: RoomRuntime,
+        now: datetime,
+        minutes: float,
+        occupied: bool,
+        season: bool,
+        t_out: float | None,
+        rh_out: float | None,
+        ah_out: float | None,
+        threshold: float,
+    ) -> RoomResult:
+        t_in = self._temperature(room.get(CONF_TEMPERATURE))
+        rh_in = self._float(room.get(CONF_HUMIDITY))
+        co2 = self._float(room.get(CONF_CO2))
+        windows = room.get(CONF_WINDOWS, [])
+        window_open = any((s := self.hass.states.get(w)) is not None and s.state == STATE_ON for w in windows)
+        ah_in = absolute_humidity(t_in, rh_in) if t_in is not None and rh_in is not None else None
+        heating = self._room_heating(room, season)
+        if room.get(CONF_PERSONS):
+            occupied = self._occupied(room[CONF_PERSONS])
+
+        # --- window sessions & learning
+        if t_in is not None and ah_in is not None and t_out is not None and ah_out is not None:
+            if window_open and (rt.session is None or rt.session.closed is not None):
+                rt.window_opened(now, t_in, ah_in, t_out, ah_out)
+            elif not window_open and rt.session is not None and rt.session.closed is None:
+                rt.window_closed(now, self._last_duration.get(sid, 5.0))
+            learned = rt.observe_session(now, t_in, ah_in)
+            if learned:
+                _LOGGER.debug("Room %s learned from airing: %s", room["name"], learned)
+        elif not window_open and rt.session is not None and rt.session.closed is None:
+            rt.window_closed(now, self._last_duration.get(sid, 5.0))
+
+        rt.tick(now, minutes, occupied, window_open, t_in, ah_in)
+        if not windows and self.opts[CONF_AUTO_DETECT] and t_out is not None and rt.detect_airing(now, t_out):
+            _LOGGER.debug("Room %s: airing detected from sensor drop", room["name"])
+
+        result = RoomResult(
+            name=room["name"],
+            available=None not in (t_in, rh_in, t_out, rh_out),
+            window_open=window_open,
+            heating=heating,
+            occupied=occupied,
+            t_in=t_in,
+            rh_in=rh_in,
+            snoozed_until=rt.snooze_until if rt.snooze_until and rt.snooze_until > now else None,
+        )
+        if rt.session is not None and rt.session.closed is None:
+            result.window_open_minutes = (now - rt.session.start).total_seconds() / 60.0
+        if not result.available:
+            return result
+
+        settings = self._settings(rt)
+        advice = evaluate(
+            RoomInput(
+                t_in=t_in,  # type: ignore[arg-type]
+                rh_in=rh_in,  # type: ignore[arg-type]
+                t_out=t_out,  # type: ignore[arg-type]
+                rh_out=rh_out,  # type: ignore[arg-type]
+                heating=heating,
+                occupied_minutes_since_vent=rt.occupied_minutes,
+                co2=co2,
+                window_open=window_open,
+            ),
+            settings,
+        )
+        result.advice = advice
+        result.recommended = advice.need >= threshold and not window_open
+        result.reasons_text = [reason_text(r, self.language) for r in advice.reasons]
+        if not window_open:
+            self._last_duration[sid] = advice.duration
+        result.next_ventilation = self._forecast(rt, advice, result, settings, now, co2)
+        return result
+
+    def _forecast(
+        self,
+        rt: RoomRuntime,
+        advice: Advice,
+        result: RoomResult,
+        s: Settings,
+        now: datetime,
+        co2: float | None,
+    ) -> datetime | None:
+        if result.recommended:
+            return now
+        candidates: list[float] = []
+        if co2 is None and s.need_threshold <= 80:
+            at = s.need_threshold / 80.0 * s.vent_interval_min
+            candidates.append(max(0.0, at - rt.occupied_minutes))
+        rate = rt.learned.moisture_rate
+        if rate and rate > 0.05 and advice.effective_for_humidity and result.t_in is not None:
+            rh_need = s.rh_target + (s.rh_high - s.rh_target) * min(s.need_threshold, 70) / 70
+            ah_need = absolute_humidity(result.t_in, rh_need)
+            if ah_need > advice.abs_hum_in:
+                candidates.append((ah_need - advice.abs_hum_in) / rate * 60.0)
+        if not candidates:
+            return None
+        return now + timedelta(minutes=min(candidates))
+
+    # ---------------------------------------------------------- notifications --
+    async def _maybe_notify(
+        self,
+        results: dict[str, RoomResult],
+        now: datetime,
+        occupied: bool,
+        t_out: float | None,
+    ) -> None:
+        o = self.opts
+        cooldown = timedelta(minutes=float(o[CONF_NOTIFY_COOLDOWN]))
+
+        due: list[str] = []
+        for sid, res in results.items():
+            rt = self.runtime[sid]
+            if not res.recommended or res.advice is None or not res.occupied:
+                continue
+            if rt.snooze_until and rt.snooze_until > now:
+                continue
+            if rt.last_notified and now - rt.last_notified < cooldown:
+                continue
+            due.append(sid)
+
+        if due and not self._quiet_now():
+            payload = [self._room_payload(results[sid]) for sid in due]
+            self.hass.bus.async_fire(
+                EVENT_RECOMMENDATION,
+                {"entry_id": self.config_entry.entry_id, "rooms": payload, "outdoor_temperature": t_out},
+            )
+            for sid in due:
+                self.runtime[sid].last_notified = now
+            self._last_notified_rooms = due
+            if self.notifications_enabled:
+                title, message = build_recommendation_message(payload, t_out, self.language)
+                message = await self._ai_rewrite(message, payload, t_out) or message
+                self._advice_title, self._advice_text = title, message
+                await self._send(title, message, everyone=False, actionable=True)
+            else:
+                self._advice_title, self._advice_text = build_recommendation_message(
+                    payload, t_out, self.language
+                )
+
+        if not o[CONF_CLOSE_REMINDER]:
+            return
+        for sid, res in results.items():
+            rt = self.runtime[sid]
+            session = rt.session
+            if not res.window_open or session is None or res.advice is None:
+                continue
+            if t_out is None or res.t_in is None or res.t_in - t_out < 5:
+                continue
+            limit = self._last_duration.get(sid, res.advice.duration) + 2
+            if res.window_open_minutes < limit or rt.close_reminded_for == session.start:
+                continue
+            rt.close_reminded_for = session.start
+            payload = self._room_payload(res) | {
+                "open_minutes": round(res.window_open_minutes),
+                "recommended_minutes": round(limit - 2),
+            }
+            self.hass.bus.async_fire(EVENT_CLOSE_WINDOW, {"entry_id": self.config_entry.entry_id, **payload})
+            if self.notifications_enabled:
+                title, message = build_close_message(payload, t_out, self.language)
+                # nobody at home -> tell everybody, an open window must not be forgotten
+                await self._send(title, message, everyone=not occupied, actionable=False)
+
+    def _room_payload(self, res: RoomResult) -> dict[str, Any]:
+        a = res.advice
+        assert a is not None
+        return {
+            "room": res.name,
+            "duration_min": a.duration,
+            "need": a.need,
+            "temperature": res.t_in,
+            "humidity": res.rh_in,
+            "abs_humidity_in": a.abs_hum_in,
+            "abs_humidity_out": a.abs_hum_out,
+            "surface_rh": a.surface_rh,
+            "expected_temp_drop": a.expected_temp_drop,
+            "expected_rh_after": a.expected_rh_after,
+            "heating": res.heating,
+            "reasons": a.reasons,
+            "reasons_text": res.reasons_text,
+            "limited_by": a.limited_by,
+        }
+
+    async def _ai_rewrite(
+        self, fallback: str, rooms: list[dict[str, Any]], t_out: float | None
+    ) -> str | None:
+        entity_id = self.opts.get(CONF_AI_TASK_ENTITY)
+        if not entity_id or self._ai_busy or not self.hass.services.has_service("ai_task", "generate_data"):
+            return None
+        lang = "česky" if self.language == "cs" else "in English"
+        instructions = (
+            f"You are a smart-home assistant. Write a short push notification {lang} "
+            "(max 2 sentences, max 220 characters, no greeting, no markdown) telling the "
+            "household which rooms to air out (wide-open windows) and for how many minutes. "
+            "Mention the main reason briefly. Use only the numbers given. "
+            f"Outdoor temperature: {t_out} °C. Rooms (JSON): {rooms}. "
+            f"Draft to improve: {fallback!r}. "
+            f"{self.opts.get(CONF_AI_INSTRUCTIONS) or ''}"
+        )
+        self._ai_busy = True
+        try:
+            response = await self.hass.services.async_call(
+                "ai_task",
+                "generate_data",
+                {"task_name": "Ventilation advice", "instructions": instructions, "entity_id": entity_id},
+                blocking=True,
+                return_response=True,
+            )
+        except Exception as err:  # noqa: BLE001 - AI is optional, never break advice
+            _LOGGER.warning("AI task failed, using built-in text: %s", err)
+            return None
+        finally:
+            self._ai_busy = False
+        data = (response or {}).get("data")
+        if isinstance(data, str) and data.strip():
+            return data.strip()[:500]
+        return None
+
+    def _person_notify_services(self, persons: list[str]) -> set[str]:
+        ent_reg = er.async_get(self.hass)
+        dev_reg = dr.async_get(self.hass)
+        services: set[str] = set()
+        for person in persons:
+            state = self.hass.states.get(person)
+            if state is None:
+                continue
+            for tracker in state.attributes.get("device_trackers", []):
+                entry = ent_reg.async_get(tracker)
+                if entry is None or entry.platform != "mobile_app" or not entry.device_id:
+                    continue
+                device = dev_reg.async_get(entry.device_id)
+                if device is None or not device.name:
+                    continue
+                service = f"mobile_app_{slugify(device.name)}"
+                if self.hass.services.has_service("notify", service):
+                    services.add(service)
+        return services
+
+    def notify_targets(self, everyone: bool) -> set[str]:
+        o = self.opts
+        targets = {s.removeprefix("notify.") for s in o.get(CONF_NOTIFY_SERVICES, [])}
+        if o[CONF_NOTIFY_PERSONS_AT_HOME] and o.get(CONF_PERSONS):
+            persons = o[CONF_PERSONS] if everyone else self.persons_home()
+            targets |= self._person_notify_services(persons)
+        return {t for t in targets if self.hass.services.has_service("notify", t)}
+
+    async def _send(self, title: str, message: str, *, everyone: bool, actionable: bool) -> None:
+        targets = self.notify_targets(everyone)
+        if not targets:
+            await self.hass.services.async_call(
+                "persistent_notification",
+                "create",
+                {
+                    "title": title,
+                    "message": message,
+                    "notification_id": f"{DOMAIN}_{self.config_entry.entry_id}",
+                },
+                blocking=False,
+            )
+            return
+        entry_id = self.config_entry.entry_id
+        done, later = ("Vyvětráno", "Odložit 1 h") if self.language == "cs" else ("Done", "Snooze 1 h")
+        for target in targets:
+            data: dict[str, Any] = {"title": title, "message": message}
+            if actionable and self.opts[CONF_ACTIONABLE] and target.startswith("mobile_app_"):
+                data["data"] = {
+                    "tag": f"{DOMAIN}_{entry_id}",
+                    "actions": [
+                        {"action": f"{ACTION_DONE}_{entry_id}", "title": done},
+                        {"action": f"{ACTION_SNOOZE}_{entry_id}", "title": later},
+                    ],
+                }
+            try:
+                await self.hass.services.async_call("notify", target, data, blocking=False)
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.warning("Notification via notify.%s failed: %s", target, err)
+
+    @callback
+    def _mobile_action(self, event: Event) -> None:
+        action = event.data.get("action", "")
+        entry_id = self.config_entry.entry_id
+        now = dt_util.utcnow()
+        if action == f"{ACTION_DONE}_{entry_id}":
+            for sid in self._last_notified_rooms:
+                if sid in self.runtime:
+                    self.runtime[sid].mark_vented(now)
+        elif action == f"{ACTION_SNOOZE}_{entry_id}":
+            self.snooze(self._last_notified_rooms, SNOOZE_FROM_NOTIFICATION_MIN)
+        else:
+            return
+        self._save()
+        self.hass.async_create_task(self.async_request_refresh())
+
+    # ------------------------------------------------------------ public API --
+    def snooze(self, subentry_ids: list[str], minutes: float) -> None:
+        until = dt_util.utcnow() + timedelta(minutes=minutes)
+        for sid in subentry_ids:
+            if sid in self.runtime:
+                self.runtime[sid].snooze_until = until if minutes > 0 else None
+        self._save()
+
+    def mark_vented(self, subentry_ids: list[str]) -> None:
+        now = dt_util.utcnow()
+        for sid in subentry_ids:
+            if sid in self.runtime:
+                self.runtime[sid].mark_vented(now)
+        self._save()
+
+    def reset_learning(self, subentry_ids: list[str]) -> None:
+        for sid in subentry_ids:
+            if sid in self.runtime:
+                self.runtime[sid] = RoomRuntime(
+                    last_vented=self.runtime[sid].last_vented,
+                    occupied_minutes=self.runtime[sid].occupied_minutes,
+                )
+        self._save()
+
+    def set_notifications(self, enabled: bool) -> None:
+        self.notifications_enabled = enabled
+        self._save()
+
+    def reset_cooldown(self) -> None:
+        for rt in self.runtime.values():
+            rt.last_notified = None

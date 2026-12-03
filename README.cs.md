@@ -1,0 +1,27 @@
+# Rádce větrání pro Home Assistant
+
+🇬🇧 [English](README.md)
+
+Řekne ti, **kdy** a **kterou místnost** vyvětrat a **na jak dlouho**, aby ti během topení nevychladl byt.
+Stačí čidla teploty a vlhkosti, která už máš. CO₂ čidla a okenní kontakty výsledky zlepší, ale nejsou nutné.
+
+- 💧 **Fyzika, ne odhad.** Porovnává *absolutní* vlhkost uvnitř a venku, takže nikdy nedoporučí větrat, když je venku vlhčeji.
+- 🍄 **Riziko plísní.** Odhaduje relativní vlhkost u nejstudenějšího místa stěny (teplotní faktor fRsi podle EN ISO 13788).
+- 🫁 **Vydýchaný vzduch.** Když máš CO₂ čidlo, řídí se jím. Jinak počítá, jak dlouho byl od posledního větrání někdo doma.
+- 🔥 **Ohleduplné k topení.** Nárazové větrání zkrátí tak, aby vzduch v místnosti vychladl nejvýš o nastavenou hodnotu (výchozí 2 °C). Když je v zimě vzduch suchý, větrá jen krátce kvůli výměně vzduchu.
+- 🏠 **Přítomnost.** Vybereš osoby, na kterých záleží. Výzvy chodí jen na telefony těch, kdo jsou doma, a vydýchaný vzduch se počítá jen když je někdo doma. Místnost může mít vlastní osoby, třeba dětský pokoj jen děti.
+- 🎓 **Učí se.** Z každého otevření okna se naučí, jak rychle se v dané místnosti vymění vzduch a jak rychle chladne. Sleduje i to, jak rychle přibývá vlhkost. Podle toho počítá dobu větrání a předpověď dalšího větrání.
+- 🪟 **Připomínka zavření okna.** Když okno v zimě zůstane otevřené déle, než bylo potřeba, přijde upozornění. Když není nikdo doma, dostanou ho všichni.
+- 🤖 **Volitelně AI.** Vybereš libovolnou entitu [AI Task](https://www.home-assistant.io/integrations/ai_task/) (OpenAI, Google, Ollama…) a ta napíše text notifikace. Rozhodnutí a čísla vždy počítá vestavěný model.
+- 📱 **Notifikace s tlačítky** *Vyvětráno* a *Odložit 1 h*, noční klid, rozestup připomínek a vypínač.
+
+## Instalace
+
+1. HACS → ⋮ → *Vlastní repozitáře* → `https://github.com/michalpospiech/ha-ventilation-advisor`, kategorie *Integrace*.
+2. Nainstaluj **Ventilation Advisor** a restartuj HA.
+3. *Nastavení → Zařízení a služby → Přidat integraci → Ventilation Advisor.*
+4. Na kartě integrace přes **Přidat místnost** přidej všechny místnosti.
+
+Vyžaduje Home Assistant 2025.9 nebo novější.
+
+Popis entit, služeb, událostí a výpočtu najdeš v [anglickém README](README.md).

@@ -1,0 +1,128 @@
+# CI - michalpospiech/ha-ventilation-advisor
+#
+# Every push to master and every pull request (and weekly, to catch new HA releases):
+#   hassfest (Home Assistant's own integration validator), HACS validation,
+#   ruff + tests against the latest Home Assistant.
+#
+# Push to master, after all checks pass:
+#   Version check + conditional tag and GitHub Release from manifest.json "version":
+#     - version > latest tag  -> tag, build ventilation_advisor.zip and publish
+#                                a GitHub Release (notes = CHANGELOG.md section)
+#     - version == latest tag -> skip (normal dev commit)
+#     - version < latest tag  -> fail (protection against accidental downgrade)
+#   Beta/RC versions (e.g. 0.2.0b1) are published as pre-releases: HACS offers
+#   them only to users who turned on "Show beta versions".
+#
+# How Home Assistant learns about an update: HACS periodically checks the
+# repository's latest GitHub Release and exposes it as update.ventilation_advisor_update
+# (Settings -> Updates). With "zip_release" in hacs.json HACS installs the
+# release asset ventilation_advisor.zip, whose manifest.json carries the
+# released version - so the installed version always matches the tag.
+
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  hassfest:
+    name: Hassfest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: home-assistant/actions/hassfest@master
+
+  hacs:
+    name: HACS validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: integration
+          # Not in home-assistant/brands (yet) - irrelevant for a custom repository.
+          ignore: brands
+
+  tests:
+    name: Ruff + tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements_test.txt
+      - run: pip install -r requirements_test.txt ruff
+      - run: ruff check custom_components tests .github/scripts --select E,F,W,I,B,UP --ignore E501
+      - run: ruff format --check custom_components tests .github/scripts
+      - run: pytest -q
+
+  release:
+    name: Tag and release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    # HACS validation is not required: it checks repository metadata (description,
+    # topics), not the code, and must not block a release.
+    needs: [hassfest, tests]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - run: pip install awesomeversion
+
+      - name: Check manifest.json version against tags
+        id: version
+        run: python .github/scripts/release.py check
+
+      - name: Build release asset
+        if: steps.version.outputs.release == 'true'
+        run: |
+          cd custom_components/ventilation_advisor
+          find . -name '__pycache__' -prune -exec rm -rf {} +
+          # HACS unpacks the zip straight into custom_components/ventilation_advisor/
+          zip -r "${GITHUB_WORKSPACE}/ventilation_advisor.zip" . -x '*.pyc'
+          unzip -l "${GITHUB_WORKSPACE}/ventilation_advisor.zip"
+
+      - name: Tag and publish GitHub Release
+        if: steps.version.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "${VERSION}" -m "${VERSION}"
+          git push origin "${VERSION}"
+
+          python .github/scripts/release.py notes "${VERSION}" > release-notes.md
+          args=(--title "${VERSION}" --verify-tag)
+          if [ "${PRERELEASE}" = "true" ]; then args+=(--prerelease); else args+=(--latest); fi
+
+          if [ ! -s release-notes.md ]; then
+            echo "::warning::CHANGELOG.md has no section for ${VERSION} - using generated release notes."
+            gh release create "${VERSION}" ventilation_advisor.zip "${args[@]}" --generate-notes
+          else
+            printf '\n**Full changelog:** [CHANGELOG.md](%s/%s/blob/%s/CHANGELOG.md)\n' \
+              "${GITHUB_SERVER_URL}" "${GITHUB_REPOSITORY}" "${VERSION}" >> release-notes.md
+            gh release create "${VERSION}" ventilation_advisor.zip "${args[@]}" --notes-file release-notes.md
+          fi

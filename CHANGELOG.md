@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-03
+
+### Added
+- First release.
+- Per-room ventilation advice from temperature and humidity: absolute humidity indoors vs. outdoors, mould risk on the coldest surface, stale air (CO₂ or occupied time since the last airing) and free cooling in summer.
+- Recommended airing time that respects the heating season (maximum room-air temperature drop) and keeps airing short when the air is already dry.
+- Presence: global and per-room people; reminders only go to the phones of people at home.
+- Learning from window sensors (air exchange and cooling time constants), moisture build-up rate and a forecast of the next airing; airing detection for rooms without window sensors.
+- Notifications with quiet hours, cooldown, close-window reminders and actionable *Done* / *Snooze 1 h* buttons; optional notification text written by an AI Task entity.
+- Services `snooze`, `mark_ventilated`, `reset_learning`, `evaluate`; events `ventilation_advisor_recommendation` and `ventilation_advisor_close_window`.
+- Czech and English translations.

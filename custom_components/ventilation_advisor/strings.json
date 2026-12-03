@@ -1,0 +1,293 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ventilation Advisor",
+        "description": "Choose where outdoor conditions come from and who lives here. Rooms are added afterwards with **Add room**; everything else can be tuned in the options.",
+        "data": {
+          "name": "Name",
+          "outdoor_temperature": "Outdoor temperature sensor",
+          "outdoor_humidity": "Outdoor humidity sensor",
+          "weather": "Weather entity",
+          "persons": "People",
+          "heating_entity": "Heating indicator",
+          "heating_outdoor_threshold": "Heating season below outdoor temperature"
+        },
+        "data_description": {
+          "outdoor_temperature": "A local sensor is more accurate than a weather service.",
+          "outdoor_humidity": "Relative humidity outside.",
+          "weather": "Used when the sensors above are missing or unavailable.",
+          "persons": "Recommendations are sent only while at least one of them is home, and stale air accumulates only while someone is home. Leave empty to treat the home as always occupied.",
+          "heating_entity": "Optional input_boolean / switch / binary_sensor / climate telling whether the heating season is on. Without it the outdoor temperature threshold below is used.",
+          "heating_outdoor_threshold": "Used when no heating indicator is set."
+        }
+      }
+    },
+    "error": {
+      "outdoor_source_required": "Select an outdoor temperature and humidity sensor, or a weather entity."
+    }
+  },
+  "config_subentries": {
+    "room": {
+      "initiate_flow": {
+        "user": "Add room",
+        "reconfigure": "Edit room"
+      },
+      "entry_type": "Room",
+      "step": {
+        "user": {
+          "title": "Add room",
+          "description": "Window sensors let the advisor learn how fast this room exchanges air and cools down.",
+          "data": {
+            "name": "Name",
+            "temperature": "Temperature sensor",
+            "humidity": "Humidity sensor",
+            "co2": "CO₂ sensor",
+            "windows": "Window / door sensors",
+            "climate": "Thermostat",
+            "area": "Area",
+            "persons": "People for this room"
+          },
+          "data_description": {
+            "co2": "Optional - replaces the 'time since last airing' estimate.",
+            "windows": "Optional but recommended - needed for learning and close-window reminders.",
+            "climate": "Optional - when it is off, the room is not treated as heated.",
+            "area": "Optional - assigns the room device to an area.",
+            "persons": "Optional - e.g. only the kids for the kids' room. The room is treated as occupied only while one of them is home; otherwise the global people are used."
+          }
+        },
+        "reconfigure": {
+          "title": "Edit room",
+          "description": "Window sensors let the advisor learn how fast this room exchanges air and cools down.",
+          "data": {
+            "name": "Name",
+            "temperature": "Temperature sensor",
+            "humidity": "Humidity sensor",
+            "co2": "CO₂ sensor",
+            "windows": "Window / door sensors",
+            "climate": "Thermostat",
+            "area": "Area",
+            "persons": "People for this room"
+          },
+          "data_description": {
+            "co2": "Optional - replaces the 'time since last airing' estimate.",
+            "windows": "Optional but recommended - needed for learning and close-window reminders.",
+            "climate": "Optional - when it is off, the room is not treated as heated.",
+            "area": "Optional - assigns the room device to an area.",
+            "persons": "Optional - e.g. only the kids for the kids' room. The room is treated as occupied only while one of them is home; otherwise the global people are used."
+          }
+        }
+      },
+      "abort": {
+        "reconfigure_successful": "Room updated."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ventilation Advisor",
+        "description": "All values have sensible defaults - change only what you need.",
+        "sections": {
+          "sources": {
+            "name": "Outdoor conditions",
+            "data": {
+              "outdoor_temperature": "Outdoor temperature sensor",
+              "outdoor_humidity": "Outdoor humidity sensor",
+              "weather": "Weather entity"
+            },
+            "data_description": {
+              "outdoor_temperature": "A local sensor is more accurate than a weather service.",
+              "outdoor_humidity": "Relative humidity outside.",
+              "weather": "Used when the sensors above are missing or unavailable."
+            }
+          },
+          "presence": {
+            "name": "Presence and heating",
+            "data": {
+              "persons": "People",
+              "heating_entity": "Heating indicator",
+              "heating_outdoor_threshold": "Heating season below outdoor temperature"
+            },
+            "data_description": {
+              "persons": "Recommendations are sent only while at least one of them is home, and stale air accumulates only while someone is home. Leave empty to treat the home as always occupied.",
+              "heating_entity": "Optional input_boolean / switch / binary_sensor / climate telling whether the heating season is on. Without it the outdoor temperature threshold below is used.",
+              "heating_outdoor_threshold": "Used when no heating indicator is set."
+            }
+          },
+          "notifications": {
+            "name": "Notifications",
+            "data": {
+              "notify_persons_at_home": "Notify phones of people at home",
+              "notify_services": "Extra notify services",
+              "notify_cooldown": "Minimum time between reminders for a room",
+              "quiet_start": "Quiet hours start",
+              "quiet_end": "Quiet hours end",
+              "close_reminder": "Remind to close windows",
+              "actionable_notifications": "Actionable notifications",
+              "language": "Notification language"
+            },
+            "data_description": {
+              "notify_persons_at_home": "Sends to the Companion app of the selected people who are currently home.",
+              "notify_services": "Always notified, e.g. notify.family or a Telegram notifier. If no target is found, a persistent notification is created.",
+              "quiet_start": "No airing reminders during quiet hours (close-window reminders still go out).",
+              "close_reminder": "When a window stays open longer than recommended while it is cold outside. If nobody is home, everyone is notified.",
+              "actionable_notifications": "Adds 'Done' and 'Snooze 1 h' buttons on Companion app notifications.",
+              "language": "Defaults to the Home Assistant language."
+            }
+          },
+          "ai": {
+            "name": "AI (optional)",
+            "description": "With an AI Task entity the notification text is written by your AI model. Only the text is generated - the decision and the numbers always come from the built-in model.",
+            "data": {
+              "ai_task_entity": "AI Task entity",
+              "ai_instructions": "Extra instructions for the AI"
+            },
+            "data_description": {
+              "ai_task_entity": "Leave empty to use built-in texts only.",
+              "ai_instructions": "E.g. 'Be playful, address the family by name.'"
+            }
+          },
+          "tuning": {
+            "name": "Fine tuning",
+            "data": {
+              "rh_target": "Target humidity",
+              "rh_high": "High humidity",
+              "rh_low": "Dry air below",
+              "vent_interval": "Air the rooms at least every",
+              "need_threshold": "Recommend from need score",
+              "max_temp_drop": "Max. temperature drop while heating",
+              "min_duration": "Minimum airing time",
+              "max_duration": "Maximum airing time",
+              "max_duration_heating": "Maximum airing time while heating",
+              "f_rsi": "Wall temperature factor (fRsi)",
+              "comfort_max": "Comfort temperature maximum",
+              "cooling_enabled": "Suggest free cooling",
+              "auto_detect": "Detect airing without window sensors"
+            },
+            "data_description": {
+              "rh_target": "Humidity you want to reach by airing.",
+              "rh_high": "Above this airing is clearly needed.",
+              "rh_low": "Below this airing is kept as short as possible.",
+              "vent_interval": "Counted only while somebody is home (used when there is no CO₂ sensor).",
+              "need_threshold": "0-100; higher = fewer recommendations.",
+              "max_temp_drop": "Airing time is cut so the room air cools by at most this much.",
+              "max_duration": "Outside the heating season.",
+              "f_rsi": "Coldest surface quality for mould risk: 0.7 typical older house, 0.8+ well insulated, 0.5 poor thermal bridge.",
+              "comfort_max": "Above this the advisor suggests free cooling when it is cooler outside.",
+              "auto_detect": "Recognises airing from a quick drop of temperature and humidity."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "outdoor_source_required": "Select an outdoor temperature and humidity sensor, or a weather entity."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "recommended": {
+        "name": "Airing recommended"
+      },
+      "any_recommended": {
+        "name": "Airing recommended somewhere"
+      }
+    },
+    "button": {
+      "mark_ventilated": {
+        "name": "Mark as aired"
+      }
+    },
+    "sensor": {
+      "need": {
+        "name": "Airing need"
+      },
+      "duration": {
+        "name": "Recommended airing time"
+      },
+      "absolute_humidity": {
+        "name": "Absolute humidity"
+      },
+      "dew_point": {
+        "name": "Dew point"
+      },
+      "mould_risk": {
+        "name": "Mould risk (surface humidity)"
+      },
+      "last_ventilated": {
+        "name": "Last aired"
+      },
+      "next_ventilation": {
+        "name": "Next airing"
+      },
+      "tau_humidity": {
+        "name": "Learned humidity exchange time"
+      },
+      "tau_temperature": {
+        "name": "Learned cooling time"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Outdoor absolute humidity"
+      },
+      "advice": {
+        "name": "Advice"
+      }
+    },
+    "switch": {
+      "notifications": {
+        "name": "Notifications"
+      }
+    }
+  },
+  "services": {
+    "snooze": {
+      "name": "Snooze",
+      "description": "Suppress airing reminders for the targeted rooms.",
+      "fields": {
+        "entity_id": {
+          "name": "Entities",
+          "description": "Any entity of a room (or of the whole-house device for all rooms). Empty = all rooms."
+        },
+        "minutes": {
+          "name": "Minutes",
+          "description": "0 cancels the snooze."
+        }
+      }
+    },
+    "mark_ventilated": {
+      "name": "Mark as aired",
+      "description": "Tell the advisor the targeted rooms were just aired.",
+      "fields": {
+        "entity_id": {
+          "name": "Entities",
+          "description": "Any entity of a room (or of the whole-house device for all rooms). Empty = all rooms."
+        }
+      }
+    },
+    "reset_learning": {
+      "name": "Reset learning",
+      "description": "Forget what was learned for the targeted rooms.",
+      "fields": {
+        "entity_id": {
+          "name": "Entities",
+          "description": "Any entity of a room (or of the whole-house device for all rooms). Empty = all rooms."
+        }
+      }
+    },
+    "evaluate": {
+      "name": "Evaluate now",
+      "description": "Re-evaluate all rooms immediately.",
+      "fields": {
+        "entity_id": {
+          "name": "Entities",
+          "description": "Any entity of a room (or of the whole-house device for all rooms). Empty = all rooms."
+        },
+        "notify": {
+          "name": "Notify",
+          "description": "Ignore the reminder cooldown and send a notification if airing is recommended."
+        }
+      }
+    }
+  }
+}

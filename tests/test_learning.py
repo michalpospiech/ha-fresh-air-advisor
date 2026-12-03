@@ -1,0 +1,72 @@
+"""Learning tests."""
+
+import math
+from datetime import datetime, timedelta
+
+import pytest
+
+from custom_components.ventilation_advisor.learning import RoomRuntime
+from custom_components.ventilation_advisor.physics import absolute_humidity
+
+T0 = datetime(2026, 12, 3, 12, 0)
+
+
+def _simulate(rt: RoomRuntime, tau_h: float, tau_t: float, minutes: int, start: datetime) -> None:
+    t_in, rh_in, t_out, rh_out = 22.0, 60.0, -2.0, 90.0
+    ah_in, ah_out = absolute_humidity(t_in, rh_in), absolute_humidity(t_out, rh_out)
+    rt.window_opened(start, t_in, ah_in, t_out, ah_out)
+    for m in range(1, minutes + 1):
+        now = start + timedelta(minutes=m)
+        ah = ah_out + (ah_in - ah_out) * math.exp(-m / tau_h)
+        t = t_out + (t_in - t_out) * math.exp(-m / tau_t)
+        assert rt.observe_session(now, t, ah) is None
+    closed = start + timedelta(minutes=minutes)
+    rt.window_closed(closed, 5)
+    # after closing the room recovers; minimum stays recorded
+    event = None
+    for m in range(1, 7):
+        event = rt.observe_session(closed + timedelta(minutes=m), t_in - 0.5, ah_in * 0.8) or event
+    assert event is not None
+
+
+def test_learns_time_constants() -> None:
+    rt = RoomRuntime()
+    for i in range(8):
+        _simulate(rt, tau_h=4.0, tau_t=80.0, minutes=5, start=T0 + timedelta(hours=i))
+    assert rt.learned.tau_humidity == pytest.approx(4.0, rel=0.1)
+    assert rt.learned.tau_temperature == pytest.approx(80.0, rel=0.1)
+    assert rt.learned.samples_humidity == 8
+    assert rt.last_vented is not None
+
+
+def test_short_opening_is_partial() -> None:
+    rt = RoomRuntime(occupied_minutes=200)
+    rt.window_opened(T0, 22, 10, 0, 4)
+    rt.window_closed(T0 + timedelta(minutes=2.5), recommended_minutes=10)
+    assert 100 < rt.occupied_minutes < 200
+    assert rt.last_vented is None
+
+
+def test_occupied_counter_and_persistence() -> None:
+    rt = RoomRuntime()
+    rt.tick(T0, 30, occupied=True, window_open=False, t_in=22, ah_in=9)
+    rt.tick(T0, 30, occupied=False, window_open=False, t_in=22, ah_in=9)
+    assert rt.occupied_minutes == 30
+    restored = RoomRuntime.from_dict(rt.as_dict())
+    assert restored.occupied_minutes == 30
+
+
+def test_auto_detect_airing() -> None:
+    rt = RoomRuntime(occupied_minutes=300)
+    for m, (t, ah) in enumerate([(22.0, 9.0), (21.8, 8.9), (21.0, 8.2), (20.6, 8.0)]):
+        rt.tick(T0 + timedelta(minutes=m * 3), 3, True, False, t, ah)
+    assert rt.detect_airing(T0 + timedelta(minutes=9), t_out=0.0)
+    assert rt.occupied_minutes == 0
+    assert not rt.detect_airing(T0 + timedelta(minutes=10), t_out=0.0)
+
+
+def test_moisture_rate() -> None:
+    rt = RoomRuntime()
+    for m in range(0, 121, 5):
+        rt.tick(T0 + timedelta(minutes=m), 5, True, False, 22.0, 8.0 + m / 60 * 0.4)
+    assert rt.learned.moisture_rate == pytest.approx(0.4, rel=0.05)

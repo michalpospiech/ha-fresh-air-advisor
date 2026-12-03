@@ -1,0 +1,308 @@
+"""Config flow, options flow and room subentries."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import voluptuous as vol
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    ConfigSubentryFlow,
+    OptionsFlow,
+    SubentryFlowResult,
+)
+from homeassistant.const import CONF_NAME, Platform
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.data_entry_flow import section
+from homeassistant.helpers import selector
+
+from .const import (
+    CONF_ACTIONABLE,
+    CONF_AI_INSTRUCTIONS,
+    CONF_AI_TASK_ENTITY,
+    CONF_AREA,
+    CONF_AUTO_DETECT,
+    CONF_CLIMATE,
+    CONF_CLOSE_REMINDER,
+    CONF_CO2,
+    CONF_COMFORT_MAX,
+    CONF_COOLING,
+    CONF_F_RSI,
+    CONF_HEATING_ENTITY,
+    CONF_HEATING_OUTDOOR_THRESHOLD,
+    CONF_HUMIDITY,
+    CONF_LANGUAGE,
+    CONF_MAX_DURATION,
+    CONF_MAX_DURATION_HEATING,
+    CONF_MAX_TEMP_DROP,
+    CONF_MIN_DURATION,
+    CONF_NEED_THRESHOLD,
+    CONF_NOTIFY_COOLDOWN,
+    CONF_NOTIFY_PERSONS_AT_HOME,
+    CONF_NOTIFY_SERVICES,
+    CONF_OUTDOOR_HUMIDITY,
+    CONF_OUTDOOR_TEMPERATURE,
+    CONF_PERSONS,
+    CONF_QUIET_END,
+    CONF_QUIET_START,
+    CONF_RH_HIGH,
+    CONF_RH_LOW,
+    CONF_RH_TARGET,
+    CONF_TEMPERATURE,
+    CONF_VENT_INTERVAL,
+    CONF_WEATHER,
+    CONF_WINDOWS,
+    DEFAULTS,
+    DOMAIN,
+    SUBENTRY_ROOM,
+)
+
+SECTION_SOURCES = "sources"
+SECTION_PRESENCE = "presence"
+SECTION_NOTIFY = "notifications"
+SECTION_AI = "ai"
+SECTION_TUNING = "tuning"
+
+
+def _sensor(device_class: str) -> selector.EntitySelector:
+    return selector.EntitySelector(
+        selector.EntitySelectorConfig(domain=Platform.SENSOR, device_class=device_class)
+    )
+
+
+def _number(minimum: float, maximum: float, step: float, unit: str | None = None) -> selector.NumberSelector:
+    config = selector.NumberSelectorConfig(
+        min=minimum, max=maximum, step=step, mode=selector.NumberSelectorMode.BOX
+    )
+    if unit:
+        config["unit_of_measurement"] = unit
+    return selector.NumberSelector(config)
+
+
+def _sources_schema() -> vol.Schema:
+    return vol.Schema(
+        {
+            vol.Optional(CONF_OUTDOOR_TEMPERATURE): _sensor("temperature"),
+            vol.Optional(CONF_OUTDOOR_HUMIDITY): _sensor("humidity"),
+            vol.Optional(CONF_WEATHER): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="weather")
+            ),
+        }
+    )
+
+
+def _presence_schema() -> vol.Schema:
+    return vol.Schema(
+        {
+            vol.Optional(CONF_PERSONS): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="person", multiple=True)
+            ),
+            vol.Optional(CONF_HEATING_ENTITY): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=["input_boolean", "binary_sensor", "switch", "climate"])
+            ),
+            vol.Required(CONF_HEATING_OUTDOOR_THRESHOLD): _number(-10, 25, 0.5, "°C"),
+        }
+    )
+
+
+def _notify_schema(hass: HomeAssistant) -> vol.Schema:
+    services = sorted(
+        f"notify.{name}"
+        for name in hass.services.async_services_for_domain("notify")
+        if name not in ("send_message", "persistent_notification")
+    )
+    return vol.Schema(
+        {
+            vol.Required(CONF_NOTIFY_PERSONS_AT_HOME): selector.BooleanSelector(),
+            vol.Optional(CONF_NOTIFY_SERVICES): selector.SelectSelector(
+                selector.SelectSelectorConfig(options=services, multiple=True, custom_value=True)
+            ),
+            vol.Required(CONF_NOTIFY_COOLDOWN): _number(10, 1440, 5, "min"),
+            vol.Required(CONF_QUIET_START): selector.TimeSelector(),
+            vol.Required(CONF_QUIET_END): selector.TimeSelector(),
+            vol.Required(CONF_CLOSE_REMINDER): selector.BooleanSelector(),
+            vol.Required(CONF_ACTIONABLE): selector.BooleanSelector(),
+            vol.Optional(CONF_LANGUAGE): selector.LanguageSelector(
+                selector.LanguageSelectorConfig(languages=["cs", "en"])
+            ),
+        }
+    )
+
+
+def _ai_schema() -> vol.Schema:
+    return vol.Schema(
+        {
+            vol.Optional(CONF_AI_TASK_ENTITY): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="ai_task")
+            ),
+            vol.Optional(CONF_AI_INSTRUCTIONS): selector.TextSelector(
+                selector.TextSelectorConfig(multiline=True)
+            ),
+        }
+    )
+
+
+def _tuning_schema() -> vol.Schema:
+    return vol.Schema(
+        {
+            vol.Required(CONF_RH_TARGET): _number(30, 70, 1, "%"),
+            vol.Required(CONF_RH_HIGH): _number(40, 90, 1, "%"),
+            vol.Required(CONF_RH_LOW): _number(15, 50, 1, "%"),
+            vol.Required(CONF_VENT_INTERVAL): _number(30, 1440, 10, "min"),
+            vol.Required(CONF_NEED_THRESHOLD): _number(10, 100, 5, "%"),
+            vol.Required(CONF_MAX_TEMP_DROP): _number(0.2, 6, 0.1, "°C"),
+            vol.Required(CONF_MIN_DURATION): _number(1, 30, 1, "min"),
+            vol.Required(CONF_MAX_DURATION): _number(3, 120, 1, "min"),
+            vol.Required(CONF_MAX_DURATION_HEATING): _number(2, 60, 1, "min"),
+            vol.Required(CONF_F_RSI): _number(0.4, 0.95, 0.01),
+            vol.Required(CONF_COMFORT_MAX): _number(18, 32, 0.5, "°C"),
+            vol.Required(CONF_COOLING): selector.BooleanSelector(),
+            vol.Required(CONF_AUTO_DETECT): selector.BooleanSelector(),
+        }
+    )
+
+
+SECTIONS = {
+    SECTION_SOURCES: (_sources_schema, False),
+    SECTION_PRESENCE: (_presence_schema, False),
+    SECTION_NOTIFY: (None, True),
+    SECTION_AI: (_ai_schema, True),
+    SECTION_TUNING: (_tuning_schema, True),
+}
+
+
+def _flatten(user_input: dict[str, Any]) -> dict[str, Any]:
+    flat: dict[str, Any] = {}
+    for key, value in user_input.items():
+        if key in SECTIONS and isinstance(value, dict):
+            flat.update(value)
+        else:
+            flat[key] = value
+    return flat
+
+
+def _validate_sources(data: dict[str, Any]) -> dict[str, str]:
+    has_weather = bool(data.get(CONF_WEATHER))
+    if not has_weather and not (data.get(CONF_OUTDOOR_TEMPERATURE) and data.get(CONF_OUTDOOR_HUMIDITY)):
+        return {"base": "outdoor_source_required"}
+    return {}
+
+
+def _with_values(schema: vol.Schema, values: dict[str, Any]) -> vol.Schema:
+    """Fill defaults (required keys) and suggested values (optional keys)."""
+    fields: dict[Any, Any] = {}
+    for marker, validator in schema.schema.items():
+        key = marker.schema
+        value = values.get(key, DEFAULTS.get(key))
+        if isinstance(marker, vol.Required) and value is not None:
+            fields[vol.Required(key, default=value)] = validator
+        elif value not in (None, "", []):
+            fields[vol.Optional(key, description={"suggested_value": value})] = validator
+        else:
+            fields[type(marker)(key)] = validator
+    return vol.Schema(fields)
+
+
+def _options_schema(hass: HomeAssistant, values: dict[str, Any]) -> vol.Schema:
+    fields: dict[Any, Any] = {}
+    for name, (factory, collapsed) in SECTIONS.items():
+        schema = _notify_schema(hass) if name == SECTION_NOTIFY else factory()  # type: ignore[misc]
+        fields[vol.Required(name)] = section(_with_values(schema, values), {"collapsed": collapsed})
+    return vol.Schema(fields)
+
+
+class VentilationAdvisorConfigFlow(ConfigFlow, domain=DOMAIN):
+    """Main config flow."""
+
+    VERSION = 1
+
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            name = user_input.pop(CONF_NAME)
+            data = _flatten(user_input)
+            errors = _validate_sources(data)
+            if not errors:
+                return self.async_create_entry(title=name, data={}, options={**DEFAULTS, **data})
+
+        schema = vol.Schema(
+            {
+                vol.Required(
+                    CONF_NAME, default="Větrání" if self.hass.config.language == "cs" else "Ventilation"
+                ): str,
+                **_with_values(_sources_schema(), {}).schema,
+                **_with_values(_presence_schema(), {}).schema,
+            }
+        )
+        return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
+        return VentilationOptionsFlow()
+
+    @classmethod
+    @callback
+    def async_get_supported_subentry_types(
+        cls, config_entry: ConfigEntry
+    ) -> dict[str, type[ConfigSubentryFlow]]:
+        return {SUBENTRY_ROOM: RoomSubentryFlow}
+
+
+class VentilationOptionsFlow(OptionsFlow):
+    """Edit every global setting."""
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        errors: dict[str, str] = {}
+        values = {**DEFAULTS, **self.config_entry.options}
+        if user_input is not None:
+            data = _flatten(user_input)
+            errors = _validate_sources(data)
+            if not errors:
+                return self.async_create_entry(data={**DEFAULTS, **data})
+            values.update(data)
+        return self.async_show_form(
+            step_id="init", data_schema=_options_schema(self.hass, values), errors=errors
+        )
+
+
+def _room_schema(values: dict[str, Any]) -> vol.Schema:
+    base = vol.Schema(
+        {
+            vol.Required(CONF_NAME): str,
+            vol.Required(CONF_TEMPERATURE): _sensor("temperature"),
+            vol.Required(CONF_HUMIDITY): _sensor("humidity"),
+            vol.Optional(CONF_CO2): _sensor("carbon_dioxide"),
+            vol.Optional(CONF_WINDOWS): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="binary_sensor", multiple=True)
+            ),
+            vol.Optional(CONF_CLIMATE): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="climate")
+            ),
+            vol.Optional(CONF_PERSONS): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="person", multiple=True)
+            ),
+            vol.Optional(CONF_AREA): selector.AreaSelector(),
+        }
+    )
+    return _with_values(base, values)
+
+
+class RoomSubentryFlow(ConfigSubentryFlow):
+    """Add or edit a room."""
+
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
+        if user_input is not None:
+            name = user_input.pop(CONF_NAME)
+            return self.async_create_entry(title=name, data=user_input)
+        return self.async_show_form(step_id="user", data_schema=_room_schema({}))
+
+    async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
+        subentry = self._get_reconfigure_subentry()
+        if user_input is not None:
+            name = user_input.pop(CONF_NAME)
+            return self.async_update_and_abort(self._get_entry(), subentry, title=name, data=user_input)
+        values = {**subentry.data, CONF_NAME: subentry.title}
+        return self.async_show_form(step_id="reconfigure", data_schema=_room_schema(values))

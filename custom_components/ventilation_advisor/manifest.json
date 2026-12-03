@@ -1,0 +1,14 @@
+{
+  "domain": "ventilation_advisor",
+  "name": "Ventilation Advisor",
+  "after_dependencies": ["ai_task", "mobile_app", "person"],
+  "codeowners": ["@michalpospiech"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/michalpospiech/ha-ventilation-advisor",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/michalpospiech/ha-ventilation-advisor/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

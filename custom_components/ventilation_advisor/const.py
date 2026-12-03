@@ -1,0 +1,102 @@
+"""Constants for Ventilation Advisor."""
+
+from __future__ import annotations
+
+from typing import Final
+
+DOMAIN: Final = "ventilation_advisor"
+SUBENTRY_ROOM: Final = "room"
+
+STORAGE_VERSION: Final = 1
+UPDATE_INTERVAL_SECONDS: Final = 60
+
+# ---- global options ---------------------------------------------------------
+CONF_OUTDOOR_TEMPERATURE: Final = "outdoor_temperature"
+CONF_OUTDOOR_HUMIDITY: Final = "outdoor_humidity"
+CONF_WEATHER: Final = "weather"
+CONF_PERSONS: Final = "persons"
+CONF_HEATING_ENTITY: Final = "heating_entity"
+CONF_HEATING_OUTDOOR_THRESHOLD: Final = "heating_outdoor_threshold"
+
+CONF_NOTIFY_SERVICES: Final = "notify_services"
+CONF_NOTIFY_PERSONS_AT_HOME: Final = "notify_persons_at_home"
+CONF_NOTIFY_COOLDOWN: Final = "notify_cooldown"
+CONF_QUIET_START: Final = "quiet_start"
+CONF_QUIET_END: Final = "quiet_end"
+CONF_CLOSE_REMINDER: Final = "close_reminder"
+CONF_ACTIONABLE: Final = "actionable_notifications"
+CONF_LANGUAGE: Final = "language"
+
+CONF_AI_TASK_ENTITY: Final = "ai_task_entity"
+CONF_AI_INSTRUCTIONS: Final = "ai_instructions"
+
+CONF_RH_TARGET: Final = "rh_target"
+CONF_RH_HIGH: Final = "rh_high"
+CONF_RH_LOW: Final = "rh_low"
+CONF_VENT_INTERVAL: Final = "vent_interval"
+CONF_MAX_TEMP_DROP: Final = "max_temp_drop"
+CONF_MIN_DURATION: Final = "min_duration"
+CONF_MAX_DURATION: Final = "max_duration"
+CONF_MAX_DURATION_HEATING: Final = "max_duration_heating"
+CONF_NEED_THRESHOLD: Final = "need_threshold"
+CONF_F_RSI: Final = "f_rsi"
+CONF_COMFORT_MAX: Final = "comfort_max"
+CONF_COOLING: Final = "cooling_enabled"
+CONF_AUTO_DETECT: Final = "auto_detect"
+
+# ---- room subentry ----------------------------------------------------------
+CONF_ROOM_NAME: Final = "name"
+CONF_TEMPERATURE: Final = "temperature"
+CONF_HUMIDITY: Final = "humidity"
+CONF_CO2: Final = "co2"
+CONF_WINDOWS: Final = "windows"
+CONF_CLIMATE: Final = "climate"
+CONF_AREA: Final = "area"
+
+DEFAULTS: Final = {
+    CONF_HEATING_OUTDOOR_THRESHOLD: 14.0,
+    CONF_NOTIFY_PERSONS_AT_HOME: True,
+    CONF_NOTIFY_COOLDOWN: 120,
+    CONF_QUIET_START: "22:00:00",
+    CONF_QUIET_END: "07:00:00",
+    CONF_CLOSE_REMINDER: True,
+    CONF_ACTIONABLE: True,
+    CONF_RH_TARGET: 50.0,
+    CONF_RH_HIGH: 60.0,
+    CONF_RH_LOW: 35.0,
+    CONF_VENT_INTERVAL: 240,
+    CONF_MAX_TEMP_DROP: 2.0,
+    CONF_MIN_DURATION: 3,
+    CONF_MAX_DURATION: 20,
+    CONF_MAX_DURATION_HEATING: 10,
+    CONF_NEED_THRESHOLD: 70,
+    CONF_F_RSI: 0.7,
+    CONF_COMFORT_MAX: 25.0,
+    CONF_COOLING: True,
+    CONF_AUTO_DETECT: True,
+}
+
+# ---- learning ---------------------------------------------------------------
+DEFAULT_TAU_HUMIDITY: Final = 6.0  # minutes
+DEFAULT_TAU_TEMPERATURE: Final = 60.0  # minutes
+TAU_HUMIDITY_RANGE: Final = (2.0, 90.0)
+TAU_TEMPERATURE_RANGE: Final = (5.0, 300.0)
+MIN_OPEN_MINUTES_TO_COUNT: Final = 2.0
+LEARN_TAIL_MINUTES: Final = 5.0
+AUTO_DETECT_WINDOW_MINUTES: Final = 15.0
+AUTO_DETECT_TEMP_DROP: Final = 1.0
+AUTO_DETECT_AH_DROP: Final = 0.6
+
+# ---- events / actions -------------------------------------------------------
+EVENT_RECOMMENDATION: Final = f"{DOMAIN}_recommendation"
+EVENT_CLOSE_WINDOW: Final = f"{DOMAIN}_close_window"
+ACTION_DONE: Final = "VENTADV_DONE"
+ACTION_SNOOZE: Final = "VENTADV_SNOOZE"
+SNOOZE_FROM_NOTIFICATION_MIN: Final = 60
+
+SERVICE_SNOOZE: Final = "snooze"
+SERVICE_MARK_VENTILATED: Final = "mark_ventilated"
+SERVICE_RESET_LEARNING: Final = "reset_learning"
+SERVICE_EVALUATE: Final = "evaluate"
+ATTR_MINUTES: Final = "minutes"
+ATTR_NOTIFY: Final = "notify"

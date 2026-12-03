@@ -1,0 +1,39 @@
+snooze:
+  fields:
+    entity_id:
+      selector:
+        entity:
+          integration: ventilation_advisor
+          multiple: true
+    minutes:
+      default: 60
+      selector:
+        number:
+          min: 0
+          max: 1440
+          unit_of_measurement: min
+mark_ventilated:
+  fields:
+    entity_id:
+      selector:
+        entity:
+          integration: ventilation_advisor
+          multiple: true
+reset_learning:
+  fields:
+    entity_id:
+      selector:
+        entity:
+          integration: ventilation_advisor
+          multiple: true
+evaluate:
+  fields:
+    entity_id:
+      selector:
+        entity:
+          integration: ventilation_advisor
+          multiple: true
+    notify:
+      default: false
+      selector:
+        boolean:

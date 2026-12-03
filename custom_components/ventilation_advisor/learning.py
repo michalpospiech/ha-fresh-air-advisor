@@ -1,0 +1,270 @@
+"""Per-room runtime state and online learning (no Home Assistant imports)."""
+
+from __future__ import annotations
+
+from collections import deque
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from typing import Any
+
+from .const import (
+    AUTO_DETECT_AH_DROP,
+    AUTO_DETECT_TEMP_DROP,
+    AUTO_DETECT_WINDOW_MINUTES,
+    DEFAULT_TAU_HUMIDITY,
+    DEFAULT_TAU_TEMPERATURE,
+    LEARN_TAIL_MINUTES,
+    MIN_OPEN_MINUTES_TO_COUNT,
+    TAU_HUMIDITY_RANGE,
+    TAU_TEMPERATURE_RANGE,
+)
+from .physics import fit_time_constant
+
+MAX_EVENTS = 20
+
+
+def _clamp(value: float, bounds: tuple[float, float]) -> float:
+    return max(bounds[0], min(bounds[1], value))
+
+
+def _dt(value: str | None) -> datetime | None:
+    return datetime.fromisoformat(value) if value else None
+
+
+@dataclass
+class OpenSession:
+    """A window-open episode that is being observed."""
+
+    start: datetime
+    t_in0: float
+    ah_in0: float
+    t_out: float
+    ah_out: float
+    t_min: float
+    ah_min: float
+    closed: datetime | None = None
+
+    def observe(self, t_in: float, ah_in: float) -> None:
+        self.t_min = min(self.t_min, t_in)
+        self.ah_min = min(self.ah_min, ah_in)
+
+    @property
+    def open_minutes(self) -> float:
+        end = self.closed
+        if end is None:
+            return 0.0
+        return (end - self.start).total_seconds() / 60.0
+
+
+@dataclass
+class Learned:
+    """What the advisor has learned about one room."""
+
+    tau_humidity: float = DEFAULT_TAU_HUMIDITY
+    tau_temperature: float = DEFAULT_TAU_TEMPERATURE
+    samples_humidity: int = 0
+    samples_temperature: int = 0
+    # g/m³ per hour the room gains while closed and occupied (EMA)
+    moisture_rate: float | None = None
+    events: list[dict[str, Any]] = field(default_factory=list)
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "tau_humidity": self.tau_humidity,
+            "tau_temperature": self.tau_temperature,
+            "samples_humidity": self.samples_humidity,
+            "samples_temperature": self.samples_temperature,
+            "moisture_rate": self.moisture_rate,
+            "events": self.events[-MAX_EVENTS:],
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any] | None) -> Learned:
+        if not data:
+            return cls()
+        return cls(
+            tau_humidity=data.get("tau_humidity", DEFAULT_TAU_HUMIDITY),
+            tau_temperature=data.get("tau_temperature", DEFAULT_TAU_TEMPERATURE),
+            samples_humidity=data.get("samples_humidity", 0),
+            samples_temperature=data.get("samples_temperature", 0),
+            moisture_rate=data.get("moisture_rate"),
+            events=list(data.get("events", [])),
+        )
+
+
+def _ema(old: float, new: float, samples: int) -> float:
+    """Average that trusts early observations more and settles at alpha 0.2."""
+    alpha = max(0.2, 1.0 / (samples + 1))
+    return old * (1 - alpha) + new * alpha
+
+
+@dataclass
+class RoomRuntime:
+    """Mutable state of one room, persisted between restarts."""
+
+    last_vented: datetime | None = None
+    occupied_minutes: float = 0.0
+    snooze_until: datetime | None = None
+    last_notified: datetime | None = None
+    close_reminded_for: datetime | None = None
+    learned: Learned = field(default_factory=Learned)
+
+    # not persisted
+    session: OpenSession | None = None
+    history: deque[tuple[datetime, float, float]] = field(default_factory=lambda: deque(maxlen=120))
+    _rate_anchor: tuple[datetime, float] | None = None
+    _auto_detect_cooldown: datetime | None = None
+
+    # ---- persistence ---------------------------------------------------------
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "last_vented": self.last_vented.isoformat() if self.last_vented else None,
+            "occupied_minutes": self.occupied_minutes,
+            "snooze_until": self.snooze_until.isoformat() if self.snooze_until else None,
+            "last_notified": self.last_notified.isoformat() if self.last_notified else None,
+            "learned": self.learned.as_dict(),
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any] | None) -> RoomRuntime:
+        if not data:
+            return cls()
+        return cls(
+            last_vented=_dt(data.get("last_vented")),
+            occupied_minutes=float(data.get("occupied_minutes", 0.0)),
+            snooze_until=_dt(data.get("snooze_until")),
+            last_notified=_dt(data.get("last_notified")),
+            learned=Learned.from_dict(data.get("learned")),
+        )
+
+    # ---- bookkeeping ---------------------------------------------------------
+    def mark_vented(self, when: datetime, fraction: float = 1.0) -> None:
+        """Register an airing. fraction < 1 = partial airing (too short)."""
+        fraction = max(0.0, min(1.0, fraction))
+        self.occupied_minutes *= 1.0 - fraction
+        if fraction >= 0.5:
+            self.last_vented = when
+        self._rate_anchor = None
+
+    def tick(
+        self,
+        now: datetime,
+        minutes: float,
+        occupied: bool,
+        window_open: bool,
+        t_in: float | None,
+        ah_in: float | None,
+    ) -> None:
+        """Advance counters by `minutes` and keep a short history."""
+        if occupied and not window_open:
+            self.occupied_minutes += minutes
+        if t_in is not None and ah_in is not None:
+            self.history.append((now, t_in, ah_in))
+            self._update_moisture_rate(now, ah_in, occupied and not window_open)
+
+    def _update_moisture_rate(self, now: datetime, ah_in: float, eligible: bool) -> None:
+        if not eligible:
+            self._rate_anchor = None
+            return
+        if self._rate_anchor is None:
+            self._rate_anchor = (now, ah_in)
+            return
+        start, ah0 = self._rate_anchor
+        hours = (now - start).total_seconds() / 3600.0
+        if hours < 0.5:
+            return
+        rate = (ah_in - ah0) / hours
+        # ignore drops (heating dries the air, someone opened a door) and spikes
+        if 0.0 <= rate <= 3.0:
+            old = self.learned.moisture_rate
+            self.learned.moisture_rate = rate if old is None else old * 0.8 + rate * 0.2
+        self._rate_anchor = (now, ah_in)
+
+    # ---- window sessions & learning -------------------------------------------
+    def window_opened(self, now: datetime, t_in: float, ah_in: float, t_out: float, ah_out: float) -> None:
+        self.session = OpenSession(
+            start=now,
+            t_in0=t_in,
+            ah_in0=ah_in,
+            t_out=t_out,
+            ah_out=ah_out,
+            t_min=t_in,
+            ah_min=ah_in,
+        )
+
+    def window_closed(self, now: datetime, recommended_minutes: float) -> float:
+        """Close the session; returns the airing fraction that was applied."""
+        if self.session is None or self.session.closed is not None:
+            return 0.0
+        self.session.closed = now
+        minutes = self.session.open_minutes
+        if minutes < MIN_OPEN_MINUTES_TO_COUNT:
+            return 0.0
+        fraction = min(1.0, minutes / max(recommended_minutes, 1.0) * 1.25)
+        self.mark_vented(now, fraction)
+        return fraction
+
+    def observe_session(self, now: datetime, t_in: float | None, ah_in: float | None) -> dict | None:
+        """Feed readings into an open/closing session. Returns a learning event when done."""
+        s = self.session
+        if s is None:
+            return None
+        if t_in is not None and ah_in is not None:
+            s.observe(t_in, ah_in)
+        if s.closed is None:
+            return None
+        if (now - s.closed) < timedelta(minutes=LEARN_TAIL_MINUTES):
+            return None
+        self.session = None
+        return self._learn(s)
+
+    def _learn(self, s: OpenSession) -> dict | None:
+        minutes = s.open_minutes
+        if not 3.0 <= minutes <= 60.0:
+            return None
+        event: dict[str, Any] = {
+            "at": s.closed.isoformat() if s.closed else None,
+            "minutes": round(minutes, 1),
+            "t_out": round(s.t_out, 1),
+            "temp_drop": round(s.t_in0 - s.t_min, 2),
+            "ah_drop": round(s.ah_in0 - s.ah_min, 2),
+        }
+        learned = self.learned
+        if abs(s.ah_in0 - s.ah_out) >= 1.0:
+            tau = fit_time_constant(s.ah_in0, s.ah_min, s.ah_out, minutes)
+            if tau is not None:
+                tau = _clamp(tau, TAU_HUMIDITY_RANGE)
+                learned.tau_humidity = _ema(learned.tau_humidity, tau, learned.samples_humidity)
+                learned.samples_humidity += 1
+                event["tau_humidity"] = round(tau, 1)
+        if s.t_in0 - s.t_out >= 5.0:
+            tau = fit_time_constant(s.t_in0, s.t_min, s.t_out, minutes)
+            if tau is not None:
+                tau = _clamp(tau, TAU_TEMPERATURE_RANGE)
+                learned.tau_temperature = _ema(learned.tau_temperature, tau, learned.samples_temperature)
+                learned.samples_temperature += 1
+                event["tau_temperature"] = round(tau, 1)
+        learned.events.append(event)
+        del learned.events[:-MAX_EVENTS]
+        return event
+
+    def detect_airing(self, now: datetime, t_out: float) -> bool:
+        """Heuristic for rooms without window sensors: a fast drop of T and AH."""
+        if self._auto_detect_cooldown and now < self._auto_detect_cooldown:
+            return False
+        if not self.history:
+            return False
+        _, t_now, ah_now = self.history[-1]
+        if t_now - t_out < 3.0:
+            return False
+        horizon = now - timedelta(minutes=AUTO_DETECT_WINDOW_MINUTES)
+        recent = [h for h in self.history if h[0] >= horizon]
+        if len(recent) < 2:
+            return False
+        t_max = max(h[1] for h in recent)
+        ah_max = max(h[2] for h in recent)
+        if t_max - t_now >= AUTO_DETECT_TEMP_DROP and ah_max - ah_now >= AUTO_DETECT_AH_DROP:
+            self._auto_detect_cooldown = now + timedelta(minutes=45)
+            self.mark_vented(now)
+            return True
+        return False

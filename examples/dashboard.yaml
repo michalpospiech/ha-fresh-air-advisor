@@ -1,0 +1,19 @@
+# Tile cards for one room - replace "loznice" with your room's entity prefix.
+type: grid
+columns: 2
+square: false
+cards:
+  - type: tile
+    entity: binary_sensor.loznice_airing_recommended
+    name: Ložnice – větrat?
+  - type: tile
+    entity: sensor.loznice_recommended_airing_time
+    name: Jak dlouho
+  - type: tile
+    entity: sensor.loznice_airing_need
+  - type: tile
+    entity: sensor.loznice_mould_risk_surface_humidity
+  - type: tile
+    entity: sensor.loznice_last_aired
+  - type: tile
+    entity: button.loznice_mark_as_aired

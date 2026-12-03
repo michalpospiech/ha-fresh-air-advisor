@@ -1,0 +1,14 @@
+# Announce the advice on a speaker instead of (or besides) a push notification.
+alias: Větrání – hlášení na reproduktor
+triggers:
+  - trigger: event
+    event_type: ventilation_advisor_recommendation
+actions:
+  - action: tts.speak
+    target:
+      entity_id: tts.openai
+    data:
+      media_player_entity_id: media_player.kuchyne
+      message: >-
+        Bylo by dobré vyvětrat:
+        {% for r in trigger.event.data.rooms %}{{ r.room }} {{ r.duration_min }} minut{% if not loop.last %}, {% endif %}{% endfor %}.

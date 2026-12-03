@@ -1,0 +1,102 @@
+# Ventilation Advisor for Home Assistant
+
+[![Validate](https://github.com/michalpospiech/ha-ventilation-advisor/actions/workflows/ci.yml/badge.svg)](https://github.com/michalpospiech/ha-ventilation-advisor/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/michalpospiech/ha-ventilation-advisor?include_prereleases)](https://github.com/michalpospiech/ha-ventilation-advisor/releases)
+[![hacs](https://img.shields.io/badge/HACS-custom-orange.svg)](https://hacs.xyz/docs/faq/custom_repositories)
+
+🇨🇿 [Česky](README.cs.md)
+
+Tells you **when** to air out **which room** and **for how long**, without cooling your home down while the heating is on.
+It uses only the temperature and humidity sensors you already have. CO₂ sensors and window contacts make it better but aren't required.
+
+- 💧 **Physics, not guesswork.** It compares *absolute* humidity inside and out, so it never tells you to open a window when the air outside is more humid.
+- 🍄 **Mould risk.** It estimates the relative humidity on the coldest wall surface (EN ISO 13788 temperature factor).
+- 🫁 **Stale air.** It uses CO₂ if you have a sensor. Otherwise it counts how long people were home since the last airing.
+- 🔥 **Heating aware.** Shock ventilation is kept short enough that the room air cools by at most your limit (default 2 °C). Very dry winter air gets the shortest possible exchange.
+- 🏠 **Presence aware.** Choose the people who count. Reminders go only to the phones of people who are at home, and stale air builds up only while someone is home. Each room can have its own people (for example, the kids' room).
+- 🎓 **Learns your home.** From every window opening it learns how fast each room exchanges air and how fast it cools down, and it learns how quickly moisture builds up. These values feed the duration calculation and the "next airing" forecast.
+- 🪟 **Close-window reminders.** If a window stays open too long in the cold, you get a reminder. If nobody is home, everyone gets it.
+- 🤖 **Optional AI.** Pick any [AI Task](https://www.home-assistant.io/integrations/ai_task/) entity (OpenAI, Google, Ollama…) and it writes the notification text. The decisions and numbers always come from the built-in model.
+- 📱 **Actionable notifications** with *Done* and *Snooze 1 h* buttons, plus quiet hours, a per-room cooldown and a global on/off switch.
+
+## Installation
+
+1. HACS → ⋮ → *Custom repositories* → add `https://github.com/michalpospiech/ha-ventilation-advisor`, category *Integration*.
+2. Install **Ventilation Advisor** and restart Home Assistant.
+3. *Settings → Devices & services → Add integration → Ventilation Advisor.*
+4. On the integration card, click **Add room** for every room.
+
+Requires Home Assistant 2025.9 or newer (it uses config subentries).
+
+## Configuration
+
+| Where | What |
+|---|---|
+| Initial setup | Outdoor temperature and humidity sensors and/or a weather entity, the people, a heating-season indicator |
+| **Add room** | Temperature and humidity sensor (required); CO₂ sensor, window/door contacts, thermostat, area and room-specific people (optional) |
+| Options | Notifications (phones of people at home, extra notify services, quiet hours, cooldown, close reminders, buttons, language), AI, fine tuning |
+
+**Heating season**: either an entity you choose (an `input_boolean`, a switch, or a `climate` whose `hvac_mode` isn't `off`) or outdoor temperature below a threshold (default 14 °C).
+A room with a thermostat set to `off` doesn't count as heated.
+
+## Entities
+
+Each room gets its own device:
+
+| Entity | Meaning |
+|---|---|
+| `binary_sensor.<room>_airing_recommended` | Air the room now |
+| `sensor.<room>_airing_need` | 0–100 % score; attributes show the partial scores and reasons |
+| `sensor.<room>_recommended_airing_time` | Minutes with the window wide open; attributes show the expected temperature drop and humidity afterwards |
+| `sensor.<room>_absolute_humidity`, `_dew_point` | g/m³ and °C |
+| `sensor.<room>_mould_risk_surface_humidity` | RH at the coldest surface (mould grows above about 80 %) |
+| `sensor.<room>_last_aired`, `_next_airing` | Timestamps; *next* is a forecast |
+| `sensor.<room>_learned_*` (diagnostic) | Learned time constants and the last airings |
+| `button.<room>_mark_as_aired` | For rooms without window sensors |
+
+Whole house: `binary_sensor.*_airing_recommended_somewhere`, `sensor.*_advice` (the last message), `sensor.*_outdoor_absolute_humidity`, `switch.*_notifications`.
+
+## Services and events
+
+- `ventilation_advisor.snooze` (`entity_id`, `minutes`), `mark_ventilated`, `reset_learning`, `evaluate` (`notify: true` ignores the cooldown).
+  Target any entity of a room, or a whole-house entity to target all rooms.
+- Event `ventilation_advisor_recommendation`: `{rooms: [{room, duration_min, need, reasons, …}], outdoor_temperature}`
+- Event `ventilation_advisor_close_window`: `{room, open_minutes, recommended_minutes, …}`
+
+Use the events to build your own automations, for example announcing the advice on a speaker. See [`examples/`](examples).
+
+## How it decides
+
+```
+need = max(humidity, mould, stale air / CO₂, free cooling)      0–100
+recommend when need ≥ threshold (70) and the window is closed
+notify when someone (of the room's people) is home, outside quiet hours, not snoozed and past the cooldown
+```
+
+**Duration** starts from a rule of thumb for shock ventilation (4–5 min below 0 °C, up to 30 min in summer).
+It is extended until humidity would fall to the target, using the learned humidity exchange time τₕ.
+While heating, it is capped so the room air cools by at most the limit: `t = −τₜ · ln(1 − ΔT_max / (T_in − T_out))`, using the learned cooling time τₜ.
+If the indoor air is already dry (below 35 % RH), airing is kept as short as possible.
+
+**Learning**: every window opening between 3 and 60 minutes is fitted to `x(t) = x_out + (x_0 − x_out)·e^(−t/τ)`.
+The fit uses the lowest value seen up to 5 minutes after closing, because wireless sensors report with a delay.
+The time constants are averaged (early samples count more, then α = 0.2).
+While the room is closed and occupied, the moisture rise in g/m³·h is tracked and used to forecast the next airing.
+
+## Updates
+
+Releases are published on GitHub; HACS picks them up and Home Assistant shows them under *Settings → Updates*. Pre-releases (`b`/`rc` versions) are offered only when *Show beta versions* is enabled for the repository in HACS. See [CHANGELOG.md](CHANGELOG.md).
+
+## Development
+
+```bash
+pip install -r requirements_test.txt ruff
+ruff check custom_components tests .github/scripts --select E,F,W,I,B,UP --ignore E501
+pytest
+```
+
+**Releasing:** bump `version` in `custom_components/ventilation_advisor/manifest.json` and move `[Unreleased]` in `CHANGELOG.md` to a new `## [X.Y.Z] - YYYY-MM-DD` section in the same commit. After the checks pass on `master`, CI tags `X.Y.Z` (no `v` prefix), builds `ventilation_advisor.zip` and publishes the GitHub Release with that changelog section. A lower version than the latest tag fails the build.
+
+## License
+
+MIT

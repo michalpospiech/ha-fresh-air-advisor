@@ -1,0 +1,82 @@
+"""Pure model tests."""
+
+import math
+
+import pytest
+
+from custom_components.ventilation_advisor.physics import (
+    RoomInput,
+    Settings,
+    absolute_humidity,
+    base_duration_minutes,
+    dew_point,
+    evaluate,
+    fit_time_constant,
+    relative_humidity,
+)
+
+
+def test_absolute_humidity_reference() -> None:
+    assert absolute_humidity(20, 50) == pytest.approx(8.65, abs=0.05)
+    assert absolute_humidity(0, 100) == pytest.approx(4.85, abs=0.05)
+    assert relative_humidity(20, absolute_humidity(20, 63)) == pytest.approx(63, abs=0.01)
+
+
+def test_dew_point_reference() -> None:
+    assert dew_point(20, 50) == pytest.approx(9.3, abs=0.1)
+
+
+def test_fit_time_constant_roundtrip() -> None:
+    tau = 7.0
+    start, asym, minutes = 9.0, 3.0, 5.0
+    end = asym + (start - asym) * math.exp(-minutes / tau)
+    assert fit_time_constant(start, end, asym, minutes) == pytest.approx(tau)
+    assert fit_time_constant(start, start, asym, minutes) is None
+
+
+def test_base_duration_monotonic() -> None:
+    values = [base_duration_minutes(t) for t in range(-10, 31, 2)]
+    assert values == sorted(values)
+
+
+def test_winter_humid_room_short_but_effective() -> None:
+    advice = evaluate(RoomInput(22, 65, -2, 90, True, 30), Settings())
+    assert advice.need >= 70
+    assert "humidity_high" in advice.reasons
+    assert advice.duration <= Settings().max_duration_heating
+    assert advice.expected_temp_drop <= Settings().max_temp_drop + 0.05
+    assert advice.expected_rh_after < 65
+
+
+def test_dry_air_only_short_exchange() -> None:
+    advice = evaluate(RoomInput(23, 28, -2, 90, True, 400), Settings())
+    assert "stale_air" in advice.reasons
+    assert "air_dry_keep_short" in advice.reasons
+    assert "humidity_high" not in advice.reasons
+    assert advice.duration <= 4
+
+
+def test_humid_outside_does_not_help() -> None:
+    advice = evaluate(RoomInput(22, 65, 21, 90, False, 0), Settings())
+    assert not advice.effective_for_humidity
+    assert advice.humidity_score == 0
+    assert "outside_too_humid" in advice.reasons
+
+
+def test_temperature_limit_while_heating() -> None:
+    s = Settings(max_temp_drop=1.0, tau_temperature=60, min_duration=1)
+    advice = evaluate(RoomInput(22, 75, -5, 80, True, 0), s)
+    assert advice.limited_by == "temperature"
+    assert advice.expected_temp_drop <= 1.05
+
+
+def test_free_cooling_in_summer() -> None:
+    advice = evaluate(RoomInput(28, 50, 18, 60, False, 0), Settings())
+    assert "cooling" in advice.reasons
+    assert advice.need >= 70
+
+
+def test_co2_drives_air_score() -> None:
+    advice = evaluate(RoomInput(22, 45, 5, 80, True, 0, co2=1500), Settings())
+    assert advice.air_score == 100
+    assert "co2_high" in advice.reasons

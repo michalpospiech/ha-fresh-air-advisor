@@ -1,0 +1,293 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Rádce větrání",
+        "description": "Vyber, odkud brát venkovní podmínky a kdo tu bydlí. Místnosti pak přidáš přes **Přidat místnost**; vše ostatní doladíš v nastavení.",
+        "data": {
+          "name": "Název",
+          "outdoor_temperature": "Venkovní teplota",
+          "outdoor_humidity": "Venkovní vlhkost",
+          "weather": "Počasí (weather)",
+          "persons": "Osoby",
+          "heating_entity": "Indikátor topení",
+          "heating_outdoor_threshold": "Topná sezóna pod venkovní teplotou"
+        },
+        "data_description": {
+          "outdoor_temperature": "Vlastní čidlo je přesnější než předpověď.",
+          "outdoor_humidity": "Relativní vlhkost venku.",
+          "weather": "Použije se, když čidla výše chybí nebo nejsou dostupná.",
+          "persons": "Doporučení chodí jen když je doma aspoň jedna z nich a „vydýchaný vzduch“ se počítá jen když je někdo doma. Prázdné = domácnost je pořád obsazená.",
+          "heating_entity": "Volitelně input_boolean / switch / binary_sensor / climate, který říká, jestli je topná sezóna. Bez něj se použije práh venkovní teploty níže.",
+          "heating_outdoor_threshold": "Použije se, když není nastaven indikátor topení."
+        }
+      }
+    },
+    "error": {
+      "outdoor_source_required": "Vyber venkovní čidlo teploty i vlhkosti, nebo entitu počasí."
+    }
+  },
+  "config_subentries": {
+    "room": {
+      "initiate_flow": {
+        "user": "Přidat místnost",
+        "reconfigure": "Upravit místnost"
+      },
+      "entry_type": "Místnost",
+      "step": {
+        "user": {
+          "title": "Přidat místnost",
+          "description": "Díky okenním čidlům se rádce naučí, jak rychle se v místnosti vymění vzduch a jak rychle chladne.",
+          "data": {
+            "name": "Název",
+            "temperature": "Čidlo teploty",
+            "humidity": "Čidlo vlhkosti",
+            "co2": "Čidlo CO₂",
+            "windows": "Okenní / dveřní čidla",
+            "climate": "Termostat",
+            "area": "Oblast",
+            "persons": "Osoby pro tuto místnost"
+          },
+          "data_description": {
+            "co2": "Volitelné – nahradí odhad podle času od posledního větrání.",
+            "windows": "Volitelné, ale doporučené – potřeba pro učení a připomínky zavření okna.",
+            "climate": "Volitelné – když je vypnutý, místnost se nebere jako vytápěná.",
+            "area": "Volitelné – přiřadí zařízení místnosti do oblasti.",
+            "persons": "Volitelné – např. jen děti pro dětský pokoj. Místnost se bere jako obsazená jen když je doma někdo z nich; jinak platí osoby z nastavení."
+          }
+        },
+        "reconfigure": {
+          "title": "Upravit místnost",
+          "description": "Díky okenním čidlům se rádce naučí, jak rychle se v místnosti vymění vzduch a jak rychle chladne.",
+          "data": {
+            "name": "Název",
+            "temperature": "Čidlo teploty",
+            "humidity": "Čidlo vlhkosti",
+            "co2": "Čidlo CO₂",
+            "windows": "Okenní / dveřní čidla",
+            "climate": "Termostat",
+            "area": "Oblast",
+            "persons": "Osoby pro tuto místnost"
+          },
+          "data_description": {
+            "co2": "Volitelné – nahradí odhad podle času od posledního větrání.",
+            "windows": "Volitelné, ale doporučené – potřeba pro učení a připomínky zavření okna.",
+            "climate": "Volitelné – když je vypnutý, místnost se nebere jako vytápěná.",
+            "area": "Volitelné – přiřadí zařízení místnosti do oblasti.",
+            "persons": "Volitelné – např. jen děti pro dětský pokoj. Místnost se bere jako obsazená jen když je doma někdo z nich; jinak platí osoby z nastavení."
+          }
+        }
+      },
+      "abort": {
+        "reconfigure_successful": "Místnost upravena."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Rádce větrání",
+        "description": "Všechny hodnoty mají rozumné výchozí nastavení – měň jen to, co potřebuješ.",
+        "sections": {
+          "sources": {
+            "name": "Venkovní podmínky",
+            "data": {
+              "outdoor_temperature": "Venkovní teplota",
+              "outdoor_humidity": "Venkovní vlhkost",
+              "weather": "Počasí (weather)"
+            },
+            "data_description": {
+              "outdoor_temperature": "Vlastní čidlo je přesnější než předpověď.",
+              "outdoor_humidity": "Relativní vlhkost venku.",
+              "weather": "Použije se, když čidla výše chybí nebo nejsou dostupná."
+            }
+          },
+          "presence": {
+            "name": "Přítomnost a topení",
+            "data": {
+              "persons": "Osoby",
+              "heating_entity": "Indikátor topení",
+              "heating_outdoor_threshold": "Topná sezóna pod venkovní teplotou"
+            },
+            "data_description": {
+              "persons": "Doporučení chodí jen když je doma aspoň jedna z nich a „vydýchaný vzduch“ se počítá jen když je někdo doma. Prázdné = domácnost je pořád obsazená.",
+              "heating_entity": "Volitelně input_boolean / switch / binary_sensor / climate, který říká, jestli je topná sezóna. Bez něj se použije práh venkovní teploty níže.",
+              "heating_outdoor_threshold": "Použije se, když není nastaven indikátor topení."
+            }
+          },
+          "notifications": {
+            "name": "Notifikace",
+            "data": {
+              "notify_persons_at_home": "Upozornit telefony lidí, kteří jsou doma",
+              "notify_services": "Další notify služby",
+              "notify_cooldown": "Minimální rozestup připomínek pro místnost",
+              "quiet_start": "Noční klid od",
+              "quiet_end": "Noční klid do",
+              "close_reminder": "Připomínat zavření oken",
+              "actionable_notifications": "Tlačítka v notifikaci",
+              "language": "Jazyk notifikací"
+            },
+            "data_description": {
+              "notify_persons_at_home": "Pošle notifikaci do Companion aplikace vybraných osob, které jsou právě doma.",
+              "notify_services": "Upozorní se vždy, např. notify.rodina nebo Telegram. Když se nenajde žádný cíl, vytvoří se trvalá notifikace v HA.",
+              "quiet_start": "V noci nechodí výzvy k větrání (připomínka zavřít okno chodí vždy).",
+              "close_reminder": "Když je okno v zimě otevřené déle, než bylo potřeba. Když není nikdo doma, upozorní všechny.",
+              "actionable_notifications": "Přidá do notifikace v Companion aplikaci tlačítka „Vyvětráno“ a „Odložit 1 h“.",
+              "language": "Výchozí je jazyk Home Assistantu."
+            }
+          },
+          "ai": {
+            "name": "AI (volitelné)",
+            "description": "S entitou AI Task napíše text notifikace tvůj AI model. Generuje jen text – rozhodnutí a čísla vždy počítá vestavěný model.",
+            "data": {
+              "ai_task_entity": "Entita AI Task",
+              "ai_instructions": "Doplňující pokyny pro AI"
+            },
+            "data_description": {
+              "ai_task_entity": "Prázdné = jen vestavěné texty.",
+              "ai_instructions": "Např. „Piš vtipně a oslovuj rodinu jménem.“"
+            }
+          },
+          "tuning": {
+            "name": "Jemné doladění",
+            "data": {
+              "rh_target": "Cílová vlhkost",
+              "rh_high": "Vysoká vlhkost",
+              "rh_low": "Suchý vzduch pod",
+              "vent_interval": "Větrat nejméně každých",
+              "need_threshold": "Doporučit od potřeby",
+              "max_temp_drop": "Max. pokles teploty při topení",
+              "min_duration": "Minimální doba větrání",
+              "max_duration": "Maximální doba větrání",
+              "max_duration_heating": "Maximální doba větrání při topení",
+              "f_rsi": "Teplotní faktor stěn (fRsi)",
+              "comfort_max": "Maximální komfortní teplota",
+              "cooling_enabled": "Navrhovat ochlazení větráním",
+              "auto_detect": "Poznat větrání i bez okenních čidel"
+            },
+            "data_description": {
+              "rh_target": "Vlhkost, na kterou chceš větráním dostat.",
+              "rh_high": "Nad touto hodnotou je větrání jednoznačně potřeba.",
+              "rh_low": "Pod touto hodnotou se větrá co nejkratší dobu.",
+              "vent_interval": "Počítá se jen čas, kdy je někdo doma (když místnost nemá CO₂ čidlo).",
+              "need_threshold": "0–100; vyšší = méně doporučení.",
+              "max_temp_drop": "Doba větrání se zkrátí tak, aby vzduch v místnosti vychladl nejvýš o tolik.",
+              "max_duration": "Mimo topnou sezónu.",
+              "f_rsi": "Kvalita nejstudenějšího místa pro riziko plísní: 0,7 běžný starší dům, 0,8+ zateplený, 0,5 výrazný tepelný most.",
+              "comfort_max": "Nad ní rádce navrhne ochlazení větráním, když je venku chladněji.",
+              "auto_detect": "Pozná větrání podle rychlého poklesu teploty a vlhkosti."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "outdoor_source_required": "Vyber venkovní čidlo teploty i vlhkosti, nebo entitu počasí."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "recommended": {
+        "name": "Doporučeno větrat"
+      },
+      "any_recommended": {
+        "name": "Někde je potřeba větrat"
+      }
+    },
+    "button": {
+      "mark_ventilated": {
+        "name": "Vyvětráno"
+      }
+    },
+    "sensor": {
+      "need": {
+        "name": "Potřeba větrání"
+      },
+      "duration": {
+        "name": "Doporučená doba větrání"
+      },
+      "absolute_humidity": {
+        "name": "Absolutní vlhkost"
+      },
+      "dew_point": {
+        "name": "Rosný bod"
+      },
+      "mould_risk": {
+        "name": "Riziko plísně (vlhkost u stěny)"
+      },
+      "last_ventilated": {
+        "name": "Naposledy vyvětráno"
+      },
+      "next_ventilation": {
+        "name": "Další větrání"
+      },
+      "tau_humidity": {
+        "name": "Naučená doba výměny vlhkosti"
+      },
+      "tau_temperature": {
+        "name": "Naučená doba chladnutí"
+      },
+      "outdoor_absolute_humidity": {
+        "name": "Venkovní absolutní vlhkost"
+      },
+      "advice": {
+        "name": "Doporučení"
+      }
+    },
+    "switch": {
+      "notifications": {
+        "name": "Notifikace"
+      }
+    }
+  },
+  "services": {
+    "snooze": {
+      "name": "Odložit",
+      "description": "Na čas vypne připomínky větrání pro vybrané místnosti.",
+      "fields": {
+        "entity_id": {
+          "name": "Entity",
+          "description": "Libovolná entita místnosti (nebo celého domu pro všechny místnosti). Prázdné = všechny místnosti."
+        },
+        "minutes": {
+          "name": "Minuty",
+          "description": "0 odložení zruší."
+        }
+      }
+    },
+    "mark_ventilated": {
+      "name": "Označit jako vyvětrané",
+      "description": "Řekne rádci, že vybrané místnosti byly právě vyvětrány.",
+      "fields": {
+        "entity_id": {
+          "name": "Entity",
+          "description": "Libovolná entita místnosti (nebo celého domu pro všechny místnosti). Prázdné = všechny místnosti."
+        }
+      }
+    },
+    "reset_learning": {
+      "name": "Zapomenout naučené",
+      "description": "Smaže, co se rádce naučil o vybraných místnostech.",
+      "fields": {
+        "entity_id": {
+          "name": "Entity",
+          "description": "Libovolná entita místnosti (nebo celého domu pro všechny místnosti). Prázdné = všechny místnosti."
+        }
+      }
+    },
+    "evaluate": {
+      "name": "Vyhodnotit teď",
+      "description": "Okamžitě znovu vyhodnotí všechny místnosti.",
+      "fields": {
+        "entity_id": {
+          "name": "Entity",
+          "description": "Libovolná entita místnosti (nebo celého domu pro všechny místnosti). Prázdné = všechny místnosti."
+        },
+        "notify": {
+          "name": "Upozornit",
+          "description": "Ignorovat rozestup připomínek a poslat notifikaci, pokud je větrání doporučeno."
+        }
+      }
+    }
+  }
+}

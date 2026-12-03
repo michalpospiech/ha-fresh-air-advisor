@@ -1,0 +1,352 @@
+"""Integration tests against a real Home Assistant core."""
+
+from datetime import timedelta
+
+import pytest
+from freezegun.api import FrozenDateTimeFactory
+from homeassistant import config_entries
+from homeassistant.config_entries import ConfigSubentryData
+from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
+from homeassistant.setup import async_setup_component
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+    async_mock_service,
+)
+
+from custom_components.ventilation_advisor.const import (
+    ACTION_SNOOZE,
+    CONF_HUMIDITY,
+    CONF_NOTIFY_SERVICES,
+    CONF_OUTDOOR_HUMIDITY,
+    CONF_OUTDOOR_TEMPERATURE,
+    CONF_PERSONS,
+    CONF_QUIET_END,
+    CONF_QUIET_START,
+    CONF_TEMPERATURE,
+    CONF_WINDOWS,
+    DEFAULTS,
+    DOMAIN,
+    SUBENTRY_ROOM,
+)
+
+OPTIONS = {
+    **DEFAULTS,
+    CONF_OUTDOOR_TEMPERATURE: "sensor.out_t",
+    CONF_OUTDOOR_HUMIDITY: "sensor.out_h",
+    CONF_PERSONS: ["person.michal"],
+    CONF_NOTIFY_SERVICES: ["notify.family"],
+    CONF_QUIET_START: "00:00:00",
+    CONF_QUIET_END: "00:00:00",
+}
+
+
+def _set_climate(hass: HomeAssistant, rh_in: float = 68, t_in: float = 22, t_out: float = -2) -> None:
+    hass.states.async_set("sensor.out_t", str(t_out), {"unit_of_measurement": "°C"})
+    hass.states.async_set("sensor.out_h", "90", {"unit_of_measurement": "%"})
+    hass.states.async_set("sensor.bed_t", str(t_in), {"unit_of_measurement": "°C"})
+    hass.states.async_set("sensor.bed_h", str(rh_in), {"unit_of_measurement": "%"})
+
+
+@pytest.fixture
+def entry(hass: HomeAssistant) -> MockConfigEntry:
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Větrání",
+        options=OPTIONS,
+        subentries_data=[
+            ConfigSubentryData(
+                subentry_type=SUBENTRY_ROOM,
+                title="Ložnice",
+                unique_id=None,
+                data={
+                    CONF_TEMPERATURE: "sensor.bed_t",
+                    CONF_HUMIDITY: "sensor.bed_h",
+                    CONF_WINDOWS: ["binary_sensor.bed_window"],
+                },
+            )
+        ],
+    )
+    entry.add_to_hass(hass)
+    return entry
+
+
+async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    await async_setup_component(hass, "persistent_notification", {})
+    hass.states.async_set("person.michal", "home")
+    hass.states.async_set("binary_sensor.bed_window", "off")
+    _set_climate(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+async def test_config_flow(hass: HomeAssistant) -> None:
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    assert result["type"] is FlowResultType.FORM
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"name": "Dům"})
+    assert result["errors"] == {"base": "outdoor_source_required"}
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"name": "Dům", "weather": "weather.home"}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["options"]["weather"] == "weather.home"
+    assert result["options"]["rh_target"] == 50.0
+
+
+async def test_room_subentry_and_options(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    await _setup(hass, entry)
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, SUBENTRY_ROOM), context={"source": config_entries.SOURCE_USER}
+    )
+    assert result["type"] is FlowResultType.FORM
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"],
+        {"name": "Pracovna", CONF_TEMPERATURE: "sensor.bed_t", CONF_HUMIDITY: "sensor.bed_h"},
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert len(entry.subentries) == 2
+    assert hass.states.get("binary_sensor.pracovna_airing_recommended") is not None
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["type"] is FlowResultType.FORM
+    new = {
+        "sources": {CONF_OUTDOOR_TEMPERATURE: "sensor.out_t", CONF_OUTDOOR_HUMIDITY: "sensor.out_h"},
+        "presence": {CONF_PERSONS: ["person.michal"], "heating_outdoor_threshold": 14},
+        "notifications": {
+            "notify_persons_at_home": True,
+            "notify_cooldown": 60,
+            "quiet_start": "22:00:00",
+            "quiet_end": "07:00:00",
+            "close_reminder": True,
+            "actionable_notifications": True,
+        },
+        "ai": {},
+        "tuning": {
+            k: DEFAULTS[k]
+            for k in (
+                "rh_target",
+                "rh_high",
+                "rh_low",
+                "vent_interval",
+                "need_threshold",
+                "max_temp_drop",
+                "min_duration",
+                "max_duration",
+                "max_duration_heating",
+                "f_rsi",
+                "comfort_max",
+                "cooling_enabled",
+                "auto_detect",
+            )
+        },
+    }
+    result = await hass.config_entries.options.async_configure(result["flow_id"], new)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options["notify_cooldown"] == 60
+
+
+async def test_entities_and_recommendation(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    calls = async_mock_service(hass, "notify", "family")
+    await _setup(hass, entry)
+
+    need = hass.states.get("sensor.loznice_airing_need")
+    assert need is not None and float(need.state) >= 70
+    assert hass.states.get("binary_sensor.loznice_airing_recommended").state == "on"
+    duration = hass.states.get("sensor.loznice_recommended_airing_time")
+    assert 3 <= float(duration.state) <= 10
+    assert hass.states.get("binary_sensor.vetrani_airing_recommended_somewhere").state == "on"
+    assert len(calls) == 1
+    assert "Ložnice" in calls[0].data["message"]
+
+    # cooldown: no second notification on the next tick
+    await hass.services.async_call(DOMAIN, "evaluate", {}, blocking=True)
+    assert len(calls) == 1
+    # forced
+    await hass.services.async_call(DOMAIN, "evaluate", {"notify": True}, blocking=True)
+    assert len(calls) == 2
+
+
+async def test_nobody_home_no_recommendation_notification(
+    hass: HomeAssistant, entry: MockConfigEntry
+) -> None:
+    calls = async_mock_service(hass, "notify", "family")
+    await async_setup_component(hass, "persistent_notification", {})
+    hass.states.async_set("person.michal", "not_home")
+    hass.states.async_set("binary_sensor.bed_window", "off")
+    _set_climate(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get("binary_sensor.loznice_airing_recommended").state == "on"
+    assert calls == []
+
+
+async def test_window_learning_and_close_reminder(
+    hass: HomeAssistant, entry: MockConfigEntry, freezer: FrozenDateTimeFactory
+) -> None:
+    calls = async_mock_service(hass, "notify", "family")
+    await _setup(hass, entry)
+    calls.clear()
+
+    hass.states.async_set("binary_sensor.bed_window", "on")
+    await hass.async_block_till_done()
+    assert hass.states.get("binary_sensor.loznice_airing_recommended").state == "off"
+    t, rh = 22.0, 68.0
+    for _ in range(20):
+        freezer.tick(timedelta(minutes=1))
+        t -= 0.25
+        rh -= 1.5
+        _set_climate(hass, rh_in=rh, t_in=t)
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+    titles = [c.data["title"] for c in calls]
+    assert any("okno" in title.lower() or "window" in title.lower() for title in titles)
+
+    hass.states.async_set("binary_sensor.bed_window", "off")
+    await hass.async_block_till_done()
+    for _ in range(7):
+        freezer.tick(timedelta(minutes=1))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+    tau = hass.states.get("sensor.loznice_learned_humidity_exchange_time")
+    assert tau.attributes["samples"] == 1
+    assert hass.states.get("sensor.loznice_last_aired").state not in ("unknown", "unavailable")
+
+
+async def test_mobile_snooze_action_and_services(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    calls = async_mock_service(hass, "notify", "family")
+    await _setup(hass, entry)
+    assert len(calls) == 1
+    hass.bus.async_fire("mobile_app_notification_action", {"action": f"{ACTION_SNOOZE}_{entry.entry_id}"})
+    await hass.async_block_till_done()
+    need = hass.states.get("sensor.loznice_airing_need")
+    assert need.attributes["snoozed_until"] is not None
+    await hass.services.async_call(DOMAIN, "evaluate", {"notify": True}, blocking=True)
+    assert len(calls) == 1
+
+    await hass.services.async_call(
+        DOMAIN, "snooze", {"entity_id": ["sensor.loznice_airing_need"], "minutes": 0}, blocking=True
+    )
+    await hass.services.async_call(DOMAIN, "mark_ventilated", {}, blocking=True)
+    await hass.services.async_call(DOMAIN, "reset_learning", {}, blocking=True)
+    await hass.services.async_call(
+        "button", "press", {"entity_id": "button.loznice_mark_as_aired"}, blocking=True
+    )
+    await hass.services.async_call(
+        "switch", "turn_off", {"entity_id": "switch.vetrani_notifications"}, blocking=True
+    )
+    assert hass.states.get("switch.vetrani_notifications").state == "off"
+
+
+async def test_person_phone_resolution(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    phone = async_mock_service(hass, "notify", "mobile_app_michal_iphone")
+    async_mock_service(hass, "notify", "family")
+    phone_entry = MockConfigEntry(domain="mobile_app")
+    phone_entry.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=phone_entry.entry_id, identifiers={("mobile_app", "x")}, name="Michal iPhone"
+    )
+    er.async_get(hass).async_get_or_create(
+        "device_tracker",
+        "mobile_app",
+        "x",
+        device_id=device.id,
+        suggested_object_id="michal_iphone",
+        config_entry=phone_entry,
+    )
+    await async_setup_component(hass, "persistent_notification", {})
+    hass.states.async_set("person.michal", "home", {"device_trackers": ["device_tracker.michal_iphone"]})
+    hass.states.async_set("binary_sensor.bed_window", "off")
+    _set_climate(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert len(phone) == 1
+    assert phone[0].data["data"]["actions"][1]["action"].startswith(ACTION_SNOOZE)
+
+
+async def test_unload(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    async_mock_service(hass, "notify", "family")
+    await _setup(hass, entry)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_forms_serialize_for_frontend(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    import voluptuous_serialize
+    from homeassistant.helpers import config_validation as cv
+
+    async_mock_service(hass, "notify", "family")
+    await _setup(hass, entry)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    serialized = voluptuous_serialize.convert(result["data_schema"], custom_serializer=cv.custom_serializer)
+    names = [field["name"] for field in serialized]
+    assert names == ["sources", "presence", "notifications", "ai", "tuning"]
+    notify = next(f for f in serialized if f["name"] == "notifications")
+    services = next(f for f in notify["schema"] if f["name"] == "notify_services")
+    assert "notify.family" in services["selector"]["select"]["options"]
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, SUBENTRY_ROOM),
+        context={"source": config_entries.SOURCE_RECONFIGURE, "subentry_id": next(iter(entry.subentries))},
+    )
+    serialized = voluptuous_serialize.convert(result["data_schema"], custom_serializer=cv.custom_serializer)
+    assert serialized[0]["default"] == "Ložnice"
+
+
+async def test_room_persons_override(hass: HomeAssistant) -> None:
+    calls = async_mock_service(hass, "notify", "family")
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Větrání",
+        options=OPTIONS,
+        subentries_data=[
+            ConfigSubentryData(
+                subentry_type=SUBENTRY_ROOM,
+                title="Dětský pokoj",
+                unique_id=None,
+                data={
+                    CONF_TEMPERATURE: "sensor.bed_t",
+                    CONF_HUMIDITY: "sensor.bed_h",
+                    CONF_PERSONS: ["person.kid"],
+                },
+            )
+        ],
+    )
+    entry.add_to_hass(hass)
+    hass.states.async_set("person.kid", "school")
+    await _setup(hass, entry)
+    state = hass.states.get("sensor.detsky_pokoj_airing_need")
+    assert state.attributes["occupied"] is False
+    assert calls == []
+
+
+async def test_ai_text(hass: HomeAssistant) -> None:
+    from homeassistant.core import SupportsResponse
+
+    calls = async_mock_service(hass, "notify", "family")
+    ai = async_mock_service(
+        hass,
+        "ai_task",
+        "generate_data",
+        response={"data": "Otevři ložnici na 5 minut, je tam vlhko."},
+        supports_response=SupportsResponse.ONLY,
+    )
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Větrání",
+        options={**OPTIONS, "ai_task_entity": "ai_task.openai"},
+        subentries_data=[
+            ConfigSubentryData(
+                subentry_type=SUBENTRY_ROOM,
+                title="Ložnice",
+                unique_id=None,
+                data={CONF_TEMPERATURE: "sensor.bed_t", CONF_HUMIDITY: "sensor.bed_h"},
+            )
+        ],
+    )
+    entry.add_to_hass(hass)
+    await _setup(hass, entry)
+    assert len(ai) == 1 and ai[0].data["entity_id"] == "ai_task.openai"
+    assert calls[0].data["message"] == "Otevři ložnici na 5 minut, je tam vlhko."
+    assert hass.states.get("sensor.vetrani_advice").attributes["message"].startswith("Otevři")
