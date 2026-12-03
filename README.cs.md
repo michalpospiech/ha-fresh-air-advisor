@@ -27,4 +27,6 @@ Potom na kartě integrace přes **Přidat místnost** přidej všechny místnost
 
 Vyžaduje Home Assistant 2025.9 nebo novější.
 
+**Patra / domácnosti:** u místností vyplň **Osoby pro tuto místnost** (např. patro = jedna rodina, přízemí = druhá). Místnost se pak bere jako obsazená jen když je doma někdo z nich a výzvy, tlačítka *Vyvětráno*/*Odložit* i připomínky zavření okna chodí jen na jejich telefony. Další notify služby dostávají všechny místnosti. Pokud chceš pro každou domácnost jiný noční klid nebo prahy, přidej integraci dvakrát.
+
 Popis entit, služeb, událostí a výpočtu najdeš v [anglickém README](README.md).

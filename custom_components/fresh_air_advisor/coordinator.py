@@ -135,7 +135,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         self.runtime: dict[str, RoomRuntime] = {}
         self.notifications_enabled = True
         self._last_tick: datetime | None = None
-        self._last_notified_rooms: list[str] = []
+        self._notified_rooms: dict[str, list[str]] = {}
         self._advice_text: str | None = None
         self._advice_title: str | None = None
         self._last_duration: dict[str, float] = {}
@@ -227,13 +227,6 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             if rh is None and (wh := weather.attributes.get("humidity")) is not None:
                 rh = float(wh)
         return t, rh
-
-    def persons_home(self) -> list[str]:
-        return [
-            p
-            for p in self.opts.get(CONF_PERSONS, [])
-            if (s := self.hass.states.get(p)) is not None and s.state == STATE_HOME
-        ]
 
     def _occupied(self, persons: list[str] | None = None) -> bool:
         persons = persons or self.opts.get(CONF_PERSONS)
@@ -461,16 +454,11 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             )
             for sid in due:
                 self.runtime[sid].last_notified = now
-            self._last_notified_rooms = due
+            self._advice_title, self._advice_text = build_recommendation_message(
+                payload, t_out, self.language
+            )
             if self.notifications_enabled:
-                title, message = build_recommendation_message(payload, t_out, self.language)
-                message = await self._ai_rewrite(message, payload, t_out) or message
-                self._advice_title, self._advice_text = title, message
-                await self._send(title, message, everyone=False, actionable=True)
-            else:
-                self._advice_title, self._advice_text = build_recommendation_message(
-                    payload, t_out, self.language
-                )
+                await self._notify_recommendation(due, results, t_out)
 
         if not o[CONF_CLOSE_REMINDER]:
             return
@@ -492,8 +480,44 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             self.hass.bus.async_fire(EVENT_CLOSE_WINDOW, {"entry_id": self.config_entry.entry_id, **payload})
             if self.notifications_enabled:
                 title, message = build_close_message(payload, t_out, self.language)
-                # nobody at home -> tell everybody, an open window must not be forgotten
-                await self._send(title, message, everyone=not occupied, actionable=False)
+                # nobody of the room's people at home -> tell all of them, an open
+                # window must not be forgotten
+                targets = self.targets_for_room(self.rooms[sid], everyone=not res.occupied)
+                await self._send(title, message, targets, actionable_rooms=None)
+
+    async def _notify_recommendation(
+        self, due: list[str], results: dict[str, RoomResult], t_out: float | None
+    ) -> None:
+        """Send each recipient only the rooms that concern them.
+
+        A room's people are its own "People for this room" or, when empty, the
+        global people. Extra notify services receive every room.
+        """
+        by_target: dict[str, list[str]] = {}
+        orphans: list[str] = []
+        for sid in due:
+            targets = self.targets_for_room(self.rooms[sid], everyone=False)
+            if not targets:
+                orphans.append(sid)
+            for target in targets:
+                by_target.setdefault(target, []).append(sid)
+
+        texts: dict[tuple[str, ...], tuple[str, str]] = {}
+        for target, sids in by_target.items():
+            key = tuple(sids)
+            if key not in texts:
+                payload = [self._room_payload(results[sid]) for sid in sids]
+                title, message = build_recommendation_message(payload, t_out, self.language)
+                message = await self._ai_rewrite(message, payload, t_out) or message
+                texts[key] = (title, message)
+            title, message = texts[key]
+            await self._send(title, message, {target}, actionable_rooms=sids)
+        if len(texts) == 1:
+            self._advice_title, self._advice_text = next(iter(texts.values()))
+        if orphans:
+            payload = [self._room_payload(results[sid]) for sid in orphans]
+            title, message = build_recommendation_message(payload, t_out, self.language)
+            await self._send(title, message, set(), actionable_rooms=None)
 
     def _room_payload(self, res: RoomResult) -> dict[str, Any]:
         a = res.advice
@@ -570,16 +594,28 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
                     services.add(service)
         return services
 
-    def notify_targets(self, everyone: bool) -> set[str]:
+    def room_persons(self, room: dict[str, Any]) -> list[str]:
+        """People who care about a room: its own people, else the global ones."""
+        return list(room.get(CONF_PERSONS) or self.opts.get(CONF_PERSONS) or [])
+
+    def targets_for_room(self, room: dict[str, Any], everyone: bool) -> set[str]:
+        """Notify services for a room: phones of its people (at home unless `everyone`) + extra services."""
         o = self.opts
         targets = {s.removeprefix("notify.") for s in o.get(CONF_NOTIFY_SERVICES, [])}
-        if o[CONF_NOTIFY_PERSONS_AT_HOME] and o.get(CONF_PERSONS):
-            persons = o[CONF_PERSONS] if everyone else self.persons_home()
+        persons = self.room_persons(room)
+        if o[CONF_NOTIFY_PERSONS_AT_HOME] and persons:
+            if not everyone:
+                persons = [
+                    p
+                    for p in persons
+                    if (st := self.hass.states.get(p)) is not None and st.state == STATE_HOME
+                ]
             targets |= self._person_notify_services(persons)
         return {t for t in targets if self.hass.services.has_service("notify", t)}
 
-    async def _send(self, title: str, message: str, *, everyone: bool, actionable: bool) -> None:
-        targets = self.notify_targets(everyone)
+    async def _send(
+        self, title: str, message: str, targets: set[str], *, actionable_rooms: list[str] | None
+    ) -> None:
         if not targets:
             await self.hass.services.async_call(
                 "persistent_notification",
@@ -596,12 +632,14 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         done, later = ("Vyvětráno", "Odložit 1 h") if self.language == "cs" else ("Done", "Snooze 1 h")
         for target in targets:
             data: dict[str, Any] = {"title": title, "message": message}
-            if actionable and self.opts[CONF_ACTIONABLE] and target.startswith("mobile_app_"):
+            if actionable_rooms and self.opts[CONF_ACTIONABLE] and target.startswith("mobile_app_"):
+                # the buttons act only on the rooms this recipient was told about
+                self._notified_rooms[target] = list(actionable_rooms)
                 data["data"] = {
                     "tag": f"{DOMAIN}_{entry_id}",
                     "actions": [
-                        {"action": f"{ACTION_DONE}_{entry_id}", "title": done},
-                        {"action": f"{ACTION_SNOOZE}_{entry_id}", "title": later},
+                        {"action": f"{ACTION_DONE}_{entry_id}_{target}", "title": done},
+                        {"action": f"{ACTION_SNOOZE}_{entry_id}_{target}", "title": later},
                     ],
                 }
             try:
@@ -611,18 +649,17 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
 
     @callback
     def _mobile_action(self, event: Event) -> None:
-        action = event.data.get("action", "")
+        action: str = event.data.get("action", "")
         entry_id = self.config_entry.entry_id
-        now = dt_util.utcnow()
-        if action == f"{ACTION_DONE}_{entry_id}":
-            for sid in self._last_notified_rooms:
-                if sid in self.runtime:
-                    self.runtime[sid].mark_vented(now)
-        elif action == f"{ACTION_SNOOZE}_{entry_id}":
-            self.snooze(self._last_notified_rooms, SNOOZE_FROM_NOTIFICATION_MIN)
+        done_prefix, snooze_prefix = f"{ACTION_DONE}_{entry_id}_", f"{ACTION_SNOOZE}_{entry_id}_"
+        if action.startswith(done_prefix):
+            rooms = self._notified_rooms.get(action.removeprefix(done_prefix), [])
+            self.mark_vented(rooms)
+        elif action.startswith(snooze_prefix):
+            rooms = self._notified_rooms.get(action.removeprefix(snooze_prefix), [])
+            self.snooze(rooms, SNOOZE_FROM_NOTIFICATION_MIN)
         else:
             return
-        self._save()
         self.hass.async_create_task(self.async_request_refresh())
 
     # ------------------------------------------------------------ public API --

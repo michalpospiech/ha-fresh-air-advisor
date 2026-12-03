@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-03
+
+### Changed
+- **Notifications follow the room's people** (floors / households). When a room has *People for this room*, its airing reminders, close-window alerts and the *Done* / *Snooze 1 h* buttons go only to their phones; each person gets one notification with just their rooms. Rooms without their own people use the global people as before; extra notify services still receive every room.
+- The *Done* / *Snooze 1 h* buttons now act only on the rooms listed in that notification.
+
 ## [0.2.0] - 2026-12-03
 
 ### Changed

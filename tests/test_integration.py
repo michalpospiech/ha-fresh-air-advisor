@@ -76,7 +76,7 @@ def entry(hass: HomeAssistant) -> MockConfigEntry:
 
 async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     await async_setup_component(hass, "persistent_notification", {})
-    hass.states.async_set("person.michal", "home")
+    hass.states.async_set("person.michal", "home", {"device_trackers": [_TRACKERS.get("person.michal", "")]})
     hass.states.async_set("binary_sensor.bed_window", "off")
     _set_climate(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
@@ -217,10 +217,13 @@ async def test_window_learning_and_close_reminder(
 
 
 async def test_mobile_snooze_action_and_services(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    phone = async_mock_service(hass, "notify", "mobile_app_michal_iphone")
     calls = async_mock_service(hass, "notify", "family")
+    _add_phone(hass, "person.michal", "Michal iPhone")
     await _setup(hass, entry)
-    assert len(calls) == 1
-    hass.bus.async_fire("mobile_app_notification_action", {"action": f"{ACTION_SNOOZE}_{entry.entry_id}"})
+    assert len(calls) == 1 and len(phone) == 1
+    snooze_action = phone[0].data["data"]["actions"][1]["action"]
+    hass.bus.async_fire("mobile_app_notification_action", {"action": snooze_action})
     await hass.async_block_till_done()
     need = hass.states.get("sensor.loznice_airing_need")
     assert need.attributes["snoozed_until"] is not None
@@ -241,28 +244,97 @@ async def test_mobile_snooze_action_and_services(hass: HomeAssistant, entry: Moc
     assert hass.states.get("switch.vetrani_notifications").state == "off"
 
 
-async def test_person_phone_resolution(hass: HomeAssistant, entry: MockConfigEntry) -> None:
-    phone = async_mock_service(hass, "notify", "mobile_app_michal_iphone")
-    async_mock_service(hass, "notify", "family")
+def _add_phone(hass: HomeAssistant, person: str, device_name: str) -> None:
+    """Register a Companion app phone for a person (person state is set later by _setup or the test)."""
     phone_entry = MockConfigEntry(domain="mobile_app")
     phone_entry.add_to_hass(hass)
+    slug = device_name.lower().replace(" ", "_")
     device = dr.async_get(hass).async_get_or_create(
-        config_entry_id=phone_entry.entry_id, identifiers={("mobile_app", "x")}, name="Michal iPhone"
+        config_entry_id=phone_entry.entry_id, identifiers={("mobile_app", slug)}, name=device_name
     )
     er.async_get(hass).async_get_or_create(
         "device_tracker",
         "mobile_app",
-        "x",
+        slug,
         device_id=device.id,
-        suggested_object_id="michal_iphone",
+        suggested_object_id=slug,
         config_entry=phone_entry,
     )
+    _TRACKERS[person] = f"device_tracker.{slug}"
+
+
+_TRACKERS: dict[str, str] = {}
+
+
+@pytest.fixture(autouse=True)
+def _reset_trackers() -> None:
+    _TRACKERS.clear()
+
+
+async def test_floors_notify_only_their_people(hass: HomeAssistant) -> None:
+    """Upstairs rooms go to Michal, downstairs rooms to Renáta, extra services get everything."""
+    michal = async_mock_service(hass, "notify", "mobile_app_michal_iphone")
+    renata = async_mock_service(hass, "notify", "mobile_app_renata_iphone")
+    family = async_mock_service(hass, "notify", "family")
+    _add_phone(hass, "person.michal", "Michal iPhone")
+    _add_phone(hass, "person.renata", "Renata iPhone")
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Větrání",
+        options={**OPTIONS, CONF_PERSONS: ["person.michal", "person.renata"]},
+        subentries_data=[
+            ConfigSubentryData(
+                subentry_type=SUBENTRY_ROOM,
+                title="Ložnice",
+                unique_id=None,
+                data={
+                    CONF_TEMPERATURE: "sensor.bed_t",
+                    CONF_HUMIDITY: "sensor.bed_h",
+                    CONF_PERSONS: ["person.michal"],
+                },
+            ),
+            ConfigSubentryData(
+                subentry_type=SUBENTRY_ROOM,
+                title="Obývák přízemí",
+                unique_id=None,
+                data={
+                    CONF_TEMPERATURE: "sensor.bed_t",
+                    CONF_HUMIDITY: "sensor.bed_h",
+                    CONF_PERSONS: ["person.renata"],
+                },
+            ),
+        ],
+    )
+    entry.add_to_hass(hass)
     await async_setup_component(hass, "persistent_notification", {})
-    hass.states.async_set("person.michal", "home", {"device_trackers": ["device_tracker.michal_iphone"]})
-    hass.states.async_set("binary_sensor.bed_window", "off")
+    for person in ("person.michal", "person.renata"):
+        hass.states.async_set(person, "home", {"device_trackers": [_TRACKERS[person]]})
     _set_climate(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
+
+    assert len(michal) == 1 and "Ložnice" in michal[0].data["message"]
+    assert "Obývák přízemí" not in michal[0].data["message"]
+    assert len(renata) == 1 and "Obývák přízemí" in renata[0].data["message"]
+    assert "Ložnice" not in renata[0].data["message"]
+    assert (
+        len(family) == 1 and "Ložnice" in family[0].data["message"] and "Obývák" in family[0].data["message"]
+    )
+
+    # Renáta's "Done" marks only her room as aired
+    hass.bus.async_fire(
+        "mobile_app_notification_action", {"action": renata[0].data["data"]["actions"][0]["action"]}
+    )
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.obyvak_prizemi_last_aired").state not in ("unknown", "unavailable")
+    assert hass.states.get("sensor.loznice_last_aired").state == "unknown"
+
+
+async def test_person_phone_resolution(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    phone = async_mock_service(hass, "notify", "mobile_app_michal_iphone")
+    async_mock_service(hass, "notify", "family")
+    _add_phone(hass, "person.michal", "Michal iPhone")
+    await _setup(hass, entry)
     assert len(phone) == 1
     assert phone[0].data["data"]["actions"][1]["action"].startswith(ACTION_SNOOZE)
 

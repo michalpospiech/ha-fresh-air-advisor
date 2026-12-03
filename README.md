@@ -37,6 +37,10 @@ Then click **Add room** on the integration card for every room. Requires Home As
 | **Add room** | Temperature and humidity sensor (required); CO₂ sensor, window/door contacts, thermostat, area and room-specific people (optional) |
 | Options | Notifications (phones of people at home, extra notify services, quiet hours, cooldown, close reminders, buttons, language), AI, fine tuning |
 
+**Floors or households**: give rooms their own **People for this room** (e.g. upstairs = one family, downstairs = another).
+A room then counts as occupied only while one of its people is home, and its reminders, *Done*/*Snooze* buttons and close-window alerts go only to their phones. Extra notify services still receive every room.
+Two separate instances (one per household) work too if you want different quiet hours or thresholds.
+
 **Heating season**: either an entity you choose (an `input_boolean`, a switch, or a `climate` whose `hvac_mode` isn't `off`) or outdoor temperature below a threshold (default 14 °C).
 A room with a thermostat set to `off` doesn't count as heated.
 

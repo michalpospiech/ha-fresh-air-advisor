@@ -53,7 +53,7 @@
             "windows": "Optional but recommended - needed for learning and close-window reminders.",
             "climate": "Optional - when it is off, the room is not treated as heated.",
             "area": "Optional - assigns the room device to an area.",
-            "persons": "Optional - e.g. only the kids for the kids' room. The room is treated as occupied only while one of them is home; otherwise the global people are used."
+            "persons": "Optional - e.g. the people of one floor or household. The room counts as occupied only while one of them is home, and its notifications go only to their phones. Empty = the global people."
           }
         },
         "reconfigure": {
@@ -74,7 +74,7 @@
             "windows": "Optional but recommended - needed for learning and close-window reminders.",
             "climate": "Optional - when it is off, the room is not treated as heated.",
             "area": "Optional - assigns the room device to an area.",
-            "persons": "Optional - e.g. only the kids for the kids' room. The room is treated as occupied only while one of them is home; otherwise the global people are used."
+            "persons": "Optional - e.g. the people of one floor or household. The room counts as occupied only while one of them is home, and its notifications go only to their phones. Empty = the global people."
           }
         }
       },

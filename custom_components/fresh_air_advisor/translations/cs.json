@@ -53,7 +53,7 @@
             "windows": "Volitelné, ale doporučené – potřeba pro učení a připomínky zavření okna.",
             "climate": "Volitelné – když je vypnutý, místnost se nebere jako vytápěná.",
             "area": "Volitelné – přiřadí zařízení místnosti do oblasti.",
-            "persons": "Volitelné – např. jen děti pro dětský pokoj. Místnost se bere jako obsazená jen když je doma někdo z nich; jinak platí osoby z nastavení."
+            "persons": "Volitelné – např. lidé z jednoho patra nebo domácnosti. Místnost se bere jako obsazená jen když je doma někdo z nich a notifikace k ní chodí jen na jejich telefony. Prázdné = osoby z nastavení."
           }
         },
         "reconfigure": {
@@ -74,7 +74,7 @@
             "windows": "Volitelné, ale doporučené – potřeba pro učení a připomínky zavření okna.",
             "climate": "Volitelné – když je vypnutý, místnost se nebere jako vytápěná.",
             "area": "Volitelné – přiřadí zařízení místnosti do oblasti.",
-            "persons": "Volitelné – např. jen děti pro dětský pokoj. Místnost se bere jako obsazená jen když je doma někdo z nich; jinak platí osoby z nastavení."
+            "persons": "Volitelné – např. lidé z jednoho patra nebo domácnosti. Místnost se bere jako obsazená jen když je doma někdo z nich a notifikace k ní chodí jen na jejich telefony. Prázdné = osoby z nastavení."
           }
         }
       },
