@@ -67,6 +67,8 @@ from .const import (
     CONF_QUIET_DEFER,
     CONF_QUIET_END,
     CONF_QUIET_START,
+    CONF_RAIN_MODE,
+    CONF_RAIN_SENSOR,
     CONF_RH_HIGH,
     CONF_RH_LOW,
     CONF_RH_TARGET,
@@ -93,6 +95,9 @@ from .const import (
     NOTIFY_TYPES,
     QUIET_URGENT_HUMIDITY_SCORE,
     QUIET_URGENT_MOULD_SCORE,
+    RAIN_CONFIRM,
+    RAIN_SENSOR_ONLY,
+    RAIN_SENSOR_TRUST_MINUTES,
     SNOOZE_FROM_NOTIFICATION_MIN,
     STORAGE_VERSION,
     SUBENTRY_ROOM,
@@ -377,7 +382,6 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         """Read the hourly forecast of the weather entity (every FORECAST_REFRESH_MINUTES)."""
         entity_id = self.opts.get(CONF_WEATHER)
         state = self.hass.states.get(entity_id) if entity_id else None
-        self._raining = bool(state and is_rainy(state.state))
         if not entity_id or float(self.opts[CONF_FORECAST_WAIT]) <= 0:
             self._forecast_hours, self._forecast_status, self._forecast_fetched = [], FORECAST_OFF, None
             return
@@ -437,12 +441,36 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         else:
             self._forecast_status = FORECAST_OK
 
+    def _rain_now(self, now: datetime) -> bool:
+        """Whether it rains now: the weather entity and/or the rain sensor (CONF_RAIN_MODE).
+        A source that is missing or unavailable is left out."""
+        weather: bool | None = None
+        if (entity_id := self.opts.get(CONF_WEATHER)) and (state := self.hass.states.get(entity_id)):
+            if state.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+                weather = is_rainy(state.state)
+        sensor: bool | None = None
+        if (entity_id := self.opts.get(CONF_RAIN_SENSOR)) and (state := self.hass.states.get(entity_id)):
+            if state.state == STATE_ON:
+                # a wet sensor dries slowly: "wet" counts only for a while, unless the weather agrees
+                fresh = now - state.last_changed <= timedelta(minutes=RAIN_SENSOR_TRUST_MINUTES)
+                sensor = fresh or bool(weather)
+            elif state.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+                sensor = False
+        if sensor is None:
+            return bool(weather)
+        mode = self.opts[CONF_RAIN_MODE]
+        if mode == RAIN_SENSOR_ONLY or weather is None:
+            return sensor
+        if mode == RAIN_CONFIRM:
+            return sensor and weather
+        return sensor or weather
+
     def _weather_wait(self, sid: str, advice: Advice, heating: bool, now: datetime) -> Wait | None:
         """Wait with a needed airing for drier, warmer (while heating) or cooler air, or for the
         rain to stop - at most CONF_FORECAST_WAIT hours from when the need began. Urgent needs
         never wait."""
         max_wait = float(self.opts[CONF_FORECAST_WAIT])
-        if not self._forecast_hours or max_wait <= 0:
+        if max_wait <= 0:
             return None
         if (
             advice.mould_score >= QUIET_URGENT_MOULD_SCORE
@@ -451,6 +479,8 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         ):
             return None
         state = self._waits.setdefault(sid, _WeatherWait(started=now))
+        if not (self._forecast_hours or self._raining):
+            return None
         deadline = state.started + timedelta(hours=max_wait)
         if now >= deadline:
             return None
@@ -458,6 +488,9 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             state.released = True
         if state.released and not self._raining:
             return None
+        if not self._forecast_hours:
+            # no forecast (only a rain sensor): wait while it rains, at most until the deadline
+            return Wait(deadline, WAIT_RAIN)
         quiet = bool(self.opts[CONF_QUIET_DEFER])
         wait = plan(
             self._forecast_hours,
@@ -518,6 +551,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
 
         t_out, rh_out = self._outdoor()
         await self._refresh_forecast(now)
+        self._raining = self._rain_now(now)
         occupied = self._occupied()
         season = self._heating_season(t_out)
         ah_out = absolute_humidity(t_out, rh_out) if t_out is not None and rh_out is not None else None

@@ -68,7 +68,9 @@ The attribute `deferred_text` on *Airing need* says until when and why, e.g. *Wa
 | `no_humidity` | The forecast has no humidity: only warmer, cooler air and rain are considered |
 | `not_supported` | The weather entity has no hourly forecast (some services offer only a daily one) |
 | `unavailable` | The weather entity or its forecast is not available right now |
-| `off` | No weather entity, or *Wait for better weather at most* is 0 |
+| `off` | No weather entity, or *Wait for better weather at most* is 0 (a rain sensor still holds airing back while it rains) |
+
+It waits because of rain although it stopped? A rain sensor may still be wet: "wet" counts for at most 60 minutes unless the weather agrees. A sensor that reports rain wrongly: set *Use the rain sensor* to *Only to confirm*.
 
 ## Reporting a problem
 

@@ -1022,3 +1022,78 @@ async def test_maximum_wait(hass: HomeAssistant, freezer: FrozenDateTimeFactory)
     await hass.async_block_till_done()
     need = hass.states.get("sensor.loznice_airing_need")
     assert need.attributes["deferred_until"] == start + timedelta(hours=3)
+
+
+async def test_rain_sensor_without_weather(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    freezer.move_to("2026-12-03 20:20:00+00:00")
+    hass.states.async_set("binary_sensor.rain", "on")
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Větrání",
+        options=OPTIONS | {"rain_sensor": "binary_sensor.rain", "need_threshold": 30},
+        subentries_data=[
+            ConfigSubentryData(
+                subentry_type=SUBENTRY_ROOM,
+                title="Ložnice",
+                unique_id=None,
+                data={CONF_TEMPERATURE: "sensor.bed_t", CONF_HUMIDITY: "sensor.bed_h"},
+            )
+        ],
+    )
+    entry.add_to_hass(hass)
+    await _setup(hass, entry, rh_in=55, t_out=8)
+
+    # no forecast: waits while it rains, at most until the maximum wait
+    need = hass.states.get("sensor.loznice_airing_need")
+    assert need.attributes["deferred_reason"] == "rain"
+    assert need.attributes["deferred_until"] == dt_util.utcnow() + timedelta(hours=3)
+    assert hass.states.get("sensor.vetrani_outdoor_absolute_humidity").attributes["raining"] is True
+
+    hass.states.async_set("binary_sensor.rain", "off")
+    await _tick(hass, freezer)
+    assert hass.states.get("binary_sensor.loznice_airing_recommended").state == "on"
+
+    # wet for more than an hour without the weather agreeing: the sensor is drying, not raining
+    hass.states.async_set("binary_sensor.rain", "on")
+    await _tick(hass, freezer, 59)
+    assert hass.states.get("sensor.vetrani_outdoor_absolute_humidity").attributes["raining"] is True
+    await _tick(hass, freezer, 2)
+    assert hass.states.get("sensor.vetrani_outdoor_absolute_humidity").attributes["raining"] is False
+
+
+@pytest.mark.parametrize(
+    ("mode", "weather", "sensor", "raining"),
+    [
+        ("either", "rainy", "off", True),
+        ("either", "cloudy", "on", True),
+        ("either", "cloudy", "off", False),
+        ("confirm", "cloudy", "on", False),
+        ("confirm", "rainy", "off", False),
+        ("confirm", "rainy", "on", True),
+        ("sensor_only", "rainy", "off", False),
+        ("sensor_only", "cloudy", "on", True),
+        ("confirm", "rainy", "unavailable", True),  # an unavailable sensor is left out
+        ("sensor_only", "rainy", "unknown", True),
+        ("confirm", "unavailable", "on", True),  # so is an unavailable weather entity
+    ],
+)
+async def test_rain_sensor_modes(
+    hass: HomeAssistant, mode: str, weather: str, sensor: str, raining: bool
+) -> None:
+    hass.states.async_set("binary_sensor.rain", sensor)
+    hass.states.async_set("weather.home", weather, {"supported_features": 0})
+    entry = _weather_entry(hass, rain_sensor="binary_sensor.rain", rain_sensor_mode=mode)
+    await _setup(hass, entry)
+    assert hass.states.get("sensor.vetrani_outdoor_absolute_humidity").attributes["raining"] is raining
+
+
+async def test_old_wet_sensor_counts_when_the_weather_agrees(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    freezer.move_to("2026-12-03 20:20:00+00:00")
+    hass.states.async_set("binary_sensor.rain", "on")
+    hass.states.async_set("weather.home", "rainy", {"supported_features": 0})
+    entry = _weather_entry(hass, rain_sensor="binary_sensor.rain", rain_sensor_mode="confirm")
+    await _setup(hass, entry)
+    await _tick(hass, freezer, 90)
+    assert hass.states.get("sensor.vetrani_outdoor_absolute_humidity").attributes["raining"] is True

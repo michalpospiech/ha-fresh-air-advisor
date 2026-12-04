@@ -11,6 +11,8 @@ Settings live in three places: the first setup, every room, and the integration'
 | Outdoor temperature sensor | – | A local sensor is more accurate than a weather service. Fahrenheit is converted. |
 | Outdoor humidity sensor | – | Relative humidity outside. |
 | Weather entity | – | Used for the temperature or the humidity whenever the sensor above is missing or unavailable. With an hourly forecast, airing can also wait for better weather (*Wait for better weather at most* in *Fine tuning*). |
+| Rain sensor | – | Optional `binary_sensor` outside, on = wet (a water leak sensor works too). It reacts faster than a weather service and is used to decide whether it rains now. See [Rain now](how-it-works.md#rain-now). |
+| Use the rain sensor | Together with the weather | How the rain sensor and the weather entity are combined: *Together with the weather* (rain when either says so), *Only to confirm* (rain when both say so) or *Instead of the weather* (only the sensor decides). |
 
 At least one source of both values is required. The outdoor values drive almost everything: whether airing dries the room, the airing time, the mould risk and learning. A sensor in direct sun gives wrong values; use a radiation shield and a shaded spot, ideally on the north side.
 

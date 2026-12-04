@@ -12,7 +12,7 @@ Vlastní zařízení integrace (jmenuje se jako instance, např. *Větrání*).
 |---|---|---|
 | `binary_sensor.<název>_airing_recommended_somewhere` (*Někde je potřeba větrat*) | Zapnuto, když je doporučená aspoň jedna místnost | `rooms`: `{místnost: minuty}` doporučených místností |
 | `sensor.<název>_advice` (*Doporučení*) | `ok`, nebo doporučené místnosti s minutami (např. *Ložnice 8 min*) | `title`, `message`: text poslední notifikace (vestavěný nebo od AI) |
-| `sensor.<název>_outdoor_absolute_humidity` (*Venkovní absolutní vlhkost*) | g/m³ | `outdoor_temperature`, `outdoor_humidity`, `someone_home`, `heating_season`, `forecast` (hodinová předpověď: `ok`, `no_humidity`, `not_supported`, `unavailable`, `off`, viz [Řešení problémů](troubleshooting.md#větrání-čeká-na-lepší-počasí)), `raining` (entita počasí hlásí, že teď prší) |
+| `sensor.<název>_outdoor_absolute_humidity` (*Venkovní absolutní vlhkost*) | g/m³ | `outdoor_temperature`, `outdoor_humidity`, `someone_home`, `heating_season`, `forecast` (hodinová předpověď: `ok`, `no_humidity`, `not_supported`, `unavailable`, `off`, viz [Řešení problémů](troubleshooting.md#větrání-čeká-na-lepší-počasí)), `raining` (teď prší: entita počasí a/nebo čidlo deště, viz [Teď prší](how-it-works.md#teď-prší)) |
 | `switch.<název>_notifications` (*Notifikace*) | Notifikace zapnuté/vypnuté | – |
 
 ## Každá místnost

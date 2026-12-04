@@ -131,7 +131,7 @@ Every forecast hour up to *Wait for better weather at most* (3 h) **from when th
 
 Waiting costs too: **0.1 of the gain per hour** of waiting. The hour with the highest `gain − 0.1 · hours` wins, if that is at least 1. So 1 g/m³ drier is worth waiting for in the next hour, but in three hours it has to be at least 1.3 g/m³.
 
-When it **rains now** (the state of the weather entity is one of the rainy conditions above) and no hour is better, the airing waits for the first hour without rain. When the rain lasts until the end of the waiting time, airing is recommended anyway.
+When it **rains now** (see [Rain now](#rain-now)) and no hour is better, the airing waits for the first hour without rain. When the rain lasts until the end of the waiting time, airing is recommended anyway.
 
 While a room waits:
 
@@ -142,6 +142,20 @@ While a room waits:
 When the hour comes, airing is recommended and is not postponed again for better weather; only fresh rain can still hold it back until the waiting time is over. Airing **never waits** when it is urgent: mould score at least 50, humidity score 100, or air score 100 (CO₂ at the *bad* level, or twice the airing interval).
 
 Without a weather entity, with a weather entity without an hourly forecast, or with *Wait for better weather at most* set to 0, airing is recommended at once as before. Without humidity in the forecast, only `warmer`, `cooler` and `rain` are possible. The attribute `forecast` of the *Outdoor absolute humidity* sensor shows which case applies.
+
+### Rain now
+
+Whether it rains **now** comes from the state of the weather entity (*rainy*, *pouring*, *lightning-rainy*, *snowy-rainy* or *hail*) and, if set, from the **rain sensor**. *Use the rain sensor* decides how they are combined:
+
+| Option | Rain now when |
+|---|---|
+| Together with the weather (default) | the weather entity or the sensor says so |
+| Only to confirm | both say so (for a sensor that sometimes reports rain wrongly) |
+| Instead of the weather | the sensor says so |
+
+A sensor that is unavailable or unknown is left out, and so is the weather entity. A rain sensor, especially a water leak sensor, stays wet long after the rain, so **"wet" counts only for 60 minutes** after the sensor turned on, unless the weather entity reports rain too.
+
+With a rain sensor but **without an hourly forecast**, the airing waits while it rains, at most *Wait for better weather at most* from when the need began; *Next airing* shows that latest time. The attribute `raining` of the *Outdoor absolute humidity* sensor shows the combined result.
 
 ## Presence
 

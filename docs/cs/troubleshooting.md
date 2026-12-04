@@ -68,7 +68,9 @@ Atribut `deferred_text` u *Potřeby větrání* říká, do kdy a proč, např. 
 | `no_humidity` | Předpověď nemá vlhkost: počítá se jen s teplejším a chladnějším vzduchem a deštěm |
 | `not_supported` | Entita počasí nemá hodinovou předpověď (některé služby mají jen denní) |
 | `unavailable` | Entita počasí nebo její předpověď teď není dostupná |
-| `off` | Bez entity počasí, nebo je *Čekat na lepší počasí nejvýš* 0 |
+| `off` | Bez entity počasí, nebo je *Čekat na lepší počasí nejvýš* 0 (čidlo deště i tak zdrží větrání, dokud prší) |
+
+Čeká kvůli dešti, i když už neprší? Čidlo deště může být ještě mokré: „mokro“ platí nejvýš 60 minut, pokud déšť nehlásí i počasí. Čidlo, které hlásí déšť chybně: nastav *Použít čidlo deště* na *Jen jako potvrzení*.
 
 ## Nahlášení problému
 

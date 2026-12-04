@@ -12,7 +12,7 @@ The integration's own device (named like the instance, e.g. *Ventilation*).
 |---|---|---|
 | `binary_sensor.<name>_airing_recommended_somewhere` | On when at least one room is recommended | `rooms`: `{room: minutes}` of the recommended rooms |
 | `sensor.<name>_advice` | `ok`, or the recommended rooms with minutes (e.g. *Bedroom 8 min*) | `title`, `message`: the last notification text (built-in or AI) |
-| `sensor.<name>_outdoor_absolute_humidity` | Outdoor absolute humidity, g/m³ | `outdoor_temperature`, `outdoor_humidity`, `someone_home`, `heating_season`, `forecast` (the hourly forecast: `ok`, `no_humidity`, `not_supported`, `unavailable`, `off`, see [Troubleshooting](troubleshooting.md#airing-waits-for-better-weather)), `raining` (the weather entity reports rain now) |
+| `sensor.<name>_outdoor_absolute_humidity` | Outdoor absolute humidity, g/m³ | `outdoor_temperature`, `outdoor_humidity`, `someone_home`, `heating_season`, `forecast` (the hourly forecast: `ok`, `no_humidity`, `not_supported`, `unavailable`, `off`, see [Troubleshooting](troubleshooting.md#airing-waits-for-better-weather)), `raining` (it rains now: weather entity and/or rain sensor, see [Rain now](how-it-works.md#rain-now)) |
 | `switch.<name>_notifications` | Notifications on/off | – |
 
 ## Every room

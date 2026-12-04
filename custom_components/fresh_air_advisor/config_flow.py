@@ -55,6 +55,8 @@ from .const import (
     CONF_QUIET_DEFER,
     CONF_QUIET_END,
     CONF_QUIET_START,
+    CONF_RAIN_MODE,
+    CONF_RAIN_SENSOR,
     CONF_RH_HIGH,
     CONF_RH_LOW,
     CONF_RH_TARGET,
@@ -65,6 +67,7 @@ from .const import (
     DEFAULTS,
     DOMAIN,
     NOTIFY_TYPES,
+    RAIN_MODES,
     SUBENTRY_ROOM,
 )
 from .messages import LANGUAGES
@@ -99,6 +102,16 @@ def _sources_schema() -> vol.Schema:
             vol.Optional(CONF_OUTDOOR_HUMIDITY): _sensor("humidity"),
             vol.Optional(CONF_WEATHER): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="weather")
+            ),
+            vol.Optional(CONF_RAIN_SENSOR): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="binary_sensor")
+            ),
+            vol.Required(CONF_RAIN_MODE): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=list(RAIN_MODES),
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                    translation_key=CONF_RAIN_MODE,
+                )
             ),
         }
     )

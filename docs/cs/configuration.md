@@ -11,6 +11,8 @@ Nastavení je na třech místech: v prvním nastavení, u každé místnosti a v
 | Venkovní teplota | – | Čidlo venkovní teploty. Místní čidlo je přesnější než meteoslužba. Fahrenheity se převedou. |
 | Venkovní vlhkost | – | Čidlo relativní vlhkosti venku. |
 | Počasí (weather) | – | Entita počasí. Použije se pro teplotu nebo vlhkost, kdykoli čidlo výše chybí nebo není dostupné. S hodinovou předpovědí může větrání také počkat na lepší počasí (*Čekat na lepší počasí nejvýš* v *Jemném doladění*). |
+| Čidlo deště | – | Volitelný `binary_sensor` venku, zapnuto = mokro (poslouží i zátopové čidlo). Reaguje rychleji než předpověď a rozhoduje, jestli teď prší. Viz [Teď prší](how-it-works.md#teď-prší). |
+| Použít čidlo deště | Spolu s počasím | Jak se čidlo deště a entita počasí kombinují: *Spolu s počasím* (prší, když to hlásí jedno z nich), *Jen jako potvrzení* (prší, když to hlásí obě) nebo *Místo počasí* (rozhoduje jen čidlo). |
 
 Pro obě hodnoty je potřeba aspoň jeden zdroj. Venkovní hodnoty ovlivňují skoro všechno: jestli větrání místnost vysuší, dobu větrání, riziko plísně i učení. Čidlo na přímém slunci ukazuje nesmysly. Patří do radiačního krytu a do stínu, ideálně na severní stranu.
 

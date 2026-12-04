@@ -9,6 +9,8 @@
           "outdoor_temperature": "Outdoor temperature sensor",
           "outdoor_humidity": "Outdoor humidity sensor",
           "weather": "Weather entity",
+          "rain_sensor": "Rain sensor",
+          "rain_sensor_mode": "Use the rain sensor",
           "persons": "People",
           "heating_entity": "Heating indicator",
           "heating_outdoor_threshold": "Heating season below outdoor temperature"
@@ -17,6 +19,8 @@
           "outdoor_temperature": "A local sensor is more accurate than a weather service.",
           "outdoor_humidity": "Relative humidity outside.",
           "weather": "Used when the sensors above are missing or unavailable. With an hourly forecast, airing can also wait for better weather (*Fine tuning*).",
+          "rain_sensor": "Optional, e.g. a water leak sensor outside: on = wet. It reacts faster than a weather service. \"Wet\" counts for 60 minutes after it turned on, unless the weather entity reports rain too (a wet sensor dries slowly).",
+          "rain_sensor_mode": "How the rain sensor and the weather entity are combined to decide whether it rains now.",
           "persons": "Recommendations are sent only while at least one of them is home, and stale air accumulates only while someone is home. Leave empty to treat the home as always occupied.",
           "heating_entity": "Optional input_boolean / switch / binary_sensor / climate telling whether the heating season is on. Without it the outdoor temperature threshold below is used.",
           "heating_outdoor_threshold": "Used when no heating indicator is set."
@@ -98,12 +102,16 @@
             "data": {
               "outdoor_temperature": "Outdoor temperature sensor",
               "outdoor_humidity": "Outdoor humidity sensor",
-              "weather": "Weather entity"
+              "weather": "Weather entity",
+              "rain_sensor": "Rain sensor",
+              "rain_sensor_mode": "Use the rain sensor"
             },
             "data_description": {
               "outdoor_temperature": "A local sensor is more accurate than a weather service.",
               "outdoor_humidity": "Relative humidity outside.",
-              "weather": "Used when the sensors above are missing or unavailable. With an hourly forecast, airing can also wait for better weather (*Fine tuning*)."
+              "weather": "Used when the sensors above are missing or unavailable. With an hourly forecast, airing can also wait for better weather (*Fine tuning*).",
+              "rain_sensor": "Optional, e.g. a water leak sensor outside: on = wet. It reacts faster than a weather service. \"Wet\" counts for 60 minutes after it turned on, unless the weather entity reports rain too (a wet sensor dries slowly).",
+              "rain_sensor_mode": "How the rain sensor and the weather entity are combined to decide whether it rains now."
             }
           },
           "presence": {
@@ -376,6 +384,13 @@
         "recommendation": "Time to air out (which rooms and how long)",
         "aired_enough": "Aired enough - you can close the window",
         "close_window": "Window open too long - close it"
+      }
+    },
+    "rain_sensor_mode": {
+      "options": {
+        "either": "Together with the weather - rain when either says so",
+        "confirm": "Only to confirm - rain when both say so",
+        "sensor_only": "Instead of the weather - only the sensor decides"
       }
     }
   }

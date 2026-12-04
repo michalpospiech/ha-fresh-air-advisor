@@ -9,6 +9,8 @@
           "outdoor_temperature": "Sensore di temperatura esterna",
           "outdoor_humidity": "Sensore di umidità esterna",
           "weather": "Entità meteo",
+          "rain_sensor": "Sensore di pioggia",
+          "rain_sensor_mode": "Usa il sensore di pioggia",
           "persons": "Persone",
           "heating_entity": "Indicatore di riscaldamento",
           "heating_outdoor_threshold": "Stagione di riscaldamento sotto la temperatura esterna"
@@ -17,6 +19,8 @@
           "outdoor_temperature": "Un sensore locale è più preciso di un servizio meteo.",
           "outdoor_humidity": "Umidità relativa esterna.",
           "weather": "Usata quando i sensori sopra mancano o non sono disponibili. Con una previsione oraria l'aerazione può anche attendere un tempo migliore (*Regolazione fine*).",
+          "rain_sensor": "Facoltativo, ad es. un sensore di allagamento all'esterno: acceso = bagnato. Reagisce più in fretta di un servizio meteo. \"Bagnato\" vale per 60 minuti dall'accensione, a meno che anche l'entità meteo segnali pioggia (un sensore bagnato si asciuga lentamente).",
+          "rain_sensor_mode": "Come si combinano il sensore di pioggia e l'entità meteo per decidere se piove adesso.",
           "persons": "I consigli vengono inviati solo quando almeno una di queste persone è in casa, e l'aria viziata si accumula solo quando c'è qualcuno. Lascia vuoto per considerare la casa sempre abitata.",
           "heating_entity": "input_boolean / switch / binary_sensor / climate facoltativo che indica se la stagione di riscaldamento è attiva. Senza di esso si usa la soglia di temperatura esterna qui sotto.",
           "heating_outdoor_threshold": "Usata quando non è impostato alcun indicatore di riscaldamento."
@@ -98,12 +102,16 @@
             "data": {
               "outdoor_temperature": "Sensore di temperatura esterna",
               "outdoor_humidity": "Sensore di umidità esterna",
-              "weather": "Entità meteo"
+              "weather": "Entità meteo",
+              "rain_sensor": "Sensore di pioggia",
+              "rain_sensor_mode": "Usa il sensore di pioggia"
             },
             "data_description": {
               "outdoor_temperature": "Un sensore locale è più preciso di un servizio meteo.",
               "outdoor_humidity": "Umidità relativa esterna.",
-              "weather": "Usata quando i sensori sopra mancano o non sono disponibili. Con una previsione oraria l'aerazione può anche attendere un tempo migliore (*Regolazione fine*)."
+              "weather": "Usata quando i sensori sopra mancano o non sono disponibili. Con una previsione oraria l'aerazione può anche attendere un tempo migliore (*Regolazione fine*).",
+              "rain_sensor": "Facoltativo, ad es. un sensore di allagamento all'esterno: acceso = bagnato. Reagisce più in fretta di un servizio meteo. \"Bagnato\" vale per 60 minuti dall'accensione, a meno che anche l'entità meteo segnali pioggia (un sensore bagnato si asciuga lentamente).",
+              "rain_sensor_mode": "Come si combinano il sensore di pioggia e l'entità meteo per decidere se piove adesso."
             }
           },
           "presence": {
@@ -376,6 +384,13 @@
         "recommendation": "È ora di arieggiare (quali stanze e per quanto)",
         "aired_enough": "Arieggiato - puoi chiudere la finestra",
         "close_window": "Finestra aperta troppo a lungo - chiudila"
+      }
+    },
+    "rain_sensor_mode": {
+      "options": {
+        "either": "Insieme al meteo – piove quando lo segnala uno dei due",
+        "confirm": "Solo come conferma – piove quando lo segnalano entrambi",
+        "sensor_only": "Al posto del meteo – decide solo il sensore"
       }
     }
   }

@@ -17,7 +17,7 @@ It uses only the temperature and humidity sensors you already have. CO₂ sensor
 - 🍄 **Mould risk.** It estimates the relative humidity on the coldest wall surface (EN ISO 13788 temperature factor).
 - 🫁 **Stale air.** It uses CO₂ if you have a sensor. Otherwise it counts how long people were home since the last airing.
 - 🔥 **Heating aware.** Shock ventilation is kept short enough that the room air cools by at most your limit (default 2 °C). Very dry winter air gets the shortest possible exchange.
-- 🌦️ **Waits for better weather.** With an hourly forecast it can hold a non-urgent airing for a few hours (3 h by default) when it will be clearly drier outside, warmer while heating, cooler on a hot day, or when it rains right now.
+- 🌦️ **Waits for better weather.** With an hourly forecast it can hold a non-urgent airing for a few hours (3 h by default) when it will be clearly drier outside, warmer while heating, cooler on a hot day, or when it rains right now (weather entity or your own rain sensor).
 - 🏠 **Presence aware.** Choose the people who count. Reminders go only to the phones of people who are at home, and stale air builds up only while someone is home. Each room can have its own people (for example, the kids' room).
 - 🎓 **Learns your home.** From every window opening it learns how fast each room exchanges air and how fast it cools down, and it learns how quickly moisture builds up. These values feed the duration calculation and the "next airing" forecast.
 - 🪟 **While the window is open.** An *aired enough* notice when the recommended time is reached, and a *close the window* reminder if it stays open much longer in the cold. If nobody is home, everyone of the room gets it.

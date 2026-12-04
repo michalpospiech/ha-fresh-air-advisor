@@ -131,7 +131,7 @@ Každá hodina předpovědi až do *Čekat na lepší počasí nejvýš* (3 h) *
 
 I čekání něco stojí: **0,1 zisku za každou hodinu** čekání. Vyhraje hodina s nejvyšším `zisk − 0,1 · hodiny`, pokud je to aspoň 1. Na o 1 g/m³ sušší vzduch se tedy vyplatí počkat v příští hodině, ale za tři hodiny už musí být aspoň o 1,3 g/m³ sušeji.
 
-Když **teď prší** (stav entity počasí je jeden z deštivých stavů výše) a žádná hodina není lepší, větrání počká na první hodinu bez deště. Když prší až do konce čekání, vyvětrat se doporučí i tak.
+Když **teď prší** (viz [Teď prší](#teď-prší)) a žádná hodina není lepší, větrání počká na první hodinu bez deště. Když prší až do konce čekání, vyvětrat se doporučí i tak.
 
 Zatímco místnost čeká:
 
@@ -142,6 +142,20 @@ Zatímco místnost čeká:
 Když hodina přijde, vyvětrat se doporučí a kvůli lepšímu počasí se už znovu neodkládá; do konce doby čekání ho může zadržet jen nový déšť. Větrání **nikdy nečeká**, když je naléhavé: skóre plísně aspoň 50, skóre vlhkosti 100 nebo skóre vzduchu 100 (CO₂ na úrovni *špatné*, nebo dvojnásobek intervalu větrání).
 
 Bez entity počasí, s entitou počasí bez hodinové předpovědi nebo s *Čekat na lepší počasí nejvýš* nastaveným na 0 se vyvětrat doporučí hned jako dřív. Bez vlhkosti v předpovědi jsou možné jen `warmer`, `cooler` a `rain`. Který případ platí, ukazuje atribut `forecast` senzoru *Venkovní absolutní vlhkost*.
+
+### Teď prší
+
+Jestli **teď** prší, se pozná podle stavu entity počasí (*rainy*, *pouring*, *lightning-rainy*, *snowy-rainy* nebo *hail*) a, pokud je nastavené, podle **čidla deště**. Jak se kombinují, určuje *Použít čidlo deště*:
+
+| Volba | Teď prší, když |
+|---|---|
+| Spolu s počasím (výchozí) | to hlásí entita počasí nebo čidlo |
+| Jen jako potvrzení | to hlásí obě (pro čidlo, které občas hlásí déšť chybně) |
+| Místo počasí | to hlásí čidlo |
+
+Čidlo, které je nedostupné nebo neznámé, se vynechá, stejně tak entita počasí. Čidlo deště, hlavně zátopové, zůstává mokré ještě dlouho po dešti, proto **„mokro“ platí jen 60 minut** od zapnutí čidla, pokud déšť nehlásí i entita počasí.
+
+S čidlem deště, ale **bez hodinové předpovědi**, větrání čeká, dokud prší, nejvýš *Čekat na lepší počasí nejvýš* od chvíle, kdy potřeba vznikla; *Další větrání* ukazuje tento nejzazší čas. Výsledek ukazuje atribut `raining` senzoru *Venkovní absolutní vlhkost*.
 
 ## Přítomnost
 
