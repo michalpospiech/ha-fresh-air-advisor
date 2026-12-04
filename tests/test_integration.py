@@ -1097,3 +1097,61 @@ async def test_old_wet_sensor_counts_when_the_weather_agrees(
     await _setup(hass, entry)
     await _tick(hass, freezer, 90)
     assert hass.states.get("sensor.vetrani_outdoor_absolute_humidity").attributes["raining"] is True
+
+
+async def test_neighbours_aired_at_once_count_once(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    async_mock_service(hass, "notify", "family")
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Větrání",
+        options=OPTIONS,
+        subentries_data=[
+            ConfigSubentryData(
+                subentry_type=SUBENTRY_ROOM,
+                title=title,
+                unique_id=None,
+                subentry_id=sid,
+                data={CONF_TEMPERATURE: f"sensor.{sid}_t", CONF_HUMIDITY: f"sensor.{sid}_h"}
+                | (
+                    {CONF_WINDOWS: [f"binary_sensor.{sid}_window"]}
+                    if sid != "hall"
+                    else {"aired_via": ["bed", "kit"]}
+                ),
+            )
+            for sid, title in (("bed", "Ložnice"), ("kit", "Kuchyň"), ("hall", "Chodba"))
+        ],
+    )
+    entry.add_to_hass(hass)
+    for sid in ("bed", "kit", "hall"):
+        hass.states.async_set(f"sensor.{sid}_t", "22", {"unit_of_measurement": "°C"})
+        hass.states.async_set(f"sensor.{sid}_h", "45", {"unit_of_measurement": "%"})
+    hass.states.async_set("binary_sensor.bed_window", "off")
+    hass.states.async_set("binary_sensor.kit_window", "off")
+    await _setup(hass, entry)
+
+    async def minutes(count: int) -> None:
+        for _ in range(count):
+            freezer.tick(timedelta(minutes=1))
+            async_fire_time_changed(hass)
+            await hass.async_block_till_done()
+
+    # both windows open at once, closed one after another
+    hass.states.async_set("binary_sensor.bed_window", "on")
+    hass.states.async_set("binary_sensor.kit_window", "on")
+    await minutes(6)
+    hass.states.async_set("binary_sensor.bed_window", "off")
+    await minutes(2)
+    hass.states.async_set("binary_sensor.kit_window", "off")
+    await minutes(1)
+    assert hass.states.get("sensor.chodba_airings_today").state == "1"
+    assert float(hass.states.get("sensor.chodba_airing_time_today").state) == pytest.approx(8, abs=1)
+
+    # later, one window again: a second airing
+    await minutes(10)
+    hass.states.async_set("binary_sensor.bed_window", "on")
+    await minutes(5)
+    hass.states.async_set("binary_sensor.bed_window", "off")
+    await minutes(1)
+    assert hass.states.get("sensor.chodba_airings_today").state == "2"

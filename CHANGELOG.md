@@ -19,6 +19,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 - Rooms in a reminder are listed by need, the most needed first, so the most important one stays visible when the phone shortens the message. Each line is shorter ("Kitchen: 8 min (high humidity)"); "windows wide open" moved to the last line.
 
+### Fixed
+- Everything fixed in [0.5.1](#051---2026-12-04): a room without windows counted one airing several times.
+
 ## [0.6.0b1] - 2026-12-04
 
 ### Added
@@ -28,6 +31,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 - **Quiet hours now also postpone the recommendation itself**, not only the notification. During quiet hours a room is not marked for airing unless it is urgent (surface humidity close to the mould limit, or humidity at least 10 % above *High humidity*), and *Next airing* shows the end of the quiet hours. The *Airing need* sensor has the new attributes `deferred_until` and `deferred_reason`. Turn the option off to get the previous behaviour.
+
+## [0.5.1] - 2026-12-04
+
+### Fixed
+- **A room without windows counted one airing several times.** When the windows of several of its neighbours were open at the same time, *Airings today* of the room (e.g. a hallway) went up once for every window and the minutes were added up. Airings of the neighbours that overlap in time now count as one airing, and only the minutes not counted yet are added.
 
 ## [0.5.0] - 2026-12-04
 

@@ -183,7 +183,7 @@ A room without its own windows (e.g. an inner hallway) cannot be aired directly.
 
 - The room **never gets its own reminder**.
 - When it needs airing, the neighbour **with the highest need** is recommended instead. It gets the **longer** of both airing times and the note *keep the door open: Hallway*. If a window of one of the neighbours is already open, nothing more is recommended.
-- **Every airing of the neighbours counts for this room too**: window sensor, *Mark as aired*, *Done* in a notification. *Last aired*, *Airings today* and *Airing time today* update. The share of the airing is taken over from the neighbour.
+- **Every airing of the neighbours counts for this room too**: window sensor, *Mark as aired*, *Done* in a notification. *Last aired*, *Airings today* and *Airing time today* update. The share of the airing is taken over from the neighbour. Windows of several neighbours open at the same time count as **one** airing; only the minutes not counted yet are added.
 - Airing detection from sensor drops is off for such a room.
 - The room gets the sensor *Aired through*, the neighbours get *Also airs*.
 

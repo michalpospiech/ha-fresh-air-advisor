@@ -696,13 +696,15 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         if self._airings:
             today = dt_util.now().date().isoformat()
             for sid, room in self.rooms.items():
+                if (rt := self.runtime.get(sid)) is None:
+                    continue
                 for via in self._aired_via(room):
-                    if via in self._airings and (rt := self.runtime.get(sid)) is not None:
+                    if via in self._airings:
                         fraction, minutes = self._airings[via]
                         rt.roll_day(today)
                         rt.mark_vented(now, fraction)
-                        rt.count_airing(minutes, add_minutes=True)
-                        break
+                        # windows of several neighbours open at the same time are one airing
+                        rt.count_shared_airing(now - timedelta(minutes=minutes), now)
         self._airings = {}
 
     def _carry_needs(self, results: dict[str, RoomResult]) -> None:
