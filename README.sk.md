@@ -32,6 +32,10 @@ Stačia senzory teploty a vlhkosti, ktoré už máš. Senzory CO₂ a okenné ko
 
 **Home Assistant 2026.11+ (Marketplace):** *Nastavenia → Marketplace → Pridať z odkazu* → `https://github.com/michalpospiech/ha-fresh-air-advisor`, nainštaluj **Fresh Air Advisor** a prejdi nastavenie.
 
+Alebo jedným kliknutím (s nastaveným [My Home Assistant](https://my.home-assistant.io/)):
+
+[![Otvor svoj Home Assistant a tento repozitár v Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=michalpospiech&repository=ha-fresh-air-advisor&category=integration)
+
 **Staršie verzie s HACS:** HACS → ⋮ → *Vlastné repozitáre* → adresa vyššie, kategória *Integrácia*, nainštaluj, reštartuj HA a potom *Nastavenia → Zariadenia a služby → Pridať integráciu → Fresh Air Advisor*.
 
 Potom na karte integrácie cez **Pridať miestnosť** pridaj všetky miestnosti. Vyžaduje Home Assistant 2025.9 alebo novší.

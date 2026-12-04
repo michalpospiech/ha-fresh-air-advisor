@@ -19,6 +19,10 @@ Optional, but they make the advice better:
 
 **Home Assistant 2026.11 and newer (Marketplace):** *Settings → Marketplace → Add via link* → `https://github.com/michalpospiech/ha-fresh-air-advisor`, install **Fresh Air Advisor** and go through the setup.
 
+Or with one click (with [My Home Assistant](https://my.home-assistant.io/) set up):
+
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=michalpospiech&repository=ha-fresh-air-advisor&category=integration)
+
 **Older versions with HACS:** HACS → ⋮ → *Custom repositories* → the address above, category *Integration*. Install it, restart Home Assistant, then *Settings → Devices & services → Add integration → Fresh Air Advisor*.
 
 ## First setup

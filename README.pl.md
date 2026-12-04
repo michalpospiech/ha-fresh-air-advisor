@@ -32,6 +32,10 @@ Wystarczą czujniki temperatury i wilgotności, które już masz. Czujniki CO₂
 
 **Home Assistant 2026.11+ (Marketplace):** *Ustawienia → Marketplace → Dodaj z linku* → `https://github.com/michalpospiech/ha-fresh-air-advisor`, zainstaluj **Fresh Air Advisor** i przejdź konfigurację.
 
+Albo jednym kliknięciem (z ustawionym [My Home Assistant](https://my.home-assistant.io/)):
+
+[![Otwórz swój Home Assistant i to repozytorium w Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=michalpospiech&repository=ha-fresh-air-advisor&category=integration)
+
 **Starsze wersje z HACS:** HACS → ⋮ → *Repozytoria niestandardowe* → powyższy adres, kategoria *Integracja*, zainstaluj, zrestartuj HA, a potem *Ustawienia → Urządzenia i usługi → Dodaj integrację → Fresh Air Advisor*.
 
 Następnie na karcie integracji przyciskiem **Dodaj pomieszczenie** dodaj wszystkie pomieszczenia. Wymaga Home Assistant 2025.9 lub nowszego.

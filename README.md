@@ -52,6 +52,10 @@ Screenshots are from a Czech installation; with Home Assistant in another langua
 
 **Home Assistant 2026.11+ (Marketplace):** *Settings → Marketplace → Add from link* → `https://github.com/michalpospiech/ha-fresh-air-advisor`, install **Fresh Air Advisor** and follow the setup.
 
+Or with one click (with [My Home Assistant](https://my.home-assistant.io/) set up):
+
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=michalpospiech&repository=ha-fresh-air-advisor&category=integration)
+
 **Older versions with HACS:** HACS → ⋮ → *Custom repositories* → add the URL above with category *Integration*, install, restart Home Assistant, then *Settings → Devices & services → Add integration → Fresh Air Advisor*.
 
 Then click **Add room** on the integration card for every room. Requires Home Assistant 2025.9 or newer (config subentries).

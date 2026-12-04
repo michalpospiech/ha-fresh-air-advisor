@@ -32,6 +32,10 @@ Stačí čidla teploty a vlhkosti, která už máš. CO₂ čidla a okenní kont
 
 **Home Assistant 2026.11+ (Marketplace):** *Nastavení → Marketplace → Přidat z odkazu* → `https://github.com/michalpospiech/ha-fresh-air-advisor`, nainstaluj **Fresh Air Advisor** a projdi nastavení.
 
+Nebo jedním klepnutím (s nastaveným [My Home Assistant](https://my.home-assistant.io/)):
+
+[![Otevři svůj Home Assistant a tento repozitář v Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=michalpospiech&repository=ha-fresh-air-advisor&category=integration)
+
 **Starší verze s HACS:** HACS → ⋮ → *Vlastní repozitáře* → výše uvedená adresa, kategorie *Integrace*, nainstaluj, restartuj HA a pak *Nastavení → Zařízení a služby → Přidat integraci → Fresh Air Advisor*.
 
 Potom na kartě integrace přes **Přidat místnost** přidej všechny místnosti. Vyžaduje Home Assistant 2025.9 nebo novější.
