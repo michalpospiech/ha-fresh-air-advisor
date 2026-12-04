@@ -1,16 +1,24 @@
 # CI - michalpospiech/ha-fresh-air-advisor
 #
-# Every push to master and every pull request (and weekly, to catch new HA releases):
-#   hassfest (Home Assistant's own integration validator), HACS action (the same
-#   validation the Marketplace catalog uses),
-#   ruff + tests against the latest Home Assistant.
+# What runs when:
 #
-# Push to master, after all checks pass:
-#   Version check + conditional tag and GitHub Release from manifest.json "version":
-#     - version > latest tag  -> tag, build fresh_air_advisor.zip and publish
-#                                a GitHub Release (notes = CHANGELOG.md section)
-#     - version == latest tag -> skip (normal dev commit)
-#     - version < latest tag  -> fail (protection against accidental downgrade)
+#   every pull request and push to master
+#     ruff, tests on the oldest supported and the latest Home Assistant (coverage in
+#     the job summary), hassfest
+#   pull requests only (pr.yml)
+#     version and CHANGELOG check; mutation tests when the model changes (mutation.yml)
+#   push to master only
+#     HACS validation; tag + GitHub Release when manifest.json "version" went up
+#   weekly (Monday) and by hand
+#     tests, hassfest, HACS validation - catches a new Home Assistant release (or a
+#     new version of a dependency) breaking something without a change on our side;
+#     full mutation tests (mutation.yml)
+#
+# Release (push to master, after all checks pass), from manifest.json "version":
+#   - version > latest tag  -> tag, build fresh_air_advisor.zip and publish
+#                              a GitHub Release (notes = CHANGELOG.md section)
+#   - version == latest tag -> skip (normal dev commit)
+#   - version < latest tag  -> fail (protection against accidental downgrade)
 #   Beta/RC versions (e.g. 0.2.0b1) are published as pre-releases: the Marketplace
 #   offers them only to users who turned on the "Pre-release" switch.
 #
@@ -28,6 +36,7 @@ on:
   push:
     branches: [master]
   pull_request:
+    branches: [master]
   schedule:
     - cron: "17 4 * * 1"
   workflow_dispatch:
@@ -40,6 +49,54 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  ruff:
+    name: Ruff
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - run: pip install ruff
+      - run: ruff check custom_components tests .github/scripts --select E,F,W,I,B,UP --ignore E501
+      - run: ruff format --check custom_components tests .github/scripts
+
+  tests:
+    name: Tests (Home Assistant ${{ matrix.ha }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest supported version runs weekly too: its unpinned dependencies can
+        # still change (pycares 5 broke Home Assistant 2025.9).
+        include:
+          - ha: oldest
+            python: "3.13"
+            requirements: requirements_test_oldest.txt
+          - ha: latest
+            python: "3.14"
+            requirements: requirements_test.txt
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: ${{ matrix.requirements }}
+      - run: pip install -r ${{ matrix.requirements }}
+      - name: Home Assistant version
+        run: python -c "from homeassistant.const import __version__; print(__version__)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: pytest -q --cov=custom_components.fresh_air_advisor --cov-branch --cov-report=
+      - name: Coverage summary
+        if: matrix.ha == 'latest' && !cancelled()
+        run: |
+          {
+            echo "## Coverage"
+            echo
+            coverage report --format=markdown --skip-covered --skip-empty
+          } >> "$GITHUB_STEP_SUMMARY"
+
   hassfest:
     name: Hassfest
     runs-on: ubuntu-latest
@@ -49,6 +106,9 @@ jobs:
 
   hacs:
     name: HACS validation
+    # Checks the repository on GitHub (description, topics, releases), not the code of
+    # a pull request, so it runs only on master and weekly.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: hacs/action@main
@@ -56,27 +116,12 @@ jobs:
           category: integration
           # No "ignore": the Marketplace catalog (hacs/default) requires a run without ignored checks.
 
-  tests:
-    name: Ruff + tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.13"
-          cache: pip
-          cache-dependency-path: requirements_test.txt
-      - run: pip install -r requirements_test.txt ruff
-      - run: ruff check custom_components tests .github/scripts --select E,F,W,I,B,UP --ignore E501
-      - run: ruff format --check custom_components tests .github/scripts
-      - run: pytest -q
-
   release:
     name: Tag and release
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     # HACS validation is not required: it checks repository metadata (description,
     # topics), not the code, and must not block a release.
-    needs: [hassfest, tests]
+    needs: [ruff, tests, hassfest]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -87,7 +132,7 @@ jobs:
 
       - uses: actions/setup-python@v6
         with:
-          python-version: "3.13"
+          python-version: "3.14"
 
       - run: pip install awesomeversion
 

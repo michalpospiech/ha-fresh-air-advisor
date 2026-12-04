@@ -1,0 +1,40 @@
+# Pull request checks that are not about the code itself (the code is checked by ci.yml).
+#
+# Version and CHANGELOG (.github/scripts/release.py pr):
+#   - a change in custom_components/ needs a CHANGELOG.md entry; the label
+#     "skip-changelog" allows a change users do not notice,
+#   - a version bump in manifest.json must be higher than the latest tag and have its
+#     "## [X.Y.Z] - YYYY-MM-DD" section in CHANGELOG.md.
+# A mistake in a release is so caught before merging, not after it.
+#
+# Runs again when a label is added or removed, without running the tests again.
+
+name: Pull request
+
+on:
+  pull_request:
+    branches: [master]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  version:
+    name: Version and changelog
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - run: pip install awesomeversion
+      - run: python .github/scripts/release.py pr "origin/${{ github.base_ref }}"
+        env:
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}

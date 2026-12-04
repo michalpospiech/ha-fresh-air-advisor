@@ -13,9 +13,20 @@ ruff format --check custom_components tests .github/scripts
 pytest                                          # asyncio_mode = auto (pyproject.toml)
 pytest tests/test_physics.py                    # one file
 pytest tests/test_integration.py::test_ai_text  # one test
+pytest tests/test_model_snapshot.py --snapshot-update   # after an intended model change
+mutmut run && mutmut results                    # mutation tests of physics.py + learning.py
 ```
 
-CI (`.github/workflows/ci.yml`) also runs hassfest and the HACS action without `ignore` (the catalog requires both to pass). Ruff config in `pyproject.toml` mirrors CI (py313, line length 110).
+`requirements_test.txt` follows the latest Home Assistant, which needs Python 3.14; with Python 3.13 pip silently installs an older Home Assistant. `requirements_test_oldest.txt` pins the oldest supported version (`homeassistant` in `hacs.json`, 2025.9 on Python 3.13). Ruff config in `pyproject.toml` mirrors CI (py313, line length 110).
+
+CI, what runs when:
+
+- **every pull request and push to master** (`ci.yml`): ruff, tests on the oldest and the latest Home Assistant (coverage in the job summary), hassfest. These are the required status checks of master, with *Version and changelog*.
+- **pull requests** (`pr.yml`, `.github/scripts/release.py pr`): a change in `custom_components/` needs a `CHANGELOG.md` entry (label `skip-changelog` for changes users do not notice); a version bump must be higher than the latest tag and have its `## [X.Y.Z] - YYYY-MM-DD` section. Mutation tests (`mutation.yml`) when the model or its tests change - informative, not required.
+- **push to master**: HACS action (without `ignore`; it checks the GitHub repository, not the PR code) and the release job.
+- **weekly + by hand**: tests, hassfest, HACS; full mutation tests (minimum 95 % killed, survivors with diffs in the job summary).
+
+Tests that guard texts and docs: `test_translations.py` (every `translations/*.json` has the keys and placeholders of `strings.json`, `en.json` equals `strings.json`, `messages.py` covers every language with the English placeholders, every README links the others) and `test_docs.py` (links and heading anchors, same chapters and heading structure in `docs/en` and `docs/cs`). `test_model_snapshot.py` pins the exact output of `physics.py` and `learning.py` over a grid of situations (syrupy, `tests/__snapshots__/`); it is what makes the mutation tests meaningful.
 
 ## Architecture
 
@@ -34,7 +45,7 @@ Config model:
 - Rooms are **config subentries** (`room`); entities of a room are added with `config_subentry_id`, runtime state is keyed by subentry id. A room can override the global people (`room_persons`), which decides who gets its notifications.
 - Keep old options working when renaming or replacing one (e.g. `notify_types` falls back to the pre-0.4 close-reminder switch).
 
-Tests: `test_physics.py` and `test_learning.py` are plain unit tests; `test_integration.py` runs against a real HA core (`pytest-homeassistant-custom-component`) with a `MockConfigEntry` carrying room subentries, fake sensor states and `async_mock_service` for notify.
+Tests: `test_physics.py`, `test_learning.py` and `test_model_snapshot.py` are plain unit tests; `test_integration.py` runs against a real HA core (`pytest-homeassistant-custom-component`) with a `MockConfigEntry` carrying room subentries, fake sensor states and `async_mock_service` for notify.
 
 ## Texts and docs
 
