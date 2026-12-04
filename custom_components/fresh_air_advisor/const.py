@@ -14,6 +14,12 @@ UPDATE_INTERVAL_SECONDS: Final = 60
 CONF_OUTDOOR_TEMPERATURE: Final = "outdoor_temperature"
 CONF_OUTDOOR_HUMIDITY: Final = "outdoor_humidity"
 CONF_WEATHER: Final = "weather"
+CONF_RAIN_SENSOR: Final = "rain_sensor"
+CONF_RAIN_MODE: Final = "rain_sensor_mode"
+RAIN_EITHER: Final = "either"  # rain when the weather entity or the sensor says so
+RAIN_CONFIRM: Final = "confirm"  # rain only when both say so
+RAIN_SENSOR_ONLY: Final = "sensor_only"  # the sensor decides, the weather entity is ignored
+RAIN_MODES: Final = (RAIN_EITHER, RAIN_CONFIRM, RAIN_SENSOR_ONLY)
 CONF_PERSONS: Final = "persons"
 CONF_HEATING_ENTITY: Final = "heating_entity"
 CONF_HEATING_OUTDOOR_THRESHOLD: Final = "heating_outdoor_threshold"
@@ -54,6 +60,7 @@ CONF_COMFORT_MAX: Final = "comfort_max"
 CONF_COOLING: Final = "cooling_enabled"
 CONF_AUTO_DETECT: Final = "auto_detect"
 CONF_MIN_OPEN: Final = "min_open_minutes"
+CONF_FORECAST_WAIT: Final = "forecast_max_wait"
 
 # ---- room subentry ----------------------------------------------------------
 CONF_ROOM_NAME: Final = "name"
@@ -92,12 +99,26 @@ DEFAULTS: Final = {
     CONF_COOLING: True,
     CONF_AUTO_DETECT: True,
     CONF_MIN_OPEN: 1,
+    CONF_FORECAST_WAIT: 3.0,
+    CONF_RAIN_MODE: RAIN_EITHER,
 }
 
-# During quiet hours airing is postponed unless it is urgent:
+# During quiet hours and while waiting for better weather, airing is postponed unless it is urgent:
 QUIET_URGENT_MOULD_SCORE: Final = 50.0  # surface humidity about 77.5 %, close to the mould limit
 QUIET_URGENT_HUMIDITY_SCORE: Final = 100.0  # 10 % or more above "high humidity"
+WAIT_URGENT_AIR_SCORE: Final = 100.0  # CO2 at "bad" or twice the airing interval (weather wait only)
 DEFERRED_QUIET_HOURS: Final = "quiet_hours"
+# a rain sensor (often a water leak sensor) stays wet long after the rain: trust "wet" only
+# this long after it turned on, unless the weather entity reports rain too
+RAIN_SENSOR_TRUST_MINUTES: Final = 60
+# the hourly forecast of the weather entity is read this often
+FORECAST_REFRESH_MINUTES: Final = 30
+# state of the forecast (diagnostics, attribute of the whole-house need sensor)
+FORECAST_OK: Final = "ok"
+FORECAST_NO_HUMIDITY: Final = "no_humidity"  # only temperature and rain are used
+FORECAST_NOT_SUPPORTED: Final = "not_supported"  # the weather entity has no hourly forecast
+FORECAST_UNAVAILABLE: Final = "unavailable"
+FORECAST_OFF: Final = "off"  # no weather entity or waiting turned off
 
 # ---- learning ---------------------------------------------------------------
 DEFAULT_TAU_HUMIDITY: Final = 6.0  # minutes

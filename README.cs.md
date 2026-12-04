@@ -13,6 +13,7 @@ Stačí čidla teploty a vlhkosti, která už máš. CO₂ čidla a okenní kont
 - 🍄 **Riziko plísní.** Odhaduje relativní vlhkost u nejstudenějšího místa stěny (teplotní faktor fRsi podle EN ISO 13788).
 - 🫁 **Vydýchaný vzduch.** Když máš CO₂ čidlo, řídí se jím. Jinak počítá, jak dlouho byl od posledního větrání někdo doma.
 - 🔥 **Ohleduplné k topení.** Nárazové větrání zkrátí tak, aby vzduch v místnosti vychladl nejvýš o nastavenou hodnotu (výchozí 2 °C). Když je v zimě vzduch suchý, větrá jen krátce kvůli výměně vzduchu.
+- 🌦️ **Počká na lepší počasí.** S hodinovou předpovědí může nenaléhavé větrání pár hodin počkat (výchozí 3 h), když bude venku výrazně sušeji, při topení tepleji, v horku chladněji, nebo když teď prší (podle entity počasí nebo vlastního čidla deště).
 - 🏠 **Přítomnost.** Vybereš osoby, na kterých záleží. Výzvy chodí jen na telefony těch, kdo jsou doma, a vydýchaný vzduch se počítá jen když je někdo doma. Místnost může mít vlastní osoby, např. jedno patro nebo domácnost.
 - 🎓 **Učí se.** Z každého otevření okna se naučí, jak rychle se v dané místnosti vymění vzduch a jak rychle chladne. Sleduje i to, jak rychle přibývá vlhkost. Podle toho počítá dobu větrání a předpověď dalšího větrání.
 - 🪟 **Při otevřeném okně.** Upozornění *Vyvětráno*, když okno dosáhne doporučené doby, a připomínka *Zavři okno*, když zůstane v zimě otevřené mnohem déle. Když není nikdo doma, dostanou ji všichni z místnosti.

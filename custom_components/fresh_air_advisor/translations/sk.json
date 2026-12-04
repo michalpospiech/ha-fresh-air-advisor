@@ -9,6 +9,8 @@
           "outdoor_temperature": "Vonkajšia teplota",
           "outdoor_humidity": "Vonkajšia vlhkosť",
           "weather": "Počasie (weather)",
+          "rain_sensor": "Senzor dažďa",
+          "rain_sensor_mode": "Použiť senzor dažďa",
           "persons": "Osoby",
           "heating_entity": "Indikátor kúrenia",
           "heating_outdoor_threshold": "Vykurovacia sezóna pod vonkajšou teplotou"
@@ -16,7 +18,9 @@
         "data_description": {
           "outdoor_temperature": "Vlastný senzor je presnejší ako predpoveď počasia.",
           "outdoor_humidity": "Relatívna vlhkosť vonku.",
-          "weather": "Použije sa, keď senzory vyššie chýbajú alebo nie sú dostupné.",
+          "weather": "Použije sa, keď senzory vyššie chýbajú alebo nie sú dostupné. S hodinovou predpoveďou môže vetranie aj počkať na lepšie počasie (*Jemné doladenie*).",
+          "rain_sensor": "Voliteľné, napr. záplavový senzor vonku: zapnuté = mokro. Reaguje rýchlejšie ako predpoveď. „Mokro“ platí 60 minút od zapnutia, ak dážď nehlási aj entita počasia (mokrý senzor pomaly vysychá).",
+          "rain_sensor_mode": "Ako sa senzor dažďa a entita počasia kombinujú pri rozhodovaní, či teraz prší.",
           "persons": "Odporúčania chodia len vtedy, keď je doma aspoň jedna z nich, a vydýchaný vzduch sa počíta len keď je niekto doma. Prázdne = domácnosť je stále obsadená.",
           "heating_entity": "Voliteľne input_boolean / switch / binary_sensor / climate, ktorý hovorí, či je vykurovacia sezóna. Bez neho sa použije prah vonkajšej teploty nižšie.",
           "heating_outdoor_threshold": "Použije sa, keď nie je nastavený indikátor kúrenia."
@@ -98,12 +102,16 @@
             "data": {
               "outdoor_temperature": "Vonkajšia teplota",
               "outdoor_humidity": "Vonkajšia vlhkosť",
-              "weather": "Počasie (weather)"
+              "weather": "Počasie (weather)",
+              "rain_sensor": "Senzor dažďa",
+              "rain_sensor_mode": "Použiť senzor dažďa"
             },
             "data_description": {
               "outdoor_temperature": "Vlastný senzor je presnejší ako predpoveď počasia.",
               "outdoor_humidity": "Relatívna vlhkosť vonku.",
-              "weather": "Použije sa, keď senzory vyššie chýbajú alebo nie sú dostupné."
+              "weather": "Použije sa, keď senzory vyššie chýbajú alebo nie sú dostupné. S hodinovou predpoveďou môže vetranie aj počkať na lepšie počasie (*Jemné doladenie*).",
+              "rain_sensor": "Voliteľné, napr. záplavový senzor vonku: zapnuté = mokro. Reaguje rýchlejšie ako predpoveď. „Mokro“ platí 60 minút od zapnutia, ak dážď nehlási aj entita počasia (mokrý senzor pomaly vysychá).",
+              "rain_sensor_mode": "Ako sa senzor dažďa a entita počasia kombinujú pri rozhodovaní, či teraz prší."
             }
           },
           "presence": {
@@ -178,7 +186,8 @@
               "comfort_max": "Maximálna komfortná teplota",
               "cooling_enabled": "Navrhovať ochladenie vetraním",
               "min_open_minutes": "Najkratšie otvorenie, ktoré sa počíta ako vetranie",
-              "auto_detect": "Rozpoznať vetranie aj bez okenných senzorov"
+              "auto_detect": "Rozpoznať vetranie aj bez okenných senzorov",
+              "forecast_max_wait": "Čakať na lepšie počasie najviac"
             },
             "data_description": {
               "rh_target": "Vlhkosť, na ktorú sa chceš vetraním dostať.",
@@ -191,7 +200,8 @@
               "f_rsi": "Kvalita najstudenejšieho miesta pre riziko plesní: 0,7 bežný starší dom, 0,8+ zateplený, 0,5 výrazný tepelný most.",
               "comfort_max": "Nad ňou poradca navrhne ochladenie vetraním, keď je vonku chladnejšie.",
               "min_open_minutes": "Kratšie otvorenie okna sa nezapočíta do „Počtu vetraní dnes“ a nevynuluje čas od posledného vetrania (minúty sa do „Doby vetrania dnes“ pripočítajú aj tak).",
-              "auto_detect": "Rozpozná vetranie podľa rýchleho poklesu teploty a vlhkosti."
+              "auto_detect": "Rozpozná vetranie podľa rýchleho poklesu teploty a vlhkosti.",
+              "forecast_max_wait": "Koľko hodín smie vetranie počkať, keď hodinová predpoveď entity počasia sľubuje suchší vzduch, pri kúrení teplejší vzduch, v horúčave chladnejší vzduch alebo koniec dažďa. Naliehavé vetranie nikdy nečaká. 0 = vetrať vždy hneď."
             }
           }
         }
@@ -374,6 +384,13 @@
         "recommendation": "Čas vyvetrať (ktoré miestnosti a ako dlho)",
         "aired_enough": "Vyvetrané – môžeš zatvoriť okno",
         "close_window": "Okno je otvorené príliš dlho – zatvor ho"
+      }
+    },
+    "rain_sensor_mode": {
+      "options": {
+        "either": "Spolu s počasím – prší, keď to hlási jedno z nich",
+        "confirm": "Len ako potvrdenie – prší, keď to hlásia obe",
+        "sensor_only": "Namiesto počasia – rozhoduje len senzor"
       }
     }
   }

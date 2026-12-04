@@ -59,7 +59,7 @@ A room is **recommended** for airing when:
 
 - the need is at least *Recommend from need score* (70 %),
 - the window is closed,
-- the recommendation is not postponed by the quiet hours (see below).
+- the recommendation is not postponed by the quiet hours or while waiting for better weather (see below).
 
 That is the *Airing recommended* binary sensor. A room without windows is never recommended for itself; its need is passed to a neighbour (see [Rooms without windows](#rooms-without-windows)).
 
@@ -115,6 +115,48 @@ Airing is still recommended during the quiet hours when it is **urgent**:
 
 No airing reminder is sent during the quiet hours either way; it comes when the quiet hours end, if the room still needs it. With the option off, the quiet hours only hold back notifications, as in versions before 0.6.
 
+## Waiting for better weather
+
+With a **weather entity that has an hourly forecast** (met.no, Google Weather, OpenWeatherMap and most others), a room that needs airing may wait a little for better conditions instead of being recommended at once. The forecast is read every 30 minutes with `weather.get_forecasts`.
+
+The forecast is used only as a **change against the current hour**, added to the measured outdoor values: a weather service is often a few degrees or percent off for one house, but the change over the next hours is usually right. For example: the outdoor sensor shows 6.1 g/m³, the forecast 6.5 g/m³ now and 4.8 g/m³ at 14:00, so 14:00 is expected at 6.1 − 1.7 = 4.4 g/m³.
+
+Every forecast hour up to *Wait for better weather at most* (3 h) **from when the need began** is compared with now. An hour is skipped when rain is forecast (condition *rainy*, *pouring*, *lightning-rainy*, *snowy-rainy* or *hail*, a probability of at least 50 % or at least 0.5 mm) and when it falls in the quiet hours (with *Postpone non-urgent airing during quiet hours* on). An hour is better when:
+
+| Reason | When | Gain |
+|---|---|---|
+| `drier` | The room needs drying (humidity score at least 40 or mould score at least 30) and it will be at least 1 g/m³ drier outside | g/m³ drier |
+| `warmer` | The room is heated and it will be at least 3 °C warmer outside, so less heat is lost; when the room also needs drying, the air must not hold more than 0.3 g/m³ more water | °C warmer / 3 |
+| `cooler` | Free cooling is wanted (cooling score at least 30, not heated) and it will be at least 3 °C cooler outside | °C cooler / 3 |
+
+Waiting costs too: **0.1 of the gain per hour** of waiting. The hour with the highest `gain − 0.1 · hours` wins, if that is at least 1. So 1 g/m³ drier is worth waiting for in the next hour, but in three hours it has to be at least 1.3 g/m³.
+
+When it **rains now** (see [Rain now](#rain-now)) and no hour is better, the airing waits for the first hour without rain. When the rain lasts until the end of the waiting time, airing is recommended anyway.
+
+While a room waits:
+
+- *Airing recommended* stays off and no reminder is sent,
+- *Next airing* shows the hour it waits for,
+- the *Airing need* sensor has `deferred_until`, `deferred_reason` (`drier`, `warmer`, `cooler` or `rain`), the expected change outside (`deferred_humidity_change` in g/m³, `deferred_temperature_change` in °C) and a readable `deferred_text`, e.g. *Waits until 14:00: drier outside then (−1.7 g/m³)*.
+
+When the hour comes, airing is recommended and is not postponed again for better weather; only fresh rain can still hold it back until the waiting time is over. Airing **never waits** when it is urgent: mould score at least 50, humidity score 100, or air score 100 (CO₂ at the *bad* level, or twice the airing interval).
+
+Without a weather entity, with a weather entity without an hourly forecast, or with *Wait for better weather at most* set to 0, airing is recommended at once as before. Without humidity in the forecast, only `warmer`, `cooler` and `rain` are possible. The attribute `forecast` of the *Outdoor absolute humidity* sensor shows which case applies.
+
+### Rain now
+
+Whether it rains **now** comes from the state of the weather entity (*rainy*, *pouring*, *lightning-rainy*, *snowy-rainy* or *hail*) and, if set, from the **rain sensor**. *Use the rain sensor* decides how they are combined:
+
+| Option | Rain now when |
+|---|---|
+| Together with the weather (default) | the weather entity or the sensor says so |
+| Only to confirm | both say so (for a sensor that sometimes reports rain wrongly) |
+| Instead of the weather | the sensor says so |
+
+A sensor that is unavailable or unknown is left out, and so is the weather entity. A rain sensor, especially a water leak sensor, stays wet long after the rain, so **"wet" counts only for 60 minutes** after the sensor turned on, unless the weather entity reports rain too.
+
+With a rain sensor but **without an hourly forecast**, the airing waits while it rains, at most *Wait for better weather at most* from when the need began; *Next airing* shows that latest time. The attribute `raining` of the *Outdoor absolute humidity* sensor shows the combined result.
+
 ## Presence
 
 A room counts as **occupied** when at least one of its people is home (`person` state `home`):
@@ -152,7 +194,7 @@ The time constants of such a room are not learned (it has no window sensors); it
 The *Next airing* sensor is a forecast:
 
 - When the room is recommended: the moment it became due.
-- When postponed by the quiet hours: the end of the quiet hours.
+- When postponed by the quiet hours: the end of the quiet hours. When waiting for better weather: the hour it waits for.
 - Otherwise the earlier of:
   - **stale air** (only without a CO₂ sensor and with a threshold of at most 80): when the occupied minutes reach `threshold / 80 · interval`. With the defaults that is 210 minutes of someone being home. The forecast assumes someone will be home the whole time, so it moves when nobody is.
   - **humidity** (needs the learned moisture rate, see [Learning](learning.md#moisture-rate), and airing effective for humidity): when the indoor RH reaches `target + (high − target) · min(threshold, 70) / 70`, at the learned rate.

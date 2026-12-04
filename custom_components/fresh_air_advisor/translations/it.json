@@ -9,6 +9,8 @@
           "outdoor_temperature": "Sensore di temperatura esterna",
           "outdoor_humidity": "Sensore di umidità esterna",
           "weather": "Entità meteo",
+          "rain_sensor": "Sensore di pioggia",
+          "rain_sensor_mode": "Usa il sensore di pioggia",
           "persons": "Persone",
           "heating_entity": "Indicatore di riscaldamento",
           "heating_outdoor_threshold": "Stagione di riscaldamento sotto la temperatura esterna"
@@ -16,7 +18,9 @@
         "data_description": {
           "outdoor_temperature": "Un sensore locale è più preciso di un servizio meteo.",
           "outdoor_humidity": "Umidità relativa esterna.",
-          "weather": "Usata quando i sensori sopra mancano o non sono disponibili.",
+          "weather": "Usata quando i sensori sopra mancano o non sono disponibili. Con una previsione oraria l'aerazione può anche attendere un tempo migliore (*Regolazione fine*).",
+          "rain_sensor": "Facoltativo, ad es. un sensore di allagamento all'esterno: acceso = bagnato. Reagisce più in fretta di un servizio meteo. \"Bagnato\" vale per 60 minuti dall'accensione, a meno che anche l'entità meteo segnali pioggia (un sensore bagnato si asciuga lentamente).",
+          "rain_sensor_mode": "Come si combinano il sensore di pioggia e l'entità meteo per decidere se piove adesso.",
           "persons": "I consigli vengono inviati solo quando almeno una di queste persone è in casa, e l'aria viziata si accumula solo quando c'è qualcuno. Lascia vuoto per considerare la casa sempre abitata.",
           "heating_entity": "input_boolean / switch / binary_sensor / climate facoltativo che indica se la stagione di riscaldamento è attiva. Senza di esso si usa la soglia di temperatura esterna qui sotto.",
           "heating_outdoor_threshold": "Usata quando non è impostato alcun indicatore di riscaldamento."
@@ -98,12 +102,16 @@
             "data": {
               "outdoor_temperature": "Sensore di temperatura esterna",
               "outdoor_humidity": "Sensore di umidità esterna",
-              "weather": "Entità meteo"
+              "weather": "Entità meteo",
+              "rain_sensor": "Sensore di pioggia",
+              "rain_sensor_mode": "Usa il sensore di pioggia"
             },
             "data_description": {
               "outdoor_temperature": "Un sensore locale è più preciso di un servizio meteo.",
               "outdoor_humidity": "Umidità relativa esterna.",
-              "weather": "Usata quando i sensori sopra mancano o non sono disponibili."
+              "weather": "Usata quando i sensori sopra mancano o non sono disponibili. Con una previsione oraria l'aerazione può anche attendere un tempo migliore (*Regolazione fine*).",
+              "rain_sensor": "Facoltativo, ad es. un sensore di allagamento all'esterno: acceso = bagnato. Reagisce più in fretta di un servizio meteo. \"Bagnato\" vale per 60 minuti dall'accensione, a meno che anche l'entità meteo segnali pioggia (un sensore bagnato si asciuga lentamente).",
+              "rain_sensor_mode": "Come si combinano il sensore di pioggia e l'entità meteo per decidere se piove adesso."
             }
           },
           "presence": {
@@ -178,7 +186,8 @@
               "comfort_max": "Temperatura massima di comfort",
               "cooling_enabled": "Suggerisci il raffrescamento gratuito",
               "min_open_minutes": "Apertura più breve che conta come aerazione",
-              "auto_detect": "Rileva l'aerazione senza sensori delle finestre"
+              "auto_detect": "Rileva l'aerazione senza sensori delle finestre",
+              "forecast_max_wait": "Attendi un tempo migliore al massimo"
             },
             "data_description": {
               "rh_target": "Umidità che vuoi raggiungere arieggiando.",
@@ -191,7 +200,8 @@
               "f_rsi": "Qualità della superficie più fredda per il rischio di muffa: 0.7 tipico per una casa più vecchia, 0.8+ ben isolata, 0.5 ponte termico scadente.",
               "comfort_max": "Sopra questo valore il consulente suggerisce il raffrescamento gratuito quando fuori è più fresco.",
               "min_open_minutes": "Le aperture più brevi non vengono conteggiate in 'Aerazioni oggi' e non azzerano il tempo dall'ultima aerazione (i loro minuti contano comunque in 'Tempo di aerazione oggi').",
-              "auto_detect": "Riconosce l'aerazione da un rapido calo di temperatura e umidità."
+              "auto_detect": "Riconosce l'aerazione da un rapido calo di temperatura e umidità.",
+              "forecast_max_wait": "Quante ore l'aerazione può attendere quando la previsione oraria dell'entità meteo promette aria più secca, aria più calda con il riscaldamento acceso, aria più fresca nelle giornate calde o la fine della pioggia. L'aerazione urgente non attende mai. 0 = arieggia sempre subito."
             }
           }
         }
@@ -374,6 +384,13 @@
         "recommendation": "È ora di arieggiare (quali stanze e per quanto)",
         "aired_enough": "Arieggiato - puoi chiudere la finestra",
         "close_window": "Finestra aperta troppo a lungo - chiudila"
+      }
+    },
+    "rain_sensor_mode": {
+      "options": {
+        "either": "Insieme al meteo – piove quando lo segnala uno dei due",
+        "confirm": "Solo come conferma – piove quando lo segnalano entrambi",
+        "sensor_only": "Al posto del meteo – decide solo il sensore"
       }
     }
   }

@@ -88,6 +88,11 @@ TEXTS: dict[str, dict[str, str]] = {
         "done": "Vyvětráno",
         "snooze": "Odložit 1 h",
         "ai_language": "in Czech",
+        "wait_quiet_hours": "Počká do {time}: noční klid",
+        "wait_rain": "Počká do {time}: teď prší",
+        "wait_drier": "Počká do {time}: venku bude sušeji ({ah} g/m³)",
+        "wait_warmer": "Počká do {time}: venku bude tepleji ({t} °C)",
+        "wait_cooler": "Počká do {time}: venku bude chladněji ({t} °C)",
     },
     "sk": {
         "rec_title": "Čas vyvetrať 🌬️",
@@ -104,6 +109,11 @@ TEXTS: dict[str, dict[str, str]] = {
         "done": "Vyvetrané",
         "snooze": "Odložiť 1 h",
         "ai_language": "in Slovak",
+        "wait_quiet_hours": "Počká do {time}: nočný kľud",
+        "wait_rain": "Počká do {time}: teraz prší",
+        "wait_drier": "Počká do {time}: vonku bude sušejšie ({ah} g/m³)",
+        "wait_warmer": "Počká do {time}: vonku bude teplejšie ({t} °C)",
+        "wait_cooler": "Počká do {time}: vonku bude chladnejšie ({t} °C)",
     },
     "pl": {
         "rec_title": "Czas wywietrzyć 🌬️",
@@ -120,6 +130,11 @@ TEXTS: dict[str, dict[str, str]] = {
         "done": "Zrobione",
         "snooze": "Odłóż o 1 h",
         "ai_language": "in Polish",
+        "wait_quiet_hours": "Poczeka do {time}: cisza nocna",
+        "wait_rain": "Poczeka do {time}: teraz pada",
+        "wait_drier": "Poczeka do {time}: na zewnątrz będzie suszej ({ah} g/m³)",
+        "wait_warmer": "Poczeka do {time}: na zewnątrz będzie cieplej ({t} °C)",
+        "wait_cooler": "Poczeka do {time}: na zewnątrz będzie chłodniej ({t} °C)",
     },
     "de": {
         "rec_title": "Zeit zu lüften 🌬️",
@@ -136,6 +151,11 @@ TEXTS: dict[str, dict[str, str]] = {
         "done": "Erledigt",
         "snooze": "1 h später",
         "ai_language": "in German",
+        "wait_quiet_hours": "Wartet bis {time}: Ruhezeit",
+        "wait_rain": "Wartet bis {time}: es regnet gerade",
+        "wait_drier": "Wartet bis {time}: draußen wird es trockener ({ah} g/m³)",
+        "wait_warmer": "Wartet bis {time}: draußen wird es wärmer ({t} °C)",
+        "wait_cooler": "Wartet bis {time}: draußen wird es kühler ({t} °C)",
     },
     "hu": {
         "rec_title": "Ideje szellőztetni 🌬️",
@@ -152,6 +172,11 @@ TEXTS: dict[str, dict[str, str]] = {
         "done": "Kész",
         "snooze": "Halasztás 1 órára",
         "ai_language": "in Hungarian",
+        "wait_quiet_hours": "Vár {time}-ig: csendes időszak",
+        "wait_rain": "Vár {time}-ig: most esik az eső",
+        "wait_drier": "Vár {time}-ig: kint szárazabb lesz ({ah} g/m³)",
+        "wait_warmer": "Vár {time}-ig: kint melegebb lesz ({t} °C)",
+        "wait_cooler": "Vár {time}-ig: kint hűvösebb lesz ({t} °C)",
     },
     "it": {
         "rec_title": "È ora di arieggiare 🌬️",
@@ -168,6 +193,11 @@ TEXTS: dict[str, dict[str, str]] = {
         "done": "Fatto",
         "snooze": "Rimanda di 1 h",
         "ai_language": "in Italian",
+        "wait_quiet_hours": "Attende fino alle {time}: ore di silenzio",
+        "wait_rain": "Attende fino alle {time}: ora piove",
+        "wait_drier": "Attende fino alle {time}: fuori sarà più secco ({ah} g/m³)",
+        "wait_warmer": "Attende fino alle {time}: fuori sarà più caldo ({t} °C)",
+        "wait_cooler": "Attende fino alle {time}: fuori sarà più fresco ({t} °C)",
     },
     "en": {
         "rec_title": "Time to air out 🌬️",
@@ -184,6 +214,11 @@ TEXTS: dict[str, dict[str, str]] = {
         "done": "Done",
         "snooze": "Snooze 1 h",
         "ai_language": "in English",
+        "wait_quiet_hours": "Waits until {time}: quiet hours",
+        "wait_rain": "Waits until {time}: raining now",
+        "wait_drier": "Waits until {time}: drier outside then ({ah} g/m³)",
+        "wait_warmer": "Waits until {time}: warmer outside then ({t} °C)",
+        "wait_cooler": "Waits until {time}: cooler outside then ({t} °C)",
     },
 }
 
@@ -233,6 +268,24 @@ def build_recommendation_message(
     if heated:
         footer += t["drop"].format(drop=_fmt(max(r["expected_temp_drop"] for r in heated), 1))
     return t["rec_title"], "\n".join(lines) + "\n" + footer
+
+
+def build_wait_text(
+    reason: str | None,
+    until: str,
+    lang: str,
+    ah_change: float | None = None,
+    t_change: float | None = None,
+) -> str | None:
+    """Why an airing waits, e.g. "Waits until 14:00: drier outside then (−1.4 g/m³)".
+
+    `until` is the local time already formatted (HH:MM)."""
+    t = TEXTS.get(lang, TEXTS["en"])
+    template = t.get(f"wait_{reason}")
+    if template is None:
+        return None
+    signed = None if t_change is None else ("+" if t_change > 0 else "") + _fmt(t_change, 1)
+    return template.format(time=until, ah=_fmt(ah_change, 1), t=signed or "?")
 
 
 def build_close_message(room: dict[str, Any], t_out: float | None, lang: str) -> tuple[str, str]:

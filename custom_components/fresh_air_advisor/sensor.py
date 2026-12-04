@@ -201,6 +201,9 @@ class RoomSensor(RoomEntity, SensorEntity):
                 "snoozed_until": room.snoozed_until,
                 "deferred_until": room.deferred_until,
                 "deferred_reason": room.deferred_reason,
+                "deferred_text": room.deferred_text,
+                "deferred_humidity_change": room.deferred_ah_change,
+                "deferred_temperature_change": room.deferred_t_change,
                 "occupied_minutes_since_airing": round(rt.occupied_minutes) if rt else None,
             }
             if a:
@@ -284,6 +287,8 @@ class OutdoorAbsHumiditySensor(AdvisorEntity, SensorEntity):
             "outdoor_humidity": data.outdoor_humidity,
             "someone_home": data.occupied,
             "heating_season": data.heating_season,
+            "forecast": data.forecast,
+            "raining": data.raining,
         }
 
 

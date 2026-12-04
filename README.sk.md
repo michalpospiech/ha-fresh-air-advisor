@@ -13,6 +13,7 @@ Stačia senzory teploty a vlhkosti, ktoré už máš. Senzory CO₂ a okenné ko
 - 🍄 **Riziko plesní.** Odhaduje relatívnu vlhkosť pri najstudenejšom mieste steny (teplotný faktor fRsi podľa EN ISO 13788).
 - 🫁 **Vydýchaný vzduch.** Keď máš senzor CO₂, riadi sa ním. Inak počíta, ako dlho bol od posledného vetrania niekto doma.
 - 🔥 **Ohľaduplné ku kúreniu.** Nárazové vetranie skráti tak, aby vzduch v miestnosti vychladol najviac o nastavenú hodnotu (predvolene 2 °C). Keď je v zime vzduch suchý, vetrá len krátko kvôli výmene vzduchu.
+- 🌦️ **Počká na lepšie počasie.** S hodinovou predpoveďou môže nenaliehavé vetranie pár hodín počkať (predvolene 3 h), keď bude vonku výrazne suchšie, pri kúrení teplejšie, v horúčave chladnejšie, alebo keď teraz prší (podľa entity počasia alebo vlastného senzora dažďa).
 - 🏠 **Prítomnosť.** Vyberieš osoby, na ktorých záleží. Výzvy chodia len na telefóny tých, čo sú doma, a vydýchaný vzduch sa počíta len keď je niekto doma. Miestnosť môže mať vlastné osoby, napr. jedno poschodie alebo domácnosť.
 - 🎓 **Učí sa.** Z každého otvorenia okna sa naučí, ako rýchlo sa v danej miestnosti vymení vzduch a ako rýchlo chladne. Sleduje aj to, ako rýchlo pribúda vlhkosť. Podľa toho počíta dobu vetrania a predpoveď ďalšieho vetrania.
 - 🪟 **Pri otvorenom okne.** Upozornenie *Vyvetrané*, keď okno dosiahne odporúčanú dobu, a pripomienka *Zatvor okno*, keď zostane v zime otvorené oveľa dlhšie. Keď nie je nikto doma, dostanú ju všetci z miestnosti.

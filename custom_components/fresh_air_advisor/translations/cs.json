@@ -9,6 +9,8 @@
           "outdoor_temperature": "Venkovní teplota",
           "outdoor_humidity": "Venkovní vlhkost",
           "weather": "Počasí (weather)",
+          "rain_sensor": "Čidlo deště",
+          "rain_sensor_mode": "Použít čidlo deště",
           "persons": "Osoby",
           "heating_entity": "Indikátor topení",
           "heating_outdoor_threshold": "Topná sezóna pod venkovní teplotou"
@@ -16,7 +18,9 @@
         "data_description": {
           "outdoor_temperature": "Vlastní čidlo je přesnější než předpověď.",
           "outdoor_humidity": "Relativní vlhkost venku.",
-          "weather": "Použije se, když čidla výše chybí nebo nejsou dostupná.",
+          "weather": "Použije se, když čidla výše chybí nebo nejsou dostupná. S hodinovou předpovědí může větrání také počkat na lepší počasí (*Jemné doladění*).",
+          "rain_sensor": "Volitelné, např. zátopové čidlo venku: zapnuto = mokro. Reaguje rychleji než předpověď. „Mokro“ platí 60 minut od zapnutí, pokud déšť nehlásí i entita počasí (mokré čidlo pomalu osychá).",
+          "rain_sensor_mode": "Jak se čidlo deště a entita počasí kombinují při rozhodování, jestli teď prší.",
           "persons": "Doporučení chodí jen když je doma aspoň jedna z nich a „vydýchaný vzduch“ se počítá jen když je někdo doma. Prázdné = domácnost je pořád obsazená.",
           "heating_entity": "Volitelně input_boolean / switch / binary_sensor / climate, který říká, jestli je topná sezóna. Bez něj se použije práh venkovní teploty níže.",
           "heating_outdoor_threshold": "Použije se, když není nastaven indikátor topení."
@@ -98,12 +102,16 @@
             "data": {
               "outdoor_temperature": "Venkovní teplota",
               "outdoor_humidity": "Venkovní vlhkost",
-              "weather": "Počasí (weather)"
+              "weather": "Počasí (weather)",
+              "rain_sensor": "Čidlo deště",
+              "rain_sensor_mode": "Použít čidlo deště"
             },
             "data_description": {
               "outdoor_temperature": "Vlastní čidlo je přesnější než předpověď.",
               "outdoor_humidity": "Relativní vlhkost venku.",
-              "weather": "Použije se, když čidla výše chybí nebo nejsou dostupná."
+              "weather": "Použije se, když čidla výše chybí nebo nejsou dostupná. S hodinovou předpovědí může větrání také počkat na lepší počasí (*Jemné doladění*).",
+              "rain_sensor": "Volitelné, např. zátopové čidlo venku: zapnuto = mokro. Reaguje rychleji než předpověď. „Mokro“ platí 60 minut od zapnutí, pokud déšť nehlásí i entita počasí (mokré čidlo pomalu osychá).",
+              "rain_sensor_mode": "Jak se čidlo deště a entita počasí kombinují při rozhodování, jestli teď prší."
             }
           },
           "presence": {
@@ -178,7 +186,8 @@
               "comfort_max": "Maximální komfortní teplota",
               "cooling_enabled": "Navrhovat ochlazení větráním",
               "min_open_minutes": "Nejkratší otevření, které se počítá jako větrání",
-              "auto_detect": "Poznat větrání i bez okenních čidel"
+              "auto_detect": "Poznat větrání i bez okenních čidel",
+              "forecast_max_wait": "Čekat na lepší počasí nejvýš"
             },
             "data_description": {
               "rh_target": "Vlhkost, na kterou chceš větráním dostat.",
@@ -191,7 +200,8 @@
               "f_rsi": "Kvalita nejstudenějšího místa pro riziko plísní: 0,7 běžný starší dům, 0,8+ zateplený, 0,5 výrazný tepelný most.",
               "comfort_max": "Nad ní rádce navrhne ochlazení větráním, když je venku chladněji.",
               "min_open_minutes": "Kratší otevření okna se nezapočítá do „Počtu větrání dnes“ a nevynuluje čas od posledního větrání (minuty se do „Doby větrání dnes“ přičtou i tak).",
-              "auto_detect": "Pozná větrání podle rychlého poklesu teploty a vlhkosti."
+              "auto_detect": "Pozná větrání podle rychlého poklesu teploty a vlhkosti.",
+              "forecast_max_wait": "Kolik hodin smí větrání počkat, když hodinová předpověď entity počasí slibuje sušší vzduch, při topení teplejší vzduch, v horku chladnější vzduch nebo konec deště. Naléhavé větrání nikdy nečeká. 0 = větrat vždy hned."
             }
           }
         }
@@ -374,6 +384,13 @@
         "recommendation": "Čas vyvětrat (které místnosti a jak dlouho)",
         "aired_enough": "Vyvětráno – můžeš zavřít okno",
         "close_window": "Okno je otevřené moc dlouho – zavři ho"
+      }
+    },
+    "rain_sensor_mode": {
+      "options": {
+        "either": "Spolu s počasím – prší, když to hlásí jedno z nich",
+        "confirm": "Jen jako potvrzení – prší, když to hlásí obě",
+        "sensor_only": "Místo počasí – rozhoduje jen čidlo"
       }
     }
   }

@@ -1,4 +1,4 @@
-# Mutation tests (mutmut) of the pure model: physics.py and learning.py.
+# Mutation tests (mutmut) of the pure model: physics.py, learning.py and forecast.py.
 #
 # mutmut makes small changes to the code one at a time (">=" to ">", "0.5" to "1.5",
 # "and" to "or", ...) and runs the tests for each. A change no test notices
@@ -17,9 +17,11 @@ on:
     paths:
       - custom_components/fresh_air_advisor/physics.py
       - custom_components/fresh_air_advisor/learning.py
+      - custom_components/fresh_air_advisor/forecast.py
       - custom_components/fresh_air_advisor/const.py
       - tests/test_physics.py
       - tests/test_learning.py
+      - tests/test_forecast.py
       - tests/test_model_snapshot.py
       - tests/__snapshots__/test_model_snapshot.ambr
       - pyproject.toml

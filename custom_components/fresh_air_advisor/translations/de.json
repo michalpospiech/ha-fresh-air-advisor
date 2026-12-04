@@ -9,6 +9,8 @@
           "outdoor_temperature": "Außentemperatursensor",
           "outdoor_humidity": "Außenfeuchtesensor",
           "weather": "Wetter-Entität",
+          "rain_sensor": "Regensensor",
+          "rain_sensor_mode": "Regensensor verwenden",
           "persons": "Personen",
           "heating_entity": "Heizindikator",
           "heating_outdoor_threshold": "Heizperiode unter Außentemperatur"
@@ -16,7 +18,9 @@
         "data_description": {
           "outdoor_temperature": "Ein lokaler Sensor ist genauer als ein Wetterdienst.",
           "outdoor_humidity": "Relative Luftfeuchtigkeit draußen.",
-          "weather": "Wird verwendet, wenn die Sensoren oben fehlen oder nicht verfügbar sind.",
+          "weather": "Wird verwendet, wenn die Sensoren oben fehlen oder nicht verfügbar sind. Mit einer stündlichen Vorhersage kann das Lüften auch auf besseres Wetter warten (*Feinabstimmung*).",
+          "rain_sensor": "Optional, z. B. ein Wassermelder draußen: an = nass. Reagiert schneller als ein Wetterdienst. „Nass“ gilt 60 Minuten nach dem Einschalten, außer die Wetter-Entität meldet ebenfalls Regen (ein nasser Sensor trocknet langsam).",
+          "rain_sensor_mode": "Wie Regensensor und Wetter-Entität kombiniert werden, um zu entscheiden, ob es gerade regnet.",
           "persons": "Empfehlungen werden nur gesendet, wenn mindestens eine dieser Personen zu Hause ist, und verbrauchte Luft zählt nur, solange jemand zu Hause ist. Leer = Zuhause gilt immer als bewohnt.",
           "heating_entity": "Optional ein input_boolean / switch / binary_sensor / climate, der angibt, ob Heizperiode ist. Ohne ihn wird die Außentemperaturschwelle unten verwendet.",
           "heating_outdoor_threshold": "Wird verwendet, wenn kein Heizindikator gesetzt ist."
@@ -98,12 +102,16 @@
             "data": {
               "outdoor_temperature": "Außentemperatursensor",
               "outdoor_humidity": "Außenfeuchtesensor",
-              "weather": "Wetter-Entität"
+              "weather": "Wetter-Entität",
+              "rain_sensor": "Regensensor",
+              "rain_sensor_mode": "Regensensor verwenden"
             },
             "data_description": {
               "outdoor_temperature": "Ein lokaler Sensor ist genauer als ein Wetterdienst.",
               "outdoor_humidity": "Relative Luftfeuchtigkeit draußen.",
-              "weather": "Wird verwendet, wenn die Sensoren oben fehlen oder nicht verfügbar sind."
+              "weather": "Wird verwendet, wenn die Sensoren oben fehlen oder nicht verfügbar sind. Mit einer stündlichen Vorhersage kann das Lüften auch auf besseres Wetter warten (*Feinabstimmung*).",
+              "rain_sensor": "Optional, z. B. ein Wassermelder draußen: an = nass. Reagiert schneller als ein Wetterdienst. „Nass“ gilt 60 Minuten nach dem Einschalten, außer die Wetter-Entität meldet ebenfalls Regen (ein nasser Sensor trocknet langsam).",
+              "rain_sensor_mode": "Wie Regensensor und Wetter-Entität kombiniert werden, um zu entscheiden, ob es gerade regnet."
             }
           },
           "presence": {
@@ -178,7 +186,8 @@
               "comfort_max": "Maximale Komforttemperatur",
               "cooling_enabled": "Kühlung durch Lüften vorschlagen",
               "min_open_minutes": "Kürzeste Öffnung, die als Lüften zählt",
-              "auto_detect": "Lüften ohne Fenstersensoren erkennen"
+              "auto_detect": "Lüften ohne Fenstersensoren erkennen",
+              "forecast_max_wait": "Höchstens auf besseres Wetter warten"
             },
             "data_description": {
               "rh_target": "Feuchte, die du durch Lüften erreichen willst.",
@@ -191,7 +200,8 @@
               "f_rsi": "Qualität der kältesten Stelle für das Schimmelrisiko: 0,7 typischer Altbau, 0,8+ gut gedämmt, 0,5 starke Wärmebrücke.",
               "comfort_max": "Darüber schlägt der Berater Kühlung durch Lüften vor, wenn es draußen kühler ist.",
               "min_open_minutes": "Kürzere Fensteröffnungen zählen nicht zu „Lüftungen heute“ und setzen die Zeit seit dem letzten Lüften nicht zurück (ihre Minuten zählen trotzdem zu „Lüftungsdauer heute“).",
-              "auto_detect": "Erkennt Lüften an einem schnellen Abfall von Temperatur und Feuchte."
+              "auto_detect": "Erkennt Lüften an einem schnellen Abfall von Temperatur und Feuchte.",
+              "forecast_max_wait": "Wie viele Stunden das Lüften warten darf, wenn die stündliche Vorhersage der Wetter-Entität trockenere Luft, beim Heizen wärmere Luft, bei Hitze kühlere Luft oder das Ende des Regens verspricht. Dringendes Lüften wartet nie. 0 = immer sofort lüften."
             }
           }
         }
@@ -374,6 +384,13 @@
         "recommendation": "Zeit zu lüften (welche Räume und wie lange)",
         "aired_enough": "Genug gelüftet – du kannst das Fenster schließen",
         "close_window": "Fenster zu lange offen – schließ es"
+      }
+    },
+    "rain_sensor_mode": {
+      "options": {
+        "either": "Zusammen mit dem Wetter – Regen, wenn einer es meldet",
+        "confirm": "Nur zur Bestätigung – Regen, wenn beide es melden",
+        "sensor_only": "Statt des Wetters – nur der Sensor entscheidet"
       }
     }
   }
