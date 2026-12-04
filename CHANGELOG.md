@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.6.0b1] - 2026-12-04
+
 ### Added
 - **Learning status** sensor for every room (diagnostic): *Learning*, *Learned* or *Not learning* (no window sensor). Attributes show how many airings were used for the humidity exchange and the cooling time, the progress, and how the last airing was used - or why not: the window was already open at a restart, open for less than 3 or more than 60 minutes, inside and outside too similar, or no clear change measured.
 - Option **Postpone non-urgent airing during quiet hours** (on by default, in *Notifications*).
@@ -14,24 +16,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 - **Quiet hours now also postpone the recommendation itself**, not only the notification. During quiet hours a room is not marked for airing unless it is urgent (surface humidity close to the mould limit, or humidity at least 10 % above *High humidity*), and *Next airing* shows the end of the quiet hours. The *Airing need* sensor has the new attributes `deferred_until` and `deferred_reason`. Turn the option off to get the previous behaviour.
 
-## [0.5.0b3] - 2026-12-03
-
-### Added
-- **Italian** translation: settings, entity names, services and notifications, plus `README.it.md`.
-
-## [0.5.0b2] - 2026-12-03
-
-### Added
-- Sensors **Aired through** (on a room without windows: the rooms it is aired through) and **Also airs** (on those rooms: the inner rooms they also air), so the setup is visible on the room's device page. They exist only for rooms that use *Aired through rooms*.
-
-### Fixed
-- **Next airing** no longer changes every minute. While airing was due it jumped to "now" on every update, and the forecast moved by seconds, so each minute wrote a new state and a new logbook entry (visible in the device's *Activity*). It now stays at the moment airing became due, and a forecast only changes when it moves by 5 minutes or more.
-
-## [0.5.0b1] - 2026-12-03
+## [0.5.0] - 2026-12-04
 
 ### Added
 - **Rooms without windows** (e.g. an inner hallway) can be *aired through* neighbouring rooms (room setting *Aired through rooms*). Such a room never gets its own airing reminder. When it needs fresh air, the neighbour that needs it most is recommended instead, for the longer of both airing times and with a note to keep the door open. Every airing of those neighbours (window sensor, *Mark as aired*, *Done* in a notification) also counts for this room: *Last aired*, *Airings today* and *Airing time today*. Automatic airing detection is off for such rooms.
+- Sensors **Aired through** (on a room without windows: the rooms it is aired through) and **Also airs** (on those rooms: the inner rooms they also air), so the setup is visible on the room's device page. They exist only for rooms that use *Aired through rooms*.
 - Attributes `aired_via` and `also_airs` on the *Airing need* sensor.
+- **Italian** translation: settings, entity names, services and notifications, plus `README.it.md`.
+- A guide for translators in the README (fixing a wording, adding a language).
+
+### Fixed
+- **Next airing** no longer changes every minute. While airing was due it jumped to "now" on every update, and the forecast moved by seconds, so each minute wrote a new state and a new logbook entry (visible in the device's *Activity*). It now stays at the moment airing became due, and a forecast only changes when it moves by 5 minutes or more.
 
 ## [0.4.2] - 2026-12-03
 

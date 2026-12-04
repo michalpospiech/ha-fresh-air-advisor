@@ -42,6 +42,12 @@ Poi aggiungi tutte le stanze con **Aggiungi stanza** nella scheda dell'integrazi
 
 **Stanze senza finestre** (ad es. un corridoio interno): in **Arieggiata attraverso le stanze** indica le stanze vicine da cui riceve l'aria. La stanza non riceve più promemoria propri; quando ha bisogno di aria fresca viene consigliata la stanza vicina con l'invito a lasciare la porta aperta, e ogni aerazione delle stanze vicine (sensore della finestra o *Fatto*) vale anche per lei.
 
+## Traduzioni e supporto
+
+Correzioni e nuove lingue sono benvenute, la guida è nel [README in inglese](README.md#translations).
+
+Se Fresh Air Advisor ti è utile, puoi [offrirmi un caffè](https://buymeacoffee.com/poskol). ☕
+
 ## Aggiornamenti
 
 Le nuove versioni escono come GitHub Release; il Marketplace (o HACS) le trova e HA le propone in *Impostazioni → Aggiornamenti*. Le versioni di prova (`b`/`rc`) si ricevono solo con l'interruttore *Pre-release* attivo. Le modifiche sono nel [CHANGELOG.md](CHANGELOG.md).
