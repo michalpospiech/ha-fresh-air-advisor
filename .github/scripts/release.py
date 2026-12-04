@@ -6,8 +6,11 @@
         version=<manifest version>
         release=true|false     version is higher than the latest tag
         prerelease=true|false  version is a beta / release candidate (e.g. 0.2.0b1)
+        latest=true|false      a stable version higher than every stable release ("Latest" on GitHub)
       Exits with an error when the version is lower than the latest tag
-      (protection against an accidental downgrade).
+      (protection against an accidental downgrade). On a maintenance branch release/X.Y
+      ($GITHUB_REF_NAME) only the tags X.Y.* count and the version must be X.Y.*, so a fix
+      like 0.5.1 can come out after 0.6.0b1.
 
   python .github/scripts/release.py notes <version>
       Prints the "## [<version>]" section of CHANGELOG.md (without its heading).
@@ -61,6 +64,16 @@ def _output(**values: str) -> None:
     print(lines, end="")
 
 
+def _line() -> str | None:
+    """ "0.5" on a maintenance branch release/0.5, None on master."""
+    ref = os.environ.get("GITHUB_REF_NAME", "")
+    return ref.removeprefix("release/") if ref.startswith("release/") else None
+
+
+def _is_prerelease(version: AwesomeVersion) -> bool:
+    return bool(version.beta or version.release_candidate or version.alpha)
+
+
 def check() -> int:
     raw = json.loads(MANIFEST.read_text(encoding="utf-8"))["version"]
     try:
@@ -68,12 +81,19 @@ def check() -> int:
     except Exception as err:  # noqa: BLE001
         print(f"::error::manifest.json version {raw!r} is not a valid version: {err}")
         return 1
-    prerelease = "true" if (version.beta or version.release_candidate or version.alpha) else "false"
+    prerelease = "true" if _is_prerelease(version) else "false"
     tags = _tags()
     if raw in {str(t) for t in tags}:
         print(f"Tag {raw} already exists - nothing to release.")
-        _output(version=raw, release="false", prerelease=prerelease)
+        _output(version=raw, release="false", prerelease=prerelease, latest="false")
         return 0
+    line = _line()
+    if line is not None:
+        # a maintenance branch: only its own MAJOR.MINOR line counts (0.5.1 after 0.6.0b1 is fine)
+        if f"{version.major}.{version.minor}" != line:
+            print(f"::error::manifest.json version {raw} does not belong to the branch release/{line}.")
+            return 1
+        tags = [t for t in tags if f"{t.major}.{t.minor}" == line]
     latest = max(tags) if tags else None
     if latest is not None and version < latest:
         print(
@@ -81,8 +101,11 @@ def check() -> int:
             "This looks like an accidental downgrade."
         )
         return 1
-    print(f"manifest.json version: {raw}, latest tag: {latest or '-'} -> release")
-    _output(version=raw, release="true", prerelease=prerelease)
+    # "Latest" on GitHub: a stable release higher than every stable release so far
+    stable = [t for t in _tags() if not _is_prerelease(t)]
+    newest = "true" if not _is_prerelease(version) and all(version > t for t in stable) else "false"
+    print(f"manifest.json version: {raw}, latest tag: {latest or '-'} -> release (latest: {newest})")
+    _output(version=raw, release="true", prerelease=prerelease, latest=newest)
     return 0
 
 

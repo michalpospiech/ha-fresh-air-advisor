@@ -2,19 +2,20 @@
 #
 # What runs when:
 #
-#   every pull request and push to master
+#   every pull request, every push to master and to a maintenance branch release/X.Y
 #     ruff, tests on the oldest supported and the latest Home Assistant (coverage in
 #     the job summary), hassfest
 #   pull requests only (pr.yml)
 #     version and CHANGELOG check; mutation tests when the model changes (mutation.yml)
-#   push to master only
+#   push to master or a maintenance branch release/X.Y
 #     HACS validation; tag + GitHub Release when manifest.json "version" went up
+#     (on release/X.Y compared with the X.Y.* tags only, e.g. 0.5.1 after 0.6.0b1)
 #   weekly (Monday) and by hand
 #     tests, hassfest, HACS validation - catches a new Home Assistant release (or a
 #     new version of a dependency) breaking something without a change on our side;
 #     full mutation tests (mutation.yml)
 #
-# Release (push to master, after all checks pass), from manifest.json "version":
+# Release (push to master or release/X.Y, after all checks pass), from manifest.json "version":
 #   - version > latest tag  -> tag, build fresh_air_advisor.zip and publish
 #                              a GitHub Release (notes = CHANGELOG.md section)
 #   - version == latest tag -> skip (normal dev commit)
@@ -34,7 +35,7 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [master, "release/**"]
   pull_request:
     branches: [master]
   schedule:
@@ -118,7 +119,7 @@ jobs:
 
   release:
     name: Tag and release
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/heads/release/'))
     # HACS validation is not required: it checks repository metadata (description,
     # topics), not the code, and must not block a release.
     needs: [ruff, tests, hassfest]
@@ -155,6 +156,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
           PRERELEASE: ${{ steps.version.outputs.prerelease }}
+          LATEST: ${{ steps.version.outputs.latest }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -163,7 +165,13 @@ jobs:
 
           python .github/scripts/release.py notes "${VERSION}" > release-notes.md
           args=(--title "${VERSION}" --verify-tag)
-          if [ "${PRERELEASE}" = "true" ]; then args+=(--prerelease); else args+=(--latest); fi
+          if [ "${PRERELEASE}" = "true" ]; then
+            args+=(--prerelease)
+          elif [ "${LATEST}" = "true" ]; then
+            args+=(--latest)
+          else
+            args+=(--latest=false)  # e.g. a fix of an older line after a newer stable release
+          fi
 
           if [ ! -s release-notes.md ]; then
             echo "::warning::CHANGELOG.md has no section for ${VERSION} - using generated release notes."

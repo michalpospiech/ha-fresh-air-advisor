@@ -129,3 +129,21 @@ def test_learning_outcome_is_recorded() -> None:
     }
     assert RoomRuntime.from_dict(rt.as_dict()).learned.last_airing == rt.learned.last_airing
     assert rt.learned.samples_humidity == 1
+
+
+def test_shared_airings_overlapping_count_once() -> None:
+    from datetime import UTC
+
+    t0 = datetime(2026, 12, 4, 8, 0, tzinfo=UTC)
+    rt = RoomRuntime()
+    rt.count_shared_airing(t0, t0 + timedelta(minutes=10))
+    # a second room was open 2-12 min: the same airing, two more minutes
+    rt.count_shared_airing(t0 + timedelta(minutes=2), t0 + timedelta(minutes=12))
+    # a third one inside it: nothing new
+    rt.count_shared_airing(t0 + timedelta(minutes=3), t0 + timedelta(minutes=5))
+    # touching the end still counts as the same airing
+    rt.count_shared_airing(t0 + timedelta(minutes=12), t0 + timedelta(minutes=13))
+    assert (rt.airings_today, rt.airing_minutes_today, rt.last_airing_minutes) == (1, 13.0, 13.0)
+    # later, separately
+    rt.count_shared_airing(t0 + timedelta(minutes=14), t0 + timedelta(minutes=20))
+    assert (rt.airings_today, rt.airing_minutes_today, rt.last_airing_minutes) == (2, 19.0, 6.0)

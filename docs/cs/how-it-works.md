@@ -183,7 +183,7 @@ Místnost bez vlastních oken (třeba vnitřní chodba) nejde vyvětrat přímo.
 
 - Místnost **nikdy nedostane vlastní výzvu**.
 - Když potřebuje vyvětrat, doporučí se místo ní soused **s nejvyšší potřebou**. Dostane **delší** z obou dob a poznámku *nech otevřené dveře: Chodba*. Když je okno u některého souseda už otevřené, nic dalšího se nedoporučí.
-- **Každé vyvětrání sousedů se započítá i této místnosti**: okenní čidlo, *Vyvětráno* (tlačítko), *Vyvětráno* v notifikaci. Aktualizuje se *Naposledy vyvětráno*, *Počet větrání dnes* i *Doba větrání dnes*. Podíl vyvětrání se převezme od souseda.
+- **Každé vyvětrání sousedů se započítá i této místnosti**: okenní čidlo, *Vyvětráno* (tlačítko), *Vyvětráno* v notifikaci. Aktualizuje se *Naposledy vyvětráno*, *Počet větrání dnes* i *Doba větrání dnes*. Podíl vyvětrání se převezme od souseda. Okna více sousedů otevřená současně se počítají jako **jedno** větrání; přičtou se jen minuty, které ještě započítané nebyly.
 - Rozpoznávání větrání podle poklesu hodnot je u takové místnosti vypnuté.
 - Místnost dostane senzor *Větrá se přes*, sousedé senzor *Větrá i místnosti*.
 
