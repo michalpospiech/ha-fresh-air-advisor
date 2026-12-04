@@ -4,6 +4,8 @@
 
 🇬🇧 [English](README.md) · 🇨🇿 [Čeština](README.cs.md) · 🇸🇰 [Slovenčina](README.sk.md) · 🇵🇱 [Polski](README.pl.md) · 🇩🇪 [Deutsch](README.de.md) · 🇭🇺 [Magyar](README.hu.md) · 🇮🇹 **Italiano**
 
+📖 **[Documentazione](docs/en/README.md)** (English) · [česky](docs/cs/README.md)
+
 Ti dice **quando** arieggiare **quale stanza** e **per quanto tempo**, senza raffreddare la casa mentre il riscaldamento è acceso.
 Bastano i sensori di temperatura e umidità che hai già. Sensori di CO₂ e contatti delle finestre migliorano i risultati, ma non sono necessari.
 

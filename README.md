@@ -8,6 +8,8 @@
 
 🇬🇧 **English** · 🇨🇿 [Čeština](README.cs.md) · 🇸🇰 [Slovenčina](README.sk.md) · 🇵🇱 [Polski](README.pl.md) · 🇩🇪 [Deutsch](README.de.md) · 🇭🇺 [Magyar](README.hu.md) · 🇮🇹 [Italiano](README.it.md)
 
+📖 **[Documentation](docs/en/README.md)** · [Dokumentace česky](docs/cs/README.md)
+
 Tells you **when** to air out **which room** and **for how long**, without cooling your home down while the heating is on.
 It uses only the temperature and humidity sensors you already have. CO₂ sensors and window contacts make it better but aren't required.
 
@@ -24,7 +26,17 @@ It uses only the temperature and humidity sensors you already have. CO₂ sensor
 
 ## Documentation
 
-The [full documentation](docs/en/README.md) ([česky](docs/cs/README.md)) explains in detail how the integration decides and learns, every setting, entity, service and event, and how to solve common problems.
+The full documentation explains everything in detail ([česky](docs/cs/README.md)):
+
+| Chapter | What you find there |
+|---|---|
+| [Getting started](docs/en/getting-started.md) | Installation, first setup, adding rooms, the first days |
+| [Configuration](docs/en/configuration.md) | Every setting with its default, range and meaning |
+| [How it decides](docs/en/how-it-works.md) | Absolute humidity, mould risk, stale air, the need score, the airing time, quiet hours, rooms without windows, the forecast |
+| [Learning](docs/en/learning.md) | What it learns from window sensors, when an airing is used, the learning status |
+| [Notifications](docs/en/notifications.md) | Kinds, recipients, timing, buttons, AI texts |
+| [Entities, services and events](docs/en/entities.md) | Every entity and attribute, services, events, diagnostics |
+| [Troubleshooting](docs/en/troubleshooting.md) | No notification, nothing learned, odd forecast |
 
 ## Screenshots
 

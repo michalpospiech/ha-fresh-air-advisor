@@ -4,6 +4,8 @@
 
 🇬🇧 [English](README.md) · 🇨🇿 [Čeština](README.cs.md) · 🇸🇰 [Slovenčina](README.sk.md) · 🇵🇱 **Polski** · 🇩🇪 [Deutsch](README.de.md) · 🇭🇺 [Magyar](README.hu.md) · 🇮🇹 [Italiano](README.it.md)
 
+📖 **[Dokumentacja](docs/en/README.md)** (English) · [česky](docs/cs/README.md)
+
 Mówi, **kiedy**, **które pomieszczenie** i **jak długo** wietrzyć, żeby podczas ogrzewania nie wychłodzić mieszkania.
 Wystarczą czujniki temperatury i wilgotności, które już masz. Czujniki CO₂ i kontaktrony okien poprawiają wyniki, ale nie są wymagane.
 

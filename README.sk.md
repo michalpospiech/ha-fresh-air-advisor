@@ -4,6 +4,8 @@
 
 🇬🇧 [English](README.md) · 🇨🇿 [Čeština](README.cs.md) · 🇸🇰 **Slovenčina** · 🇵🇱 [Polski](README.pl.md) · 🇩🇪 [Deutsch](README.de.md) · 🇭🇺 [Magyar](README.hu.md) · 🇮🇹 [Italiano](README.it.md)
 
+📖 **[Dokumentácia](docs/en/README.md)** (English) · [česky](docs/cs/README.md)
+
 Povie ti, **kedy** a **ktorú miestnosť** vyvetrať a **na ako dlho**, aby ti počas kúrenia nevychladol byt.
 Stačia senzory teploty a vlhkosti, ktoré už máš. Senzory CO₂ a okenné kontakty výsledky zlepšia, ale nie sú nutné.
 
