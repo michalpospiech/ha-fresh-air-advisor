@@ -23,6 +23,8 @@ Pro obě hodnoty je potřeba aspoň jeden zdroj. Venkovní hodnoty ovlivňují s
 | Osoby | – | Entity `person`. Doporučení chodí, jen když je aspoň jedna z nich doma, a vydýchaný vzduch se počítá, jen když je někdo doma. Prázdné = dům je stále obydlený. |
 | Indikátor topení | – | `input_boolean`, `switch` nebo `binary_sensor`, který je v topné sezóně `on`, nebo entita `climate` v režimu `heat`, `auto` či `heat_cool`. |
 | Topná sezóna pod venkovní teplotou | 14 °C (−10 až 25) | Použije se, když není nastavený indikátor: pod touto venkovní teplotou je topná sezóna. |
+| Připomenout před obvyklým odchodem | 60 min (0–180) | Jak dlouho před obvyklým odchodem (naučeným z historie osob) doporučit místnosti, které by bylo potřeba vyvětrat dřív, než se všichni vrátí. 0 = vypnuto. Viz [Než odejdeš](how-it-works.md#než-odejdeš). |
+| Senzor pracovního dne | – | Volitelný `binary_sensor`, zapnuto = pracovní den (např. z integrace Workday). Bez něj jsou pracovní dny pondělí až pátek. |
 
 Nepoužívej entitu, která se přes den zapíná a vypíná (třeba běh kotle). Topná sezóna rozhoduje, jestli se doba větrání zkrátí kvůli teplu v místnosti, takže by se měla měnit nejvýš jednou za pár dní.
 
@@ -38,7 +40,7 @@ Nepoužívej entitu, která se přes den zapíná a vypíná (třeba běh kotle)
 | Sbírat připomínky po dobu | 3 min (0–30) | Místnosti, které přijdou na řadu během této doby, dorazí v jedné zprávě, místnosti těsně pod prahem se přidají. 0 = poslat hned. Viz [Jedna zpráva místo mnoha](notifications.md#jedna-zpráva-místo-mnoha). |
 | Nejvíc zpráv za hodinu na příjemce | 0 (0–20) | 0 = bez omezení. *Okno je otevřené moc dlouho* se nikdy nezadrží. |
 | Kopírovat doporučení do oznámení v Home Assistantu | zapnuto | Celé doporučení se ukáže i pod zvonkem v Home Assistantu, další ho nahradí a zmizí, když už žádná místnost nepotřebuje vyvětrat. |
-| Které notifikace posílat | všechny tři | *Čas vyvětrat*, *Vyvětráno*, *Okno je otevřené moc dlouho*. Nezaškrtnuté druhy se neposílají, entity a události se ale aktualizují dál. |
+| Které notifikace posílat | všechny čtyři | *Čas vyvětrat*, *Vyvětrej, než odejdeš*, *Vyvětráno*, *Okno je otevřené moc dlouho*. Nezaškrtnuté druhy se neposílají, entity a události se ale aktualizují dál. |
 | Tlačítka v notifikaci | zapnuto | Přidá do notifikací aplikace Companion tlačítka *Vyvětráno* a *Odložit 1 h*. |
 | Po klepnutí otevřít | – | Cesta v Home Assistantu, kterou otevře klepnutí na notifikaci v telefonu, např. `/dashboard-vetrani`. |
 | Jazyk notifikací | jazyk Home Assistantu | Čeština, slovenština, polština, němčina, maďarština, italština nebo angličtina. |

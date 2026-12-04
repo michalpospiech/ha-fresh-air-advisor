@@ -12,7 +12,10 @@ from homeassistant.helpers.typing import ConfigType
 from .const import (
     ATTR_MINUTES,
     ATTR_NOTIFY,
+    CONF_NOTIFY_TYPES,
     DOMAIN,
+    NOTIFY_BEFORE_LEAVING,
+    NOTIFY_RECOMMENDATION,
     SERVICE_EVALUATE,
     SERVICE_MARK_VENTILATED,
     SERVICE_RESET_LEARNING,
@@ -113,6 +116,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: VentilationConfigEntry) 
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_reload))
+    return True
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: VentilationConfigEntry) -> bool:
+    """1.1 -> 1.2: the new notification kind "Air out before you leave" is on wherever "Time to air out" is."""
+    if entry.version > 1:
+        return False
+    if entry.minor_version < 2:
+        options = dict(entry.options)
+        types = options.get(CONF_NOTIFY_TYPES)
+        if isinstance(types, list) and NOTIFY_RECOMMENDATION in types and NOTIFY_BEFORE_LEAVING not in types:
+            options[CONF_NOTIFY_TYPES] = [*types, NOTIFY_BEFORE_LEAVING]
+        hass.config_entries.async_update_entry(entry, options=options, minor_version=2)
     return True
 
 

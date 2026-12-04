@@ -23,6 +23,8 @@ RAIN_MODES: Final = (RAIN_EITHER, RAIN_CONFIRM, RAIN_SENSOR_ONLY)
 CONF_PERSONS: Final = "persons"
 CONF_HEATING_ENTITY: Final = "heating_entity"
 CONF_HEATING_OUTDOOR_THRESHOLD: Final = "heating_outdoor_threshold"
+CONF_LEAVE_LEAD: Final = "leave_lead_minutes"
+CONF_WORKDAY: Final = "workday_entity"
 
 CONF_NOTIFY_SERVICES: Final = "notify_services"
 CONF_NOTIFY_PERSONS_AT_HOME: Final = "notify_persons_at_home"
@@ -35,7 +37,8 @@ CONF_NOTIFY_TYPES: Final = "notify_types"
 NOTIFY_RECOMMENDATION: Final = "recommendation"
 NOTIFY_AIRED_ENOUGH: Final = "aired_enough"
 NOTIFY_CLOSE_WINDOW: Final = "close_window"
-NOTIFY_TYPES: Final = (NOTIFY_RECOMMENDATION, NOTIFY_AIRED_ENOUGH, NOTIFY_CLOSE_WINDOW)
+NOTIFY_BEFORE_LEAVING: Final = "before_leaving"
+NOTIFY_TYPES: Final = (NOTIFY_RECOMMENDATION, NOTIFY_BEFORE_LEAVING, NOTIFY_AIRED_ENOUGH, NOTIFY_CLOSE_WINDOW)
 CONF_ACTIONABLE: Final = "actionable_notifications"
 CONF_NOTIFY_BATCH: Final = "notify_batch_minutes"
 CONF_NOTIFY_PERSISTENT: Final = "notify_persistent"
@@ -74,6 +77,7 @@ CONF_AIRED_VIA: Final = "aired_via"
 
 DEFAULTS: Final = {
     CONF_HEATING_OUTDOOR_THRESHOLD: 14.0,
+    CONF_LEAVE_LEAD: 60,
     CONF_NOTIFY_PERSONS_AT_HOME: True,
     CONF_NOTIFY_COOLDOWN: 120,
     CONF_QUIET_START: "22:00:00",
@@ -111,6 +115,14 @@ DEFERRED_QUIET_HOURS: Final = "quiet_hours"
 # a rain sensor (often a water leak sensor) stays wet long after the rain: trust "wet" only
 # this long after it turned on, unless the weather entity reports rain too
 RAIN_SENSOR_TRUST_MINUTES: Final = 60
+# usual departures (routine.py): state of the learned routine (attribute of the usual departure sensor)
+ROUTINE_OK: Final = "ok"
+ROUTINE_IRREGULAR: Final = "irregular"  # history read, but no regular departure found
+ROUTINE_NO_PEOPLE: Final = "no_people"
+ROUTINE_NO_HISTORY: Final = "no_history"  # no recorder, or reading it failed
+ROUTINE_OFF: Final = "off"  # "Remind before the usual departure" is 0
+# the history is read again every night at this local time
+ROUTINE_REFRESH_TIME: Final = (3, 17)
 # the hourly forecast of the weather entity is read this often
 FORECAST_REFRESH_MINUTES: Final = 30
 # state of the forecast (diagnostics, attribute of the whole-house need sensor)

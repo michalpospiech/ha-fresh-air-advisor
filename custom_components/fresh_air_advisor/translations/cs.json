@@ -13,7 +13,9 @@
           "rain_sensor_mode": "Použít čidlo deště",
           "persons": "Osoby",
           "heating_entity": "Indikátor topení",
-          "heating_outdoor_threshold": "Topná sezóna pod venkovní teplotou"
+          "heating_outdoor_threshold": "Topná sezóna pod venkovní teplotou",
+          "leave_lead_minutes": "Připomenout před obvyklým odchodem",
+          "workday_entity": "Senzor pracovního dne"
         },
         "data_description": {
           "outdoor_temperature": "Vlastní čidlo je přesnější než předpověď.",
@@ -23,7 +25,9 @@
           "rain_sensor_mode": "Jak se čidlo deště a entita počasí kombinují při rozhodování, jestli teď prší.",
           "persons": "Doporučení chodí jen když je doma aspoň jedna z nich a „vydýchaný vzduch“ se počítá jen když je někdo doma. Prázdné = domácnost je pořád obsazená.",
           "heating_entity": "Volitelně input_boolean / switch / binary_sensor / climate, který říká, jestli je topná sezóna. Bez něj se použije práh venkovní teploty níže.",
-          "heating_outdoor_threshold": "Použije se, když není nastaven indikátor topení."
+          "heating_outdoor_threshold": "Použije se, když není nastaven indikátor topení.",
+          "leave_lead_minutes": "Kolik minut před obvyklým odchodem (podle historie osob za posledních 10 dní) doporučit místnosti, které by bylo potřeba vyvětrat dřív, než se všichni vrátí. 0 = vypnuto.",
+          "workday_entity": "Volitelné, např. z integrace Workday: zapnuto = pracovní den. Bez něj jsou pracovní dny pondělí až pátek."
         }
       }
     },
@@ -119,12 +123,16 @@
             "data": {
               "persons": "Osoby",
               "heating_entity": "Indikátor topení",
-              "heating_outdoor_threshold": "Topná sezóna pod venkovní teplotou"
+              "heating_outdoor_threshold": "Topná sezóna pod venkovní teplotou",
+              "leave_lead_minutes": "Připomenout před obvyklým odchodem",
+              "workday_entity": "Senzor pracovního dne"
             },
             "data_description": {
               "persons": "Doporučení chodí jen když je doma aspoň jedna z nich a „vydýchaný vzduch“ se počítá jen když je někdo doma. Prázdné = domácnost je pořád obsazená.",
               "heating_entity": "Volitelně input_boolean / switch / binary_sensor / climate, který říká, jestli je topná sezóna. Bez něj se použije práh venkovní teploty níže.",
-              "heating_outdoor_threshold": "Použije se, když není nastaven indikátor topení."
+              "heating_outdoor_threshold": "Použije se, když není nastaven indikátor topení.",
+              "leave_lead_minutes": "Kolik minut před obvyklým odchodem (podle historie osob za posledních 10 dní) doporučit místnosti, které by bylo potřeba vyvětrat dřív, než se všichni vrátí. 0 = vypnuto.",
+              "workday_entity": "Volitelné, např. z integrace Workday: zapnuto = pracovní den. Bez něj jsou pracovní dny pondělí až pátek."
             }
           },
           "notifications": {
@@ -320,6 +328,9 @@
       },
       "advice": {
         "name": "Doporučení"
+      },
+      "usual_departure": {
+        "name": "Obvyklý odchod"
       }
     },
     "switch": {
@@ -382,6 +393,7 @@
     "notify_types": {
       "options": {
         "recommendation": "Čas vyvětrat (které místnosti a jak dlouho)",
+        "before_leaving": "Vyvětrej, než odejdeš",
         "aired_enough": "Vyvětráno – můžeš zavřít okno",
         "close_window": "Okno je otevřené moc dlouho – zavři ho"
       }

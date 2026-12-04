@@ -2,11 +2,12 @@
 
 🇬🇧 **English** · 🇨🇿 [Čeština](../cs/notifications.md) · [Contents](README.md)
 
-There are three kinds of notifications. Each can be turned off in *Notifications to send*; the entities and events update either way.
+There are four kinds of notifications. Each can be turned off in *Notifications to send*; the entities and events update either way.
 
 | Kind | When | Example |
 |---|---|---|
 | **Time to air out** | A room is recommended for airing | *Kitchen: 8 min (high humidity)*<br>*Bedroom: 5 min (not aired for a long time)*<br>*While you're at it: Bathroom 4 min*<br>*Windows wide open, outside −2 °C. Expected temperature drop about 1.4 °C.* |
+| **Air out before you leave** | Shortly before the usual departure, rooms that would need airing before everyone is back (see [Before you leave](how-it-works.md#before-you-leave)) | *Bedroom: 6 min (before you leave)* |
 | **Aired enough** | An open window reaches the recommended time | *Bedroom: the window has been open for 8 min, that's enough. You can close it.* |
 | **Window open too long** | A window stays open far longer than recommended while it is cold outside | *Bedroom: window open for 14 min (recommended 8 min). Outside −2 °C.* |
 

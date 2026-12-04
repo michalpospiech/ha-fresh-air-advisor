@@ -13,7 +13,9 @@
           "rain_sensor_mode": "Regensensor verwenden",
           "persons": "Personen",
           "heating_entity": "Heizindikator",
-          "heating_outdoor_threshold": "Heizperiode unter Außentemperatur"
+          "heating_outdoor_threshold": "Heizperiode unter Außentemperatur",
+          "leave_lead_minutes": "Vor dem üblichen Aufbruch erinnern",
+          "workday_entity": "Arbeitstag-Sensor"
         },
         "data_description": {
           "outdoor_temperature": "Ein lokaler Sensor ist genauer als ein Wetterdienst.",
@@ -23,7 +25,9 @@
           "rain_sensor_mode": "Wie Regensensor und Wetter-Entität kombiniert werden, um zu entscheiden, ob es gerade regnet.",
           "persons": "Empfehlungen werden nur gesendet, wenn mindestens eine dieser Personen zu Hause ist, und verbrauchte Luft zählt nur, solange jemand zu Hause ist. Leer = Zuhause gilt immer als bewohnt.",
           "heating_entity": "Optional ein input_boolean / switch / binary_sensor / climate, der angibt, ob Heizperiode ist. Ohne ihn wird die Außentemperaturschwelle unten verwendet.",
-          "heating_outdoor_threshold": "Wird verwendet, wenn kein Heizindikator gesetzt ist."
+          "heating_outdoor_threshold": "Wird verwendet, wenn kein Heizindikator gesetzt ist.",
+          "leave_lead_minutes": "Wie viele Minuten vor dem üblichen Aufbruch (aus dem Verlauf der Personen der letzten 10 Tage) Räume empfohlen werden, die gelüftet werden müssten, bevor alle zurück sind. 0 = aus.",
+          "workday_entity": "Optional, z. B. aus der Workday-Integration: an = Arbeitstag. Ohne ihn sind Montag bis Freitag Arbeitstage."
         }
       }
     },
@@ -119,12 +123,16 @@
             "data": {
               "persons": "Personen",
               "heating_entity": "Heizindikator",
-              "heating_outdoor_threshold": "Heizperiode unter Außentemperatur"
+              "heating_outdoor_threshold": "Heizperiode unter Außentemperatur",
+              "leave_lead_minutes": "Vor dem üblichen Aufbruch erinnern",
+              "workday_entity": "Arbeitstag-Sensor"
             },
             "data_description": {
               "persons": "Empfehlungen werden nur gesendet, wenn mindestens eine dieser Personen zu Hause ist, und verbrauchte Luft zählt nur, solange jemand zu Hause ist. Leer = Zuhause gilt immer als bewohnt.",
               "heating_entity": "Optional ein input_boolean / switch / binary_sensor / climate, der angibt, ob Heizperiode ist. Ohne ihn wird die Außentemperaturschwelle unten verwendet.",
-              "heating_outdoor_threshold": "Wird verwendet, wenn kein Heizindikator gesetzt ist."
+              "heating_outdoor_threshold": "Wird verwendet, wenn kein Heizindikator gesetzt ist.",
+              "leave_lead_minutes": "Wie viele Minuten vor dem üblichen Aufbruch (aus dem Verlauf der Personen der letzten 10 Tage) Räume empfohlen werden, die gelüftet werden müssten, bevor alle zurück sind. 0 = aus.",
+              "workday_entity": "Optional, z. B. aus der Workday-Integration: an = Arbeitstag. Ohne ihn sind Montag bis Freitag Arbeitstage."
             }
           },
           "notifications": {
@@ -320,6 +328,9 @@
       },
       "advice": {
         "name": "Empfehlung"
+      },
+      "usual_departure": {
+        "name": "Üblicher Aufbruch"
       }
     },
     "switch": {
@@ -382,6 +393,7 @@
     "notify_types": {
       "options": {
         "recommendation": "Zeit zu lüften (welche Räume und wie lange)",
+        "before_leaving": "Lüfte, bevor du gehst",
         "aired_enough": "Genug gelüftet – du kannst das Fenster schließen",
         "close_window": "Fenster zu lange offen – schließ es"
       }

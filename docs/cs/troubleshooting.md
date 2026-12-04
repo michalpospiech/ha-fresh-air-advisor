@@ -72,6 +72,20 @@ Atribut `deferred_text` u *Potřeby větrání* říká, do kdy a proč, např. 
 
 Čeká kvůli dešti, i když už neprší? Čidlo deště může být ještě mokré: „mokro“ platí nejvýš 60 minut, pokud déšť nehlásí i počasí. Čidlo, které hlásí déšť chybně: nastav *Použít čidlo deště* na *Jen jako potvrzení*.
 
+## Nepřišlo „Vyvětrej, než odejdeš“
+
+Podívej se na senzor *Obvyklý odchod*. Jeho `status`:
+
+| `status` | Význam |
+|---|---|
+| `ok` | Zvyklosti se našly; `workday_departure` / `other_departure` ukazují časy |
+| `irregular` | Historie se přečetla, ale odchod nebyl ve většině dní v rozmezí ±30 minut (aspoň 3 dny a 60 % dní toho druhu) |
+| `no_people` | Nejsou nastavené *Osoby* |
+| `no_history` | Recorder neběží nebo se z něj nedalo číst |
+| `off` | *Připomenout před obvyklým odchodem* je 0 |
+
+Se zvyklostmi přijde výzva jen tehdy, když by místnost potřebovala vyvětrat dřív, než se vrátíte (viz [Než odejdeš](how-it-works.md#než-odejdeš)), a v *Které notifikace posílat* je zaškrtnuté *Vyvětrej, než odejdeš*. Po nastavení se zvyklosti načtou při příštím startu nebo ve 3:17 v noci.
+
 ## Nahlášení problému
 
 Založ issue na [GitHubu](https://github.com/michalpospiech/ha-fresh-air-advisor/issues) se souborem diagnostiky (*Stáhnout diagnostická data* u integrace) a popisem, co jsi čekal.

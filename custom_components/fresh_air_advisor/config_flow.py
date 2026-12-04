@@ -35,6 +35,7 @@ from .const import (
     CONF_HEATING_OUTDOOR_THRESHOLD,
     CONF_HUMIDITY,
     CONF_LANGUAGE,
+    CONF_LEAVE_LEAD,
     CONF_MAX_DURATION,
     CONF_MAX_DURATION_HEATING,
     CONF_MAX_TEMP_DROP,
@@ -64,6 +65,7 @@ from .const import (
     CONF_VENT_INTERVAL,
     CONF_WEATHER,
     CONF_WINDOWS,
+    CONF_WORKDAY,
     DEFAULTS,
     DOMAIN,
     NOTIFY_TYPES,
@@ -127,6 +129,10 @@ def _presence_schema() -> vol.Schema:
                 selector.EntitySelectorConfig(domain=["input_boolean", "binary_sensor", "switch", "climate"])
             ),
             vol.Required(CONF_HEATING_OUTDOOR_THRESHOLD): _number(-10, 25, 0.5, "°C"),
+            vol.Required(CONF_LEAVE_LEAD): _number(0, 180, 5, "min"),
+            vol.Optional(CONF_WORKDAY): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="binary_sensor")
+            ),
         }
     )
 
@@ -255,6 +261,7 @@ class VentilationAdvisorConfigFlow(ConfigFlow, domain=DOMAIN):
     """Main config flow."""
 
     VERSION = 1
+    MINOR_VERSION = 2
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}

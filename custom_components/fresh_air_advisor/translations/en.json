@@ -13,7 +13,9 @@
           "rain_sensor_mode": "Use the rain sensor",
           "persons": "People",
           "heating_entity": "Heating indicator",
-          "heating_outdoor_threshold": "Heating season below outdoor temperature"
+          "heating_outdoor_threshold": "Heating season below outdoor temperature",
+          "leave_lead_minutes": "Remind before the usual departure",
+          "workday_entity": "Workday sensor"
         },
         "data_description": {
           "outdoor_temperature": "A local sensor is more accurate than a weather service.",
@@ -23,7 +25,9 @@
           "rain_sensor_mode": "How the rain sensor and the weather entity are combined to decide whether it rains now.",
           "persons": "Recommendations are sent only while at least one of them is home, and stale air accumulates only while someone is home. Leave empty to treat the home as always occupied.",
           "heating_entity": "Optional input_boolean / switch / binary_sensor / climate telling whether the heating season is on. Without it the outdoor temperature threshold below is used.",
-          "heating_outdoor_threshold": "Used when no heating indicator is set."
+          "heating_outdoor_threshold": "Used when no heating indicator is set.",
+          "leave_lead_minutes": "Minutes before the usual departure (learned from the people's history of the last 10 days) to recommend rooms that would need airing before everyone is back. 0 = off.",
+          "workday_entity": "Optional, e.g. from the Workday integration: on = workday. Without it Monday to Friday are workdays."
         }
       }
     },
@@ -119,12 +123,16 @@
             "data": {
               "persons": "People",
               "heating_entity": "Heating indicator",
-              "heating_outdoor_threshold": "Heating season below outdoor temperature"
+              "heating_outdoor_threshold": "Heating season below outdoor temperature",
+              "leave_lead_minutes": "Remind before the usual departure",
+              "workday_entity": "Workday sensor"
             },
             "data_description": {
               "persons": "Recommendations are sent only while at least one of them is home, and stale air accumulates only while someone is home. Leave empty to treat the home as always occupied.",
               "heating_entity": "Optional input_boolean / switch / binary_sensor / climate telling whether the heating season is on. Without it the outdoor temperature threshold below is used.",
-              "heating_outdoor_threshold": "Used when no heating indicator is set."
+              "heating_outdoor_threshold": "Used when no heating indicator is set.",
+              "leave_lead_minutes": "Minutes before the usual departure (learned from the people's history of the last 10 days) to recommend rooms that would need airing before everyone is back. 0 = off.",
+              "workday_entity": "Optional, e.g. from the Workday integration: on = workday. Without it Monday to Friday are workdays."
             }
           },
           "notifications": {
@@ -320,6 +328,9 @@
       },
       "advice": {
         "name": "Advice"
+      },
+      "usual_departure": {
+        "name": "Usual departure"
       }
     },
     "switch": {
@@ -382,6 +393,7 @@
     "notify_types": {
       "options": {
         "recommendation": "Time to air out (which rooms and how long)",
+        "before_leaving": "Air out before you leave",
         "aired_enough": "Aired enough - you can close the window",
         "close_window": "Window open too long - close it"
       }

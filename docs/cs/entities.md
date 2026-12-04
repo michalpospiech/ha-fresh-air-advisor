@@ -13,6 +13,7 @@ Vlastní zařízení integrace (jmenuje se jako instance, např. *Větrání*).
 | `binary_sensor.<název>_airing_recommended_somewhere` (*Někde je potřeba větrat*) | Zapnuto, když je doporučená aspoň jedna místnost | `rooms`: `{místnost: minuty}` doporučených místností |
 | `sensor.<název>_advice` (*Doporučení*) | `ok`, nebo doporučené místnosti s minutami (např. *Ložnice 8 min*) | `title`, `message`: text poslední notifikace (vestavěný nebo od AI) |
 | `sensor.<název>_outdoor_absolute_humidity` (*Venkovní absolutní vlhkost*) | g/m³ | `outdoor_temperature`, `outdoor_humidity`, `someone_home`, `heating_season`, `forecast` (hodinová předpověď: `ok`, `no_humidity`, `not_supported`, `unavailable`, `off`, viz [Řešení problémů](troubleshooting.md#větrání-čeká-na-lepší-počasí)), `raining` (teď prší: entita počasí a/nebo čidlo deště, viz [Teď prší](how-it-works.md#teď-prší)) |
+| `sensor.<název>_usual_departure` (*Obvyklý odchod*) | Příští obvyklý odchod (čas), bez zvyklostí neznámý | `status`: `ok`, `irregular` (pravidelný odchod se nenašel), `no_people`, `no_history` (bez recorderu), `off`; `workday_departure`, `workday_return`, `workday_days` (např. *8/8*: dny blízko obvyklého času / dny toho druhu), totéž s `other_` pro ostatní dny. Viz [Než odejdeš](how-it-works.md#než-odejdeš) |
 | `switch.<název>_notifications` (*Notifikace*) | Notifikace zapnuté/vypnuté | – |
 
 ## Každá místnost
@@ -44,6 +45,7 @@ Atributy: `duration_min`, `need`, `reasons` (kódy), `reasons_text` (v jazyce no
 | `deferred_until`, `deferred_reason` | Větrání je potřeba, ale je odložené do této doby: `quiet_hours` = noční klid, nebo čekání na lepší počasí (`drier`, `warmer`, `cooler`, `rain`, viz [Čekání na lepší počasí](how-it-works.md#čekání-na-lepší-počasí)) |
 | `deferred_text` | Totéž slovy, např. *Počká do 14:00: venku bude sušeji (−1.7 g/m³)* |
 | `deferred_humidity_change`, `deferred_temperature_change` | Očekávaná změna venku oproti teď při čekání na lepší počasí (g/m³, záporná = sušeji; °C) |
+| `before_leaving`, `leaving_at`, `back_at` | Doporučeno kvůli obvyklému odchodu v `leaving_at`, návrat v `back_at` (viz [Než odejdeš](how-it-works.md#než-odejdeš)) |
 | `aired_via` | U místnosti bez oken: místnosti, přes které se větrá |
 | `also_airs` | Místnosti bez oken, jejichž potřeba se přidala k aktuálnímu doporučení této místnosti |
 
@@ -104,7 +106,7 @@ Události se vyvolají, i když je daný druh notifikace nebo všechny notifikac
 | `fresh_air_advisor_aired_enough` | Otevřené okno dosáhlo doporučené doby | `entry_id`, údaje o místnosti, `open_minutes`, `recommended_minutes` |
 | `fresh_air_advisor_close_window` | Okno zůstává otevřené moc dlouho a venku je zima | `entry_id`, údaje o místnosti, `open_minutes`, `recommended_minutes` |
 
-Údaje o místnosti: `room`, `duration_min`, `need`, `temperature`, `humidity`, `abs_humidity_in`, `abs_humidity_out`, `surface_rh`, `expected_temp_drop`, `expected_rh_after`, `heating`, `reasons`, `reasons_text`, `limited_by`, `via_rooms` (místnosti bez oken větrané přes tuto).
+Údaje o místnosti: `room`, `duration_min`, `need`, `temperature`, `humidity`, `abs_humidity_in`, `abs_humidity_out`, `surface_rh`, `expected_temp_drop`, `expected_rh_after`, `heating`, `reasons`, `reasons_text`, `limited_by`, `via_rooms` (místnosti bez oken větrané přes tuto), `before_leaving`, `leaving_at`, `back_at`.
 
 Příklad automatizace: [`examples/automation_tts.yaml`](../../examples/automation_tts.yaml).
 

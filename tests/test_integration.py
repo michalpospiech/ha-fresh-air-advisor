@@ -1155,3 +1155,39 @@ async def test_neighbours_aired_at_once_count_once(
     hass.states.async_set("binary_sensor.bed_window", "off")
     await minutes(1)
     assert hass.states.get("sensor.chodba_airings_today").state == "2"
+
+
+async def test_migration_adds_before_leaving(hass: HomeAssistant) -> None:
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Větrání",
+        version=1,
+        minor_version=1,
+        options=OPTIONS | {"notify_types": ["recommendation", "close_window"]},
+    )
+    entry.add_to_hass(hass)
+    await _setup(hass, entry)
+    assert entry.minor_version == 2
+    assert entry.options["notify_types"] == ["recommendation", "close_window", "before_leaving"]
+
+    other = MockConfigEntry(
+        domain=DOMAIN,
+        title="Jiný",
+        version=1,
+        minor_version=1,
+        options=OPTIONS | {"notify_types": ["close_window"]},
+    )
+    other.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(other.entry_id)
+    assert other.options["notify_types"] == ["close_window"]
+
+
+async def test_usual_departure_without_recorder(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    await _setup(hass, entry)
+    departure = hass.states.get("sensor.vetrani_usual_departure")
+    assert departure.state == "unknown"
+    assert departure.attributes["status"] == "no_history"
+
+    hass.config_entries.async_update_entry(entry, options=entry.options | {"leave_lead_minutes": 0})
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.vetrani_usual_departure").attributes["status"] == "off"

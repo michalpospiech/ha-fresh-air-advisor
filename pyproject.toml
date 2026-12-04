@@ -13,16 +13,18 @@ ignore = ["E501"]
 
 [tool.mutmut]
 # Mutation tests (.github/workflows/mutation.yml): mutmut changes the pure model
-# (physics, learning, forecast) one small edit at a time and checks that some test fails.
+# (physics, learning, forecast, routine) one small edit at a time and checks that some test fails.
 source_paths = ["custom_components/fresh_air_advisor/"]
 only_mutate = [
     "custom_components/fresh_air_advisor/physics.py",
     "custom_components/fresh_air_advisor/learning.py",
     "custom_components/fresh_air_advisor/forecast.py",
+    "custom_components/fresh_air_advisor/routine.py",
 ]
 pytest_add_cli_args_test_selection = [
     "tests/test_physics.py",
     "tests/test_learning.py",
     "tests/test_model_snapshot.py",
     "tests/test_forecast.py",
+    "tests/test_routine.py",
 ]

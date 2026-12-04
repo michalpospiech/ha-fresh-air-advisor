@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -154,7 +155,9 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
-    async_add_entities([OutdoorAbsHumiditySensor(coordinator), AdviceSensor(coordinator)])
+    async_add_entities(
+        [OutdoorAbsHumiditySensor(coordinator), AdviceSensor(coordinator), UsualDepartureSensor(coordinator)]
+    )
     for sid in coordinator.rooms:
         async_add_entities(
             [RoomSensor(coordinator, sid, d) for d in ROOM_SENSORS if d.exists_fn(coordinator, sid)],
@@ -204,6 +207,9 @@ class RoomSensor(RoomEntity, SensorEntity):
                 "deferred_text": room.deferred_text,
                 "deferred_humidity_change": room.deferred_ah_change,
                 "deferred_temperature_change": room.deferred_t_change,
+                "before_leaving": room.before_leaving,
+                "leaving_at": room.leaving_at,
+                "back_at": room.back_at,
                 "occupied_minutes_since_airing": round(rt.occupied_minutes) if rt else None,
             }
             if a:
@@ -315,3 +321,27 @@ class AdviceSensor(AdvisorEntity, SensorEntity):
         if data is None:
             return None
         return {"title": data.advice_title, "message": data.advice_text}
+
+
+class UsualDepartureSensor(AdvisorEntity, SensorEntity):
+    """Next usual departure of the household, learned from the presence history."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+
+    def __init__(self, coordinator: VentilationCoordinator) -> None:
+        super().__init__(coordinator, "usual_departure")
+
+    @property
+    def native_value(self) -> datetime | None:
+        return self.coordinator.usual_departure()
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        routine = self.coordinator.routine()
+        attrs: dict[str, Any] = {"status": self.coordinator.routine_status}
+        for kind in ("workday", "other"):
+            usual = getattr(routine, kind) if routine else None
+            attrs[f"{kind}_departure"] = usual.departure.strftime("%H:%M") if usual else None
+            attrs[f"{kind}_return"] = usual.arrival.strftime("%H:%M") if usual and usual.arrival else None
+            attrs[f"{kind}_days"] = f"{usual.days}/{usual.of_days}" if usual else None
+        return attrs
