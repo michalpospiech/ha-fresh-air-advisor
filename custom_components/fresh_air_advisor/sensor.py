@@ -16,7 +16,7 @@ from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTemperature, U
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import CONF_AIRED_VIA
+from .const import CONF_AIRED_VIA, CONF_WINDOWS, LEARN_RESULTS, LEARNED_SAMPLES
 from .coordinator import AdvisorData, RoomResult, VentilationConfigEntry, VentilationCoordinator
 from .entity import AdvisorEntity, RoomEntity
 
@@ -27,6 +27,30 @@ ABS_HUMIDITY_UNIT = "g/m³"
 class RoomSensorDescription(SensorEntityDescription):
     value_fn: Callable[[RoomResult, VentilationCoordinator, str], Any]
     exists_fn: Callable[[VentilationCoordinator, str], bool] = lambda c, s: True
+
+
+LEARNING = "learning"
+LEARNED = "learned"
+NOT_LEARNING = "not_learning"
+
+
+def _learning_status(r: RoomResult, c: VentilationCoordinator, s: str) -> str | None:
+    """Learning of the room's time constants: needs window sensors and a few usable airings.
+
+    Cooling can only be learned when it is cold outside, so outside the heating season
+    the humidity exchange alone decides.
+    """
+    if not c.rooms[s].get(CONF_WINDOWS):
+        return NOT_LEARNING
+    if s not in c.runtime:
+        return None
+    learned = c.runtime[s].learned
+    season = bool(c.data and c.data.heating_season)
+    if learned.samples_humidity >= LEARNED_SAMPLES and (
+        learned.samples_temperature >= LEARNED_SAMPLES or not season
+    ):
+        return LEARNED
+    return LEARNING
 
 
 def _advice(attr: str) -> Callable[[RoomResult, VentilationCoordinator, str], Any]:
@@ -101,6 +125,13 @@ ROOM_SENSORS: tuple[RoomSensorDescription, ...] = (
         exists_fn=lambda c, s: bool(c.aired_through(s)),
     ),
     RoomSensorDescription(
+        key="learning_status",
+        device_class=SensorDeviceClass.ENUM,
+        options=[LEARNING, LEARNED, NOT_LEARNING],
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=_learning_status,
+    ),
+    RoomSensorDescription(
         key="tau_humidity",
         native_unit_of_measurement=UnitOfTime.MINUTES,
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -168,6 +199,8 @@ class RoomSensor(RoomEntity, SensorEntity):
                 "reasons": a.reasons if a else [],
                 "reasons_text": room.reasons_text,
                 "snoozed_until": room.snoozed_until,
+                "deferred_until": room.deferred_until,
+                "deferred_reason": room.deferred_reason,
                 "occupied_minutes_since_airing": round(rt.occupied_minutes) if rt else None,
             }
             if a:
@@ -192,6 +225,27 @@ class RoomSensor(RoomEntity, SensorEntity):
                 "last_airing_minutes": rt.last_airing_minutes,
                 "window_open_minutes": round(room.window_open_minutes, 1),
                 "estimated": not self.coordinator.rooms[self.subentry_id].get("windows"),
+            }
+        if key == "learning_status" and rt:
+            learned = rt.learned
+            h = min(learned.samples_humidity, LEARNED_SAMPLES)
+            t = min(learned.samples_temperature, LEARNED_SAMPLES)
+            season = bool(self.coordinator.data and self.coordinator.data.heating_season)
+            progress = (h + t) / (2 * LEARNED_SAMPLES) if season else h / LEARNED_SAMPLES
+            last = learned.last_airing or {}
+            return {
+                "humidity_airings": learned.samples_humidity,
+                "temperature_airings": learned.samples_temperature,
+                "airings_needed": LEARNED_SAMPLES,
+                "progress": round(progress * 100),
+                "last_airing_at": last.get("at"),
+                "last_airing_minutes": last.get("minutes"),
+                "last_airing_humidity": last.get("humidity")
+                if last.get("humidity") in LEARN_RESULTS
+                else None,
+                "last_airing_temperature": last.get("temperature")
+                if last.get("temperature") in LEARN_RESULTS
+                else None,
             }
         if key in ("tau_humidity", "tau_temperature") and rt:
             learned = rt.learned

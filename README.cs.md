@@ -68,4 +68,4 @@ Pokud ti Fresh Air Advisor pomáhá, můžeš mi [koupit kafe](https://buymeacof
 
 Nové verze vychází jako GitHub Releases; Marketplace (nebo HACS) je najde a HA je nabídne v *Nastavení → Aktualizace*. Testovací verze (`b`/`rc`) dostaneš jen se zapnutým přepínačem *Pre-release*. Přehled změn je v [CHANGELOG.md](CHANGELOG.md).
 
-Popis entit, služeb, událostí a výpočtu najdeš v [anglickém README](README.md).
+**Podrobná dokumentace** (jak rozhoduje, učení, notifikace, všechna nastavení, entity, služby, události a řešení problémů) je v [docs/cs](docs/cs/README.md).

@@ -127,6 +127,7 @@
               "notify_cooldown": "Minimální rozestup připomínek pro místnost",
               "quiet_start": "Noční klid od",
               "quiet_end": "Noční klid do",
+              "quiet_defer": "Odložit nenaléhavé větrání během nočního klidu",
               "notify_types": "Které notifikace posílat",
               "actionable_notifications": "Tlačítka v notifikaci",
               "language": "Jazyk notifikací"
@@ -135,6 +136,7 @@
               "notify_persons_at_home": "Pošle notifikaci do Companion aplikace vybraných osob, které jsou právě doma.",
               "notify_services": "Upozorní se vždy, např. notify.rodina nebo Telegram. Když se nenajde žádný cíl, vytvoří se trvalá notifikace v HA.",
               "quiet_start": "V noci nechodí výzvy k větrání (připomínka zavřít okno chodí vždy).",
+              "quiet_defer": "Během nočního klidu se místnosti neoznačí k vyvětrání (pokud nejde o blízké riziko plísně nebo vlhkost výrazně nad 'Vysoká vlhkost') a 'Další větrání' ukáže konec nočního klidu.",
               "notify_types": "Nezaškrtnuté druhy se neposílají; entity a události se aktualizují dál. „Vyvětráno“ přijde, když otevřené okno dosáhne doporučené doby; „zavři okno“ přijde později, když je pořád otevřené a venku je zima (když z lidí místnosti nikdo není doma, dostanou ji všichni).",
               "actionable_notifications": "Přidá do notifikace v Companion aplikaci tlačítka „Vyvětráno“ a „Odložit 1 h“.",
               "language": "Výchozí je jazyk Home Assistantu."
@@ -238,6 +240,56 @@
       },
       "also_airs": {
         "name": "Větrá i místnosti"
+      },
+      "learning_status": {
+        "name": "Stav učení",
+        "state": {
+          "learning": "Učí se",
+          "learned": "Naučeno",
+          "not_learning": "Neučí se (bez okenního čidla)"
+        },
+        "state_attributes": {
+          "humidity_airings": {
+            "name": "Naučená větrání (vlhkost)"
+          },
+          "temperature_airings": {
+            "name": "Naučená větrání (chladnutí)"
+          },
+          "airings_needed": {
+            "name": "Potřebný počet větrání"
+          },
+          "progress": {
+            "name": "Průběh"
+          },
+          "last_airing_at": {
+            "name": "Poslední větrání"
+          },
+          "last_airing_minutes": {
+            "name": "Délka posledního větrání"
+          },
+          "last_airing_humidity": {
+            "name": "Poslední větrání – vlhkost",
+            "state": {
+              "learned": "Naučeno",
+              "restarted": "Přeskočeno – okno bylo otevřené už při restartu",
+              "too_short": "Přeskočeno – otevřeno kratší dobu než 3 min",
+              "too_long": "Přeskočeno – otevřeno déle než 60 min",
+              "small_difference": "Přeskočeno – uvnitř a venku je to moc podobné",
+              "unclear": "Přeskočeno – nenaměřena jasná změna"
+            }
+          },
+          "last_airing_temperature": {
+            "name": "Poslední větrání – chladnutí",
+            "state": {
+              "learned": "Naučeno",
+              "restarted": "Přeskočeno – okno bylo otevřené už při restartu",
+              "too_short": "Přeskočeno – otevřeno kratší dobu než 3 min",
+              "too_long": "Přeskočeno – otevřeno déle než 60 min",
+              "small_difference": "Přeskočeno – uvnitř a venku je to moc podobné",
+              "unclear": "Přeskočeno – nenaměřena jasná změna"
+            }
+          }
+        }
       },
       "tau_humidity": {
         "name": "Naučená doba výměny vlhkosti"

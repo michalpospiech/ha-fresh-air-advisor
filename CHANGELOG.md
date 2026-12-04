@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.6.0b1] - 2026-12-04
+
+### Added
+- **Learning status** sensor for every room (diagnostic): *Learning*, *Learned* or *Not learning* (no window sensor). Attributes show how many airings were used for the humidity exchange and the cooling time, the progress, and how the last airing was used - or why not: the window was already open at a restart, open for less than 3 or more than 60 minutes, inside and outside too similar, or no clear change measured.
+- Option **Postpone non-urgent airing during quiet hours** (on by default, in *Notifications*).
+- **Detailed documentation** in English and Czech in `docs/`: getting started, every setting, how the integration decides, learning, notifications, entities, services and events, troubleshooting.
+
+### Changed
+- **Quiet hours now also postpone the recommendation itself**, not only the notification. During quiet hours a room is not marked for airing unless it is urgent (surface humidity close to the mould limit, or humidity at least 10 % above *High humidity*), and *Next airing* shows the end of the quiet hours. The *Airing need* sensor has the new attributes `deferred_until` and `deferred_reason`. Turn the option off to get the previous behaviour.
+
 ## [0.5.0] - 2026-12-04
 
 ### Added

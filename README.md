@@ -22,6 +22,10 @@ It uses only the temperature and humidity sensors you already have. CO₂ sensor
 - 📱 **Actionable notifications** with *Done* and *Snooze 1 h* buttons, plus quiet hours, a per-room cooldown and a global on/off switch.
 - 🌍 **Languages**: English, Czech, Slovak, Polish, German, Hungarian and Italian, for both the settings and the notifications.
 
+## Documentation
+
+The [full documentation](docs/en/README.md) ([česky](docs/cs/README.md)) explains in detail how the integration decides and learns, every setting, entity, service and event, and how to solve common problems.
+
 ## Screenshots
 
 Screenshots are from a Czech installation; with Home Assistant in another language everything appears in that language.
@@ -70,6 +74,7 @@ Each room gets its own device:
 | `sensor.<room>_last_aired`, `_next_airing` | Timestamps; *next* is a forecast |
 | `sensor.<room>_airing_time_today`, `_airings_today` | Minutes with an open window and number of airings today (reset at midnight, kept in long-term statistics). Rooms without window sensors count manual or detected airings with the recommended time as an estimate |
 | `sensor.<room>_aired_through`, `_also_airs` | Only for rooms set up with *Aired through rooms*: the rooms it is aired through, and on those rooms the inner rooms they also air |
+| `sensor.<room>_learning_status` (diagnostic) | *Learning*, *Learned* or *Not learning*; attributes show the progress and why the last airing was or was not used |
 | `sensor.<room>_learned_*` (diagnostic) | Learned time constants and the last airings |
 | `button.<room>_mark_as_aired` | For rooms without window sensors |
 
@@ -92,6 +97,7 @@ Use the events to build your own automations, for example announcing the advice 
 ```
 need = max(humidity, mould, stale air / CO₂, free cooling)      0–100
 recommend when need ≥ threshold (70) and the window is closed
+           (during quiet hours only when urgent: close to the mould limit or far above "high humidity")
 notify when someone (of the room's people) is home, outside quiet hours, not snoozed and past the cooldown
 ```
 
@@ -102,7 +108,9 @@ If the indoor air is already dry (below 35 % RH), airing is kept as short as pos
 
 **Learning**: every window opening between 3 and 60 minutes is fitted to `x(t) = x_out + (x_0 − x_out)·e^(−t/τ)`.
 The fit uses the lowest value seen up to 5 minutes after closing, because wireless sensors report with a delay.
-The time constants are averaged (early samples count more, then α = 0.2).
+The time constants are averaged (early samples count more, then α = 0.2). The *Learning status* sensor shows the progress.
+
+All the details are in the [documentation](docs/en/README.md).
 While the room is closed and occupied, the moisture rise in g/m³·h is tracked and used to forecast the next airing.
 
 ## Translations

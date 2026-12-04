@@ -1,0 +1,58 @@
+# Troubleshooting
+
+🇬🇧 **English** · 🇨🇿 [Čeština](../cs/troubleshooting.md) · [Contents](README.md)
+
+## No notification came
+
+Go through the conditions in [Notifications](notifications.md#time-to-air-out):
+
+1. Is *Airing recommended* on? If not, the need is below the threshold, a window is open, or it is postponed by the quiet hours (attribute `deferred_until` on *Airing need*).
+2. Is anyone of the room's people at home? (attribute `occupied` on *Airing need*)
+3. Is it the quiet hours (22:00–07:00 by default)?
+4. Was the room reminded less than 120 minutes ago, or is it snoozed (`snoozed_until`)?
+5. Is the *Notifications* switch on and *Time to air out* checked in *Notifications to send*?
+6. Does the person have a phone with the Companion app among their `device_trackers`? Without any recipient a persistent notification is created in Home Assistant instead.
+
+The event `fresh_air_advisor_recommendation` (Developer tools → Events) shows whether the integration decided to remind; if it fires, the problem is in the delivery.
+
+## *Last aired* stays empty
+
+*Last aired* records an airing that reached at least 40 % of the recommended time. Shorter openings only partly reset the stale-air counter. Openings shorter than *Shortest opening that counts as airing* (1 min) do not count at all. Rooms without window sensors need *Mark as aired*, *Done* in a notification, or airing detection.
+
+## The learned values do not change
+
+Look at the **Learning status** sensor of the room. The attributes `last_airing_humidity` and `last_airing_temperature` say why the last airing was not used:
+
+| Value | What to do |
+|---|---|
+| `too_short` | Air for at least 3 minutes. |
+| `too_long` | Airings longer than 60 minutes are not used. |
+| `small_difference` | Inside and outside are too similar (humidity less than 1 g/m³ apart, or less than 5 °C colder outside). Normal in summer and in mild weather; learning continues when the difference is larger. |
+| `unclear` | The sensor did not show a clear change. It may be too far from the window, behind furniture, or report too rarely. |
+| `restarted` | The window was already open when Home Assistant started. |
+
+*Not learning* means the room has no window sensors.
+
+## *Next airing* is far away or empty
+
+The forecast assumes someone will be home the whole time. When the moisture rate is not learned yet, only stale air is forecast; with a CO₂ sensor and no moisture rate, there is no forecast at all. Right after an airing the forecast is far, because both humidity and stale air start from low values. See [Next airing](how-it-works.md#next-airing).
+
+## It recommends airing although it is humid outside
+
+The decision uses **absolute** humidity. Cold air at 90 % RH holds much less water than warm air inside, so airing dries the room. When the outdoor air really holds more water, the reason *outside is more humid, airing won't help* is shown and the humidity does not count.
+
+## The mould risk looks high
+
+The mould risk is the relative humidity at the coldest spot of the walls, estimated with the fRsi factor (0.7 by default). In a well insulated house with modern windows, raise it to 0.8 or more. Values up to about 70 % are fine; mould grows above about 80 % when it lasts for days.
+
+## The recommended time is short in winter
+
+While heating, the time is capped so the room cools by at most 2 °C, and at most 10 minutes. In cold weather the air exchanges fast, so a few minutes wide open are enough. Tilted windows are not shock ventilation: they cool the walls around the window without exchanging much air.
+
+## The open-window notifications came at night
+
+*Aired enough* and *Window open too long* are not held back by the quiet hours: a window left open at night should not be forgotten. Turn the kinds off in *Notifications to send* if you do not want them.
+
+## Reporting a problem
+
+Open an issue on [GitHub](https://github.com/michalpospiech/ha-fresh-air-advisor/issues) with the diagnostics file (*Download diagnostics* on the integration) and a description of what you expected.

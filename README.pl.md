@@ -52,4 +52,4 @@ Jeśli Fresh Air Advisor ci pomaga, możesz [postawić mi kawę](https://buymeac
 
 Nowe wersje ukazują się jako GitHub Releases; Marketplace (lub HACS) je znajduje, a HA oferuje je w *Ustawienia → Aktualizacje*. Wersje testowe (`b`/`rc`) dostaniesz tylko z włączonym przełącznikiem *Pre-release*. Lista zmian jest w [CHANGELOG.md](CHANGELOG.md).
 
-Opis encji, usług, zdarzeń i obliczeń znajdziesz w [angielskim README](README.md).
+Szczegółowa dokumentacja jest po [angielsku](docs/en/README.md).

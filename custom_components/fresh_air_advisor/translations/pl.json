@@ -127,6 +127,7 @@
               "notify_cooldown": "Minimalny odstęp między przypomnieniami dla pomieszczenia",
               "quiet_start": "Cisza nocna od",
               "quiet_end": "Cisza nocna do",
+              "quiet_defer": "Odkładaj niepilne wietrzenie w czasie ciszy nocnej",
               "notify_types": "Które powiadomienia wysyłać",
               "actionable_notifications": "Przyciski w powiadomieniu",
               "language": "Język powiadomień"
@@ -135,6 +136,7 @@
               "notify_persons_at_home": "Wysyła do aplikacji Companion wybranych osób, które są teraz w domu.",
               "notify_services": "Powiadamiane zawsze, np. notify.rodzina albo Telegram. Jeśli nie znaleziono odbiorcy, tworzone jest trwałe powiadomienie w HA.",
               "quiet_start": "W czasie ciszy nocnej nie ma przypomnień o wietrzeniu (przypomnienia o zamknięciu okna są wysyłane zawsze).",
+              "quiet_defer": "W czasie ciszy nocnej pomieszczenia nie są oznaczane do wietrzenia (chyba że grozi pleśń lub wilgotność jest znacznie powyżej 'Wysoka wilgotność'), a 'Następne wietrzenie' pokazuje koniec ciszy nocnej.",
               "notify_types": "Niezaznaczone rodzaje nie są wysyłane; encje i zdarzenia nadal się aktualizują. „Wywietrzone” przychodzi, gdy otwarte okno osiągnie zalecany czas; „zamknij okno” przychodzi później, gdy wciąż jest otwarte, a na zewnątrz jest zimno (do wszystkich osób pomieszczenia, jeśli nikogo nie ma w domu).",
               "actionable_notifications": "Dodaje przyciski „Zrobione” i „Odłóż o 1 h” do powiadomień aplikacji Companion.",
               "language": "Domyślnie język Home Assistanta."
@@ -238,6 +240,56 @@
       },
       "also_airs": {
         "name": "Wietrzy też"
+      },
+      "learning_status": {
+        "name": "Stan uczenia",
+        "state": {
+          "learning": "Uczy się",
+          "learned": "Nauczone",
+          "not_learning": "Nie uczy się (brak czujnika okna)"
+        },
+        "state_attributes": {
+          "humidity_airings": {
+            "name": "Nauczone wietrzenia (wilgotność)"
+          },
+          "temperature_airings": {
+            "name": "Nauczone wietrzenia (chłodzenie)"
+          },
+          "airings_needed": {
+            "name": "Potrzebna liczba wietrzeń"
+          },
+          "progress": {
+            "name": "Postęp"
+          },
+          "last_airing_at": {
+            "name": "Ostatnie wietrzenie"
+          },
+          "last_airing_minutes": {
+            "name": "Długość ostatniego wietrzenia"
+          },
+          "last_airing_humidity": {
+            "name": "Ostatnie wietrzenie – wilgotność",
+            "state": {
+              "learned": "Nauczone",
+              "restarted": "Pominięte – okno było otwarte już przy restarcie",
+              "too_short": "Pominięte – otwarte krócej niż 3 min",
+              "too_long": "Pominięte – otwarte dłużej niż 60 min",
+              "small_difference": "Pominięte – w środku i na zewnątrz zbyt podobnie",
+              "unclear": "Pominięte – brak wyraźnej zmiany"
+            }
+          },
+          "last_airing_temperature": {
+            "name": "Ostatnie wietrzenie – chłodzenie",
+            "state": {
+              "learned": "Nauczone",
+              "restarted": "Pominięte – okno było otwarte już przy restarcie",
+              "too_short": "Pominięte – otwarte krócej niż 3 min",
+              "too_long": "Pominięte – otwarte dłużej niż 60 min",
+              "small_difference": "Pominięte – w środku i na zewnątrz zbyt podobnie",
+              "unclear": "Pominięte – brak wyraźnej zmiany"
+            }
+          }
+        }
       },
       "tau_humidity": {
         "name": "Wyuczony czas wymiany wilgoci"

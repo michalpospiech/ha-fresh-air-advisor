@@ -38,8 +38,9 @@ Tests: `test_physics.py` and `test_learning.py` are plain unit tests; `test_inte
 
 ## Texts and docs
 
-- `strings.json` is the source; `translations/en.json` is a copy of it, the other `translations/*.json` (cs, sk, pl, de, hu) are translations - change all of them together. Notification texts in `messages.py` must cover the same languages.
-- User docs: `README.md` (English, full) and short `README.cs.md`, `.sk`, `.pl`, `.de`, `.hu` that link to each other. Keep them and `CHANGELOG.md` (Keep a Changelog + SemVer, entries under `[Unreleased]`) in sync with behavior changes.
+- `strings.json` is the source; `translations/en.json` is a copy of it, the other `translations/*.json` (cs, sk, pl, de, hu, it) are translations - change all of them together. Notification texts in `messages.py` must cover the same languages.
+- **Detailed documentation** lives in `docs/en/` (English, the default) and `docs/cs/` (Czech), with the same files in both: `README.md` (contents), `getting-started.md`, `configuration.md`, `how-it-works.md`, `learning.md`, `notifications.md`, `entities.md`, `troubleshooting.md`. **Every change of behavior, a setting, an entity, an attribute, a service or an event must update both languages in the same change**, in full detail: numbers, defaults, thresholds and formulas exactly as in the code. Write English first, then Czech, using the UI labels of `translations/cs.json` (e.g. *Noční klid*, *Osoby pro tuto místnost*).
+- `README.md` (English, full overview) and short `README.cs.md`, `.sk`, `.pl`, `.de`, `.hu`, `.it` link to each other and to the documentation. Keep them and `CHANGELOG.md` (Keep a Changelog + SemVer, entries under `[Unreleased]`) in sync with behavior changes.
 - Brand images: `brand/icon.png` (256 px) and `icon@2x.png` (512 px), shown by HA 2026.3+ and the Marketplace; required by the HACS action `brands` check.
 
 ## Releases

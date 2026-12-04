@@ -1,0 +1,89 @@
+# Nastavení
+
+🇬🇧 [English](../en/configuration.md) · 🇨🇿 **Čeština** · [Obsah](README.md)
+
+Nastavení je na třech místech: v prvním nastavení, u každé místnosti a v možnostech integrace (*Nastavení → Zařízení a služby → Fresh Air Advisor → Nastavit*). Možnosti jsou rozdělené do sekcí, každou jde sbalit.
+
+## Venkovní podmínky
+
+| Nastavení | Výchozí | Význam |
+|---|---|---|
+| Venkovní teplota | – | Čidlo venkovní teploty. Místní čidlo je přesnější než meteoslužba. Fahrenheity se převedou. |
+| Venkovní vlhkost | – | Čidlo relativní vlhkosti venku. |
+| Počasí (weather) | – | Entita počasí. Použije se pro teplotu nebo vlhkost, kdykoli čidlo výše chybí nebo není dostupné. |
+
+Pro obě hodnoty je potřeba aspoň jeden zdroj. Venkovní hodnoty ovlivňují skoro všechno: jestli větrání místnost vysuší, dobu větrání, riziko plísně i učení. Čidlo na přímém slunci ukazuje nesmysly. Patří do radiačního krytu a do stínu, ideálně na severní stranu.
+
+## Přítomnost a topení
+
+| Nastavení | Výchozí | Význam |
+|---|---|---|
+| Osoby | – | Entity `person`. Doporučení chodí, jen když je aspoň jedna z nich doma, a vydýchaný vzduch se počítá, jen když je někdo doma. Prázdné = dům je stále obydlený. |
+| Indikátor topení | – | `input_boolean`, `switch` nebo `binary_sensor`, který je v topné sezóně `on`, nebo entita `climate` v režimu `heat`, `auto` či `heat_cool`. |
+| Topná sezóna pod venkovní teplotou | 14 °C (−10 až 25) | Použije se, když není nastavený indikátor: pod touto venkovní teplotou je topná sezóna. |
+
+Nepoužívej entitu, která se přes den zapíná a vypíná (třeba běh kotle). Topná sezóna rozhoduje, jestli se doba větrání zkrátí kvůli teplu v místnosti, takže by se měla měnit nejvýš jednou za pár dní.
+
+## Notifikace
+
+| Nastavení | Výchozí | Význam |
+|---|---|---|
+| Upozornit telefony lidí, kteří jsou doma | zapnuto | Posílá do aplikace Companion vybraných osob, které jsou právě doma. Telefon se najde přes `device_trackers` osoby. |
+| Další notify služby | – | Dostanou vždy všechny místnosti, např. `notify.family` nebo Telegram. |
+| Minimální rozestup připomínek pro místnost | 120 min (10–1440) | Místnost se znovu připomene až po této době. |
+| Noční klid od / do | 22:00 / 07:00 | V tuto dobu nechodí výzvy k větrání. Stejný začátek i konec noční klid vypne. |
+| Odložit nenaléhavé větrání během nočního klidu | zapnuto | Během nočního klidu se místnost neoznačí k vyvětrání, pokud nejde o naléhavou potřebu, a *Další větrání* ukáže konec nočního klidu. Viz [Noční klid](how-it-works.md#noční-klid). |
+| Které notifikace posílat | všechny tři | *Čas vyvětrat*, *Vyvětráno*, *Okno je otevřené moc dlouho*. Nezaškrtnuté druhy se neposílají, entity a události se ale aktualizují dál. |
+| Tlačítka v notifikaci | zapnuto | Přidá do notifikací aplikace Companion tlačítka *Vyvětráno* a *Odložit 1 h*. |
+| Jazyk notifikací | jazyk Home Assistantu | Čeština, slovenština, polština, němčina, maďarština, italština nebo angličtina. |
+
+Podrobnosti jsou v kapitole [Notifikace](notifications.md).
+
+## AI (volitelné)
+
+| Nastavení | Výchozí | Význam |
+|---|---|---|
+| Entita AI Task | – | Libovolná entita `ai_task` (OpenAI, Google, Ollama…). Přepíše text notifikace *Čas vyvětrat*. |
+| Doplňující pokyny pro AI | – | Např. *Buď vtipný, oslovuj rodinu jménem.* |
+
+Generuje se jen text. Rozhodnutí a čísla jsou vždy z vestavěného modelu. Když AI selže, pošle se vestavěný text.
+
+## Jemné doladění
+
+| Nastavení | Výchozí | Rozsah | Význam |
+|---|---|---|---|
+| Cílová vlhkost | 50 % | 30–70 | Relativní vlhkost, na kterou má větrání dostat místnost. Nad ní začíná skóre vlhkosti. |
+| Vysoká vlhkost | 60 % | 40–90 | Nad ní je větrání jasně potřeba (skóre vlhkosti 70 a víc). |
+| Suchý vzduch pod | 35 % | 15–50 | Pod touto vlhkostí se větrá co nejkratší dobu. |
+| Větrat nejméně každých | 240 min | 30–1440 | Pro místnosti bez čidla CO₂: jak dlouho musí být někdo doma od posledního větrání, aby skóre vydýchaného vzduchu dosáhlo 80. |
+| Doporučit od potřeby | 70 % | 10–100 | Místnost se doporučí, když její potřeba dosáhne této hodnoty. Vyšší = méně doporučení. |
+| Max. pokles teploty při topení | 2 °C | 0,2–6 | Při topení se doba větrání zkrátí tak, aby vzduch v místnosti vychladl nejvýš o tolik. |
+| Minimální doba větrání | 3 min | 1–30 | Žádné doporučení není kratší. |
+| Maximální doba větrání | 20 min | 3–120 | Mimo topnou sezónu. |
+| Maximální doba větrání při topení | 10 min | 2–60 | V topné sezóně. |
+| Teplotní faktor stěn (fRsi) | 0,70 | 0,40–0,95 | Kvalita nejchladnějšího místa na stěnách pro riziko plísně: 0,7 typický starší dům, 0,8+ dobře zateplený, 0,5 špatný tepelný most. |
+| Maximální komfortní teplota | 25 °C | 18–32 | Nad ní navrhne větrání kvůli ochlazení, když je venku chladněji (mimo topnou sezónu). |
+| Navrhovat ochlazení větráním | zapnuto | | Zapíná skóre chlazení. |
+| Nejkratší otevření, které se počítá jako větrání | 1 min | 0–15 | Kratší otevření se nepočítá jako větrání a nenuluje čas od posledního větrání. Jeho minuty se ale započítají do *Doby větrání dnes*. |
+| Poznat větrání i bez okenních čidel | zapnuto | | V místnostech bez okenních čidel pozná větrání podle rychlého poklesu teploty a vlhkosti. |
+
+## Místnost
+
+| Nastavení | Povinné | Význam |
+|---|---|---|
+| Název | ano | Zobrazí se u zařízení a v notifikacích. Když název místnost neidentifikuje (víc místností se stejným názvem, nebo stejný název jako integrace), použije se v notifikacích název oblasti. |
+| Čidlo teploty | ano | |
+| Čidlo vlhkosti | ano | Relativní vlhkost. |
+| Čidlo CO₂ | ne | Nahradí odhad vydýchaného vzduchu podle času. |
+| Okenní / dveřní čidla | ne | Jen venkovní okna a dveře. Jsou potřeba pro učení, pro notifikace při otevřeném okně a pro přesné statistiky. |
+| Termostat | ne | Když je `off`, místnost se nebere jako vytápěná ani v topné sezóně. |
+| Oblast | ne | Přiřadí zařízení místnosti do oblasti. |
+| Osoby pro tuto místnost | ne | Místnost se bere jako obydlená, jen když je doma některá z nich, a její notifikace jdou jen na jejich telefony. Prázdné = globální osoby. |
+| Větrá se přes místnosti | ne | Jen pro místnosti bez vlastních oken. Viz [Místnosti bez oken](how-it-works.md#místnosti-bez-oken). |
+
+## Víc domácností
+
+Pro dům se dvěma domácnostmi (třeba každá v jiném patře) jsou dvě možnosti:
+
+- **Jedna instance** s *Osobami pro tuto místnost* u každé místnosti. Každá domácnost dostává jen své místnosti. Noční klid a prahy jsou společné.
+- **Dvě instance** integrace, pro každou domácnost jedna, každá s vlastními osobami, nočním klidem a prahy.

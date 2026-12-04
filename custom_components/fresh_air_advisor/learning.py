@@ -13,7 +13,17 @@ from .const import (
     AUTO_DETECT_WINDOW_MINUTES,
     DEFAULT_TAU_HUMIDITY,
     DEFAULT_TAU_TEMPERATURE,
+    LEARN_MAX_MINUTES,
+    LEARN_MIN_AH_DIFF,
+    LEARN_MIN_MINUTES,
+    LEARN_MIN_T_DIFF,
+    LEARN_OK,
+    LEARN_RESTARTED,
+    LEARN_SMALL_DIFFERENCE,
     LEARN_TAIL_MINUTES,
+    LEARN_TOO_LONG,
+    LEARN_TOO_SHORT,
+    LEARN_UNCLEAR,
     MIN_OPEN_MINUTES_TO_COUNT,
     TAU_HUMIDITY_RANGE,
     TAU_TEMPERATURE_RANGE,
@@ -70,6 +80,9 @@ class Learned:
     # g/m³ per hour the room gains while closed and occupied (EMA)
     moisture_rate: float | None = None
     events: list[dict[str, Any]] = field(default_factory=list)
+    # how the last airing with a window sensor was used: {"at", "minutes", "humidity", "temperature"}
+    # where humidity/temperature is one of LEARN_RESULTS
+    last_airing: dict[str, Any] | None = None
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -79,6 +92,7 @@ class Learned:
             "samples_temperature": self.samples_temperature,
             "moisture_rate": self.moisture_rate,
             "events": self.events[-MAX_EVENTS:],
+            "last_airing": self.last_airing,
         }
 
     @classmethod
@@ -92,6 +106,7 @@ class Learned:
             samples_temperature=data.get("samples_temperature", 0),
             moisture_rate=data.get("moisture_rate"),
             events=list(data.get("events", [])),
+            last_airing=data.get("last_airing"),
         )
 
 
@@ -265,31 +280,52 @@ class RoomRuntime:
         return self._learn(s)
 
     def _learn(self, s: OpenSession) -> dict | None:
+        """Fit the time constants from a finished airing; records why it was (not) used."""
         minutes = s.open_minutes
-        if not s.learnable or not 3.0 <= minutes <= 60.0:
-            return None
-        event: dict[str, Any] = {
+        learned = self.learned
+        outcome: dict[str, Any] = {
             "at": s.closed.isoformat() if s.closed else None,
             "minutes": round(minutes, 1),
+        }
+        reason = None
+        if not s.learnable:
+            reason = LEARN_RESTARTED
+        elif minutes < LEARN_MIN_MINUTES:
+            reason = LEARN_TOO_SHORT
+        elif minutes > LEARN_MAX_MINUTES:
+            reason = LEARN_TOO_LONG
+        if reason is not None:
+            learned.last_airing = outcome | {"humidity": reason, "temperature": reason}
+            return None
+
+        event: dict[str, Any] = {
+            "at": outcome["at"],
+            "minutes": outcome["minutes"],
             "t_out": round(s.t_out, 1),
             "temp_drop": round(s.t_in0 - s.t_min, 2),
             "ah_drop": round(s.ah_in0 - s.ah_min, 2),
         }
-        learned = self.learned
-        if abs(s.ah_in0 - s.ah_out) >= 1.0:
+        outcome["humidity"] = LEARN_SMALL_DIFFERENCE
+        if abs(s.ah_in0 - s.ah_out) >= LEARN_MIN_AH_DIFF:
             tau = fit_time_constant(s.ah_in0, s.ah_min, s.ah_out, minutes)
+            outcome["humidity"] = LEARN_UNCLEAR
             if tau is not None:
                 tau = _clamp(tau, TAU_HUMIDITY_RANGE)
                 learned.tau_humidity = _ema(learned.tau_humidity, tau, learned.samples_humidity)
                 learned.samples_humidity += 1
                 event["tau_humidity"] = round(tau, 1)
-        if s.t_in0 - s.t_out >= 5.0:
+                outcome["humidity"] = LEARN_OK
+        outcome["temperature"] = LEARN_SMALL_DIFFERENCE
+        if s.t_in0 - s.t_out >= LEARN_MIN_T_DIFF:
             tau = fit_time_constant(s.t_in0, s.t_min, s.t_out, minutes)
+            outcome["temperature"] = LEARN_UNCLEAR
             if tau is not None:
                 tau = _clamp(tau, TAU_TEMPERATURE_RANGE)
                 learned.tau_temperature = _ema(learned.tau_temperature, tau, learned.samples_temperature)
                 learned.samples_temperature += 1
                 event["tau_temperature"] = round(tau, 1)
+                outcome["temperature"] = LEARN_OK
+        learned.last_airing = outcome
         learned.events.append(event)
         del learned.events[:-MAX_EVENTS]
         return event

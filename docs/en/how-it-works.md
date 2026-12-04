@@ -1,0 +1,164 @@
+# How it decides
+
+🇬🇧 **English** · 🇨🇿 [Čeština](../cs/how-it-works.md) · [Contents](README.md)
+
+Every 60 seconds, and right after a window sensor changes, the integration evaluates every room. This chapter follows that evaluation step by step. All values in brackets are the defaults; they can be changed in [Configuration](configuration.md).
+
+## 1. Absolute humidity
+
+Relative humidity (RH) depends on temperature: cold air at 90 % RH holds less water than warm air at 50 % RH. Airing dries a room only when the outdoor air holds less water, so the integration compares **absolute humidity** (AH, grams of water per m³ of air). It is computed from temperature and RH with the Magnus formula (constants of Sonntag 1990, valid from −45 to 60 °C).
+
+Airing is considered **effective for humidity** when the outdoor AH is at least 0.5 g/m³ lower than the indoor AH. This is the attribute `effective_for_humidity` of the *Airing need* sensor.
+
+Example: 22 °C and 60 % inside is 11.6 g/m³. 0 °C and 90 % outside is 4.4 g/m³. Airing removes water, even though the outdoor RH is higher.
+
+## 2. Partial scores
+
+Each room gets four scores from 0 to 100.
+
+### Humidity
+
+Counted only when airing is effective for humidity and the indoor RH is above the target (50 %).
+
+- Between the target and *High humidity* (60 %) the score rises linearly from 0 to 70.
+- Above *High humidity* it continues from 70 to 100 over the next 10 % RH.
+- From 40 on, the reason *high humidity* is shown.
+
+When airing is not effective and the RH is above *High humidity*, the score stays 0 and the reason *outside is more humid, airing won't help* is shown.
+
+### Mould risk
+
+Mould grows when the relative humidity **at a surface** stays above about 80 %. The coldest spots (corners, window reveals, thermal bridges) are colder than the room air, so the RH there is higher than the RH the sensor shows. The integration estimates the temperature of the coldest spot from the temperature factor fRsi (EN ISO 13788):
+
+```
+T_surface = T_out + fRsi · (T_in − T_out)
+```
+
+With the indoor AH at that temperature it computes the surface RH. That is the *Mould risk (surface humidity)* sensor. The score is 0 at 70 % surface RH and rises linearly to 100 at 85 %. It is counted only when airing is effective for humidity. From 30 on, the reason *mould risk on cold surfaces* is shown.
+
+Example: 21 °C and 55 % inside, −5 °C outside, fRsi 0.7: the coldest spot has 13.2 °C and a surface RH of about 88 %. The score is 100.
+
+### Stale air
+
+- **With a CO₂ sensor:** 0 at 800 ppm, 100 at 1400 ppm. From 50 on, the reason *high CO₂* is shown.
+- **Without CO₂:** the integration counts the minutes **someone has been home with the window closed** since the last airing. The score rises from 0 to 80 over the interval *Air the rooms at least every* (240 min), and from 80 to 100 over the same time again. From 70 on, the reason *not aired for a long time* is shown.
+
+Who counts as "someone" is described in [Presence](#presence).
+
+### Free cooling
+
+Only outside the heating season and when *Suggest free cooling* is on. The score rises when the room is warmer than *Comfort temperature maximum* (25 °C), it is at least 2 °C cooler outside, and the outdoor air is not humid (airing effective for humidity, or outdoor RH below 80 %). It reaches 100 at 3 °C above the comfort maximum. From 30 on, the reason *free cooling* is shown.
+
+## 3. Airing need and recommendation
+
+```
+need = max(humidity, mould risk, stale air, cooling)
+```
+
+A room is **recommended** for airing when:
+
+- the need is at least *Recommend from need score* (70 %),
+- the window is closed,
+- the recommendation is not postponed by the quiet hours (see below).
+
+That is the *Airing recommended* binary sensor. A room without windows is never recommended for itself; its need is passed to a neighbour (see [Rooms without windows](#rooms-without-windows)).
+
+## 4. Airing time
+
+The recommended time assumes **windows wide open** (shock ventilation), not tilted.
+
+1. **Base time by outdoor temperature.** The colder it is, the faster the air exchanges:
+
+   | Outdoor | ≤ −5 °C | 0 °C | 5 °C | 10 °C | 15 °C | 20 °C | ≥ 25 °C |
+   |---|---|---|---|---|---|---|---|
+   | Minutes | 4 | 5 | 8 | 12 | 16 | 22 | 30 |
+
+   Values in between are interpolated linearly.
+
+2. **Drying.** When the humidity score is at least 40 or the mould score at least 30, the time is extended until the indoor AH would drop to the AH of the target humidity. With the learned humidity exchange time τₕ (6 min by default):
+
+   ```
+   f = (AH_in − AH_target) / (AH_in − AH_out)        (at most 0.95)
+   t = −τₕ · ln(1 − f)
+   ```
+
+3. **Cooling.** When the cooling score is at least 30, the time is extended to *Maximum airing time*.
+
+4. **Dry air.** When the indoor RH is below *Dry air below* (35 %), it is colder outside and no drying is needed, the time is shortened to 60 % of the base time (at least *Minimum airing time*). The reason *air is dry, keep it short* is shown.
+
+5. **Maximum.** At most *Maximum airing time* (20 min), or *Maximum airing time while heating* (10 min) during the heating season. The attribute `limited_by` is then `max_duration`.
+
+6. **Heat.** While heating, the time is cut so the room air cools by at most *Max. temperature drop while heating* (2 °C). With the learned cooling time τₜ (60 min by default):
+
+   ```
+   t = −τₜ · ln(1 − ΔT_max / (T_in − T_out))
+   ```
+
+   The attribute `limited_by` is then `temperature`.
+
+7. **Minimum.** At least *Minimum airing time* (3 min).
+
+The *Recommended airing time* sensor also shows the **expected effect**: the temperature drop `ΔT · (1 − e^(−t/τₜ))` and the RH after airing, judged at the room temperature (the air warms up again from the walls and furniture).
+
+## Quiet hours
+
+Nobody gets up at night to open a window. With *Postpone non-urgent airing during quiet hours* on (default), a room that needs airing during the quiet hours (22:00–07:00) is **not marked for airing**:
+
+- *Airing recommended* stays off,
+- *Next airing* shows the end of the quiet hours,
+- the *Airing need* sensor has the attributes `deferred_until` (end of the quiet hours) and `deferred_reason` (`quiet_hours`).
+
+Airing is still recommended during the quiet hours when it is **urgent**:
+
+- the mould score is at least 50 (surface RH about 77.5 %, close to the mould limit), or
+- the humidity score reaches 100 (RH at least 10 % above *High humidity*).
+
+No airing reminder is sent during the quiet hours either way; it comes when the quiet hours end, if the room still needs it. With the option off, the quiet hours only hold back notifications, as in versions before 0.6.
+
+## Presence
+
+A room counts as **occupied** when at least one of its people is home (`person` state `home`):
+
+- the room's own *People for this room*, if set,
+- otherwise the global *People*,
+- with no people at all, the home is always occupied.
+
+Occupancy decides two things: the stale-air counter runs only while the room is occupied and closed, and airing reminders go out only while someone of the room's people is home.
+
+## Heating season
+
+It is the heating season when the heating indicator is on (a `climate` entity in mode `heat`, `auto` or `heat_cool`), or, without an indicator, when it is colder outside than the threshold (14 °C). A room whose thermostat is `off` is not heated even in the heating season. Heating matters for the airing time (step 4.5 and 4.6), the free-cooling score and learning of the cooling time.
+
+## What counts as airing
+
+- **Window sensor:** the window was open for at least *Shortest opening that counts as airing* (1 min). The stale-air counter drops by the share of the recommended time the window was open, multiplied by 1.25; from 80 % of the recommended time on, it is reset completely. From 40 % of the recommended time on, the airing is recorded as *Last aired*.
+- **Mark as aired** (button, service, *Done* in a notification): a full airing. In rooms without window sensors it is counted in the statistics with the recommended time.
+- **Detected airing** in rooms without window sensors (see [Learning](learning.md#airing-detection-without-window-sensors)): a full airing with the recommended time.
+
+## Rooms without windows
+
+A room without its own windows (e.g. an inner hallway) cannot be aired directly. Set **Aired through rooms** to the neighbouring rooms it gets its air from. Then:
+
+- The room **never gets its own reminder**.
+- When it needs airing, the neighbour **with the highest need** is recommended instead. It gets the **longer** of both airing times and the note *keep the door open: Hallway*. If a window of one of the neighbours is already open, nothing more is recommended.
+- **Every airing of the neighbours counts for this room too**: window sensor, *Mark as aired*, *Done* in a notification. *Last aired*, *Airings today* and *Airing time today* update. The share of the airing is taken over from the neighbour.
+- Airing detection from sensor drops is off for such a room.
+- The room gets the sensor *Aired through*, the neighbours get *Also airs*.
+
+The time constants of such a room are not learned (it has no window sensors); its learning status is *Not learning*.
+
+## Next airing
+
+The *Next airing* sensor is a forecast:
+
+- When the room is recommended: the moment it became due.
+- When postponed by the quiet hours: the end of the quiet hours.
+- Otherwise the earlier of:
+  - **stale air** (only without a CO₂ sensor and with a threshold of at most 80): when the occupied minutes reach `threshold / 80 · interval`. With the defaults that is 210 minutes of someone being home. The forecast assumes someone will be home the whole time, so it moves when nobody is.
+  - **humidity** (needs the learned moisture rate, see [Learning](learning.md#moisture-rate), and airing effective for humidity): when the indoor RH reaches `target + (high − target) · min(threshold, 70) / 70`, at the learned rate.
+
+The value is rounded to minutes and changes only when the new forecast differs by at least 5 minutes. Otherwise every recalculation would write a new state.
+
+## Snooze
+
+*Snooze 1 h* in a notification, or the `snooze` service, suppresses reminders for the room for the given time. The room can still be recommended (the entity shows it); only the notification waits.
