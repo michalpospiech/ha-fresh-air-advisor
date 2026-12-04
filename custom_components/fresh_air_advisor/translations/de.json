@@ -129,7 +129,11 @@
               "quiet_end": "Ruhezeit bis",
               "quiet_defer": "Nicht dringendes Lüften in der Ruhezeit verschieben",
               "notify_types": "Welche Benachrichtigungen senden",
+              "notify_batch_minutes": "Erinnerungen sammeln für",
+              "notify_max_per_hour": "Höchstens Nachrichten pro Stunde und Empfänger",
+              "notify_persistent": "Empfehlung in die Home-Assistant-Benachrichtigungen kopieren",
               "actionable_notifications": "Aktionen in Benachrichtigungen",
+              "notify_url": "Beim Antippen öffnen",
               "language": "Sprache der Benachrichtigungen"
             },
             "data_description": {
@@ -138,7 +142,11 @@
               "quiet_start": "Während der Ruhezeit keine Lüftungserinnerungen (Erinnerungen zum Schließen des Fensters kommen trotzdem).",
               "quiet_defer": "In der Ruhezeit werden Räume nicht zum Lüften markiert (außer nahe der Schimmelgrenze oder deutlich über 'Hohe Luftfeuchtigkeit'), und 'Nächstes Lüften' zeigt das Ende der Ruhezeit.",
               "notify_types": "Nicht angehakte Arten werden nicht gesendet; Entitäten und Ereignisse werden weiter aktualisiert. „Genug gelüftet“ kommt, wenn ein offenes Fenster die empfohlene Zeit erreicht; „Fenster schließen“ kommt später, wenn es noch offen und draußen kalt ist (an alle Personen des Raums, wenn niemand zu Hause ist).",
+              "notify_batch_minutes": "Braucht ein Raum frische Luft, wird so lange gewartet, dass kurz danach fällige Räume in derselben Nachricht kommen. Räume knapp unter der Schwelle kommen dazu. 0 = sofort senden.",
+              "notify_max_per_hour": "0 = kein Limit. Erinnerungen 'Fenster schließen' werden nie zurückgehalten.",
+              "notify_persistent": "Die ganze Liste erscheint auch unter der Glocke in Home Assistant (ein Handy kann lange Nachrichten kürzen). Die nächste Empfehlung ersetzt sie, und sie verschwindet, sobald kein Raum mehr Lüften braucht.",
               "actionable_notifications": "Fügt Benachrichtigungen der Companion-App die Schaltflächen „Erledigt“ und „1 h später“ hinzu.",
+              "notify_url": "Eine Seite von Home Assistant, die das Antippen der Handy-Benachrichtigung öffnet, z. B. /dashboard-lueften. Leer = Standard der App.",
               "language": "Standard ist die Sprache von Home Assistant."
             }
           },

@@ -98,7 +98,7 @@ Events fire even when the notification kind or all notifications are turned off,
 
 | Event | When | Data |
 |---|---|---|
-| `fresh_air_advisor_recommendation` | Rooms are due for a reminder (same rules as the notification, without the notification switch) | `entry_id`, `outdoor_temperature`, `rooms`: list of room payloads |
+| `fresh_air_advisor_recommendation` | A reminder goes out (same rules as the notification, after gathering, without the notification switch) | `entry_id`, `outdoor_temperature`, `rooms`: room payloads of the due rooms, most needed first; `also_rooms`: rooms just below the threshold that join the message |
 | `fresh_air_advisor_aired_enough` | An open window reached the recommended time | `entry_id`, room payload, `open_minutes`, `recommended_minutes` |
 | `fresh_air_advisor_close_window` | A window stays open too long while it is cold outside | `entry_id`, room payload, `open_minutes`, `recommended_minutes` |
 

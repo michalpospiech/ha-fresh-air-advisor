@@ -129,7 +129,11 @@
               "quiet_end": "Quiet hours end",
               "quiet_defer": "Postpone non-urgent airing during quiet hours",
               "notify_types": "Notifications to send",
+              "notify_batch_minutes": "Gather reminders for",
+              "notify_max_per_hour": "Maximum messages per hour per recipient",
+              "notify_persistent": "Copy the advice into Home Assistant notifications",
               "actionable_notifications": "Actionable notifications",
+              "notify_url": "Open on tap",
               "language": "Notification language"
             },
             "data_description": {
@@ -138,7 +142,11 @@
               "quiet_start": "No airing reminders during quiet hours (close-window reminders still go out).",
               "quiet_defer": "During quiet hours rooms are not marked for airing (unless close to the mould limit or far above 'High humidity'), and 'Next airing' shows the end of the quiet hours.",
               "notify_types": "Unchecked kinds are not sent; the entities and events still update. 'Aired enough' comes when an open window reaches the recommended time; 'close the window' comes later when it is still open and cold outside (to everyone of the room if nobody is home).",
+              "notify_batch_minutes": "When a room needs airing, wait this long so rooms that follow shortly share one message. Rooms just below the threshold join it too. 0 = send right away.",
+              "notify_max_per_hour": "0 = no limit. 'Close the window' reminders are never held back.",
+              "notify_persistent": "The full list also appears under the bell in Home Assistant (a phone may cut a long message short). It is replaced by the next one and removed once no room needs airing.",
               "actionable_notifications": "Adds 'Done' and 'Snooze 1 h' buttons on Companion app notifications.",
+              "notify_url": "A page of Home Assistant that tapping a phone notification opens, e.g. /dashboard-ventilation. Empty = the app's default.",
               "language": "Defaults to the Home Assistant language."
             }
           },

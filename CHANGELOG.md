@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- **Reminders are gathered into one message.** When a room becomes due, the integration waits *Gather reminders for* (3 min by default, 0 = right away) so rooms that follow shortly come in the same message. Rooms just below the threshold (up to 15 points) join it on one line *While you're at it: …* instead of getting their own message a little later.
+- **The whole list in every message.** A new reminder to a recipient also lists the rooms reminded earlier that still need airing, and it replaces the previous one on the phone (same notification tag). *Aired enough* and *Window open too long* for several windows in the same update come in one message too.
+- **Copy in Home Assistant notifications** (on by default): the full advice also appears under the bell, replaced by the next one and removed once no room needs airing. A phone may cut a long message short.
+- **Open on tap**: a Home Assistant page (e.g. your ventilation dashboard) that tapping a phone notification opens.
+- Optional **Maximum messages per hour per recipient** (0 = no limit). *Window open too long* is never held back.
+- The event `fresh_air_advisor_recommendation` has the new field `also_rooms`.
+
+### Changed
+- Rooms in a reminder are listed by need, the most needed first, so the most important one stays visible when the phone shortens the message. Each line is shorter ("Kitchen: 8 min (high humidity)"); "windows wide open" moved to the last line.
+
 ## [0.6.0b1] - 2026-12-04
 
 ### Added

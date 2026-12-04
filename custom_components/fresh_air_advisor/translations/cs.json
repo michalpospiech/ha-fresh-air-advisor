@@ -129,7 +129,11 @@
               "quiet_end": "Noční klid do",
               "quiet_defer": "Odložit nenaléhavé větrání během nočního klidu",
               "notify_types": "Které notifikace posílat",
+              "notify_batch_minutes": "Sbírat připomínky po dobu",
+              "notify_max_per_hour": "Nejvíc zpráv za hodinu na příjemce",
+              "notify_persistent": "Kopírovat doporučení do oznámení v Home Assistantu",
               "actionable_notifications": "Tlačítka v notifikaci",
+              "notify_url": "Po klepnutí otevřít",
               "language": "Jazyk notifikací"
             },
             "data_description": {
@@ -138,7 +142,11 @@
               "quiet_start": "V noci nechodí výzvy k větrání (připomínka zavřít okno chodí vždy).",
               "quiet_defer": "Během nočního klidu se místnosti neoznačí k vyvětrání (pokud nejde o blízké riziko plísně nebo vlhkost výrazně nad 'Vysoká vlhkost') a 'Další větrání' ukáže konec nočního klidu.",
               "notify_types": "Nezaškrtnuté druhy se neposílají; entity a události se aktualizují dál. „Vyvětráno“ přijde, když otevřené okno dosáhne doporučené doby; „zavři okno“ přijde později, když je pořád otevřené a venku je zima (když z lidí místnosti nikdo není doma, dostanou ji všichni).",
+              "notify_batch_minutes": "Když některá místnost potřebuje vyvětrat, počká se tak dlouho, aby místnosti, které přijdou na řadu krátce po ní, dorazily v jedné zprávě. Přidají se i místnosti těsně pod prahem. 0 = poslat hned.",
+              "notify_max_per_hour": "0 = bez omezení. Připomínky 'zavři okno' se nikdy nezadržují.",
+              "notify_persistent": "Celý seznam se ukáže i pod zvonkem v Home Assistantu (telefon může dlouhou zprávu zkrátit). Další doporučení ho nahradí a zmizí, až žádná místnost nepotřebuje vyvětrat.",
               "actionable_notifications": "Přidá do notifikace v Companion aplikaci tlačítka „Vyvětráno“ a „Odložit 1 h“.",
+              "notify_url": "Stránka Home Assistantu, kterou otevře klepnutí na notifikaci v telefonu, např. /dashboard-vetrani. Prázdné = výchozí chování aplikace.",
               "language": "Výchozí je jazyk Home Assistantu."
             }
           },

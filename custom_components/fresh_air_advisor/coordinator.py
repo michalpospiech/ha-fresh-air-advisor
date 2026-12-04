@@ -50,10 +50,14 @@ from .const import (
     CONF_MIN_DURATION,
     CONF_MIN_OPEN,
     CONF_NEED_THRESHOLD,
+    CONF_NOTIFY_BATCH,
     CONF_NOTIFY_COOLDOWN,
+    CONF_NOTIFY_HOURLY_LIMIT,
+    CONF_NOTIFY_PERSISTENT,
     CONF_NOTIFY_PERSONS_AT_HOME,
     CONF_NOTIFY_SERVICES,
     CONF_NOTIFY_TYPES,
+    CONF_NOTIFY_URL,
     CONF_OUTDOOR_HUMIDITY,
     CONF_OUTDOOR_TEMPERATURE,
     CONF_PERSONS,
@@ -75,6 +79,7 @@ from .const import (
     EVENT_RECOMMENDATION,
     NOTIFY_AIRED_ENOUGH,
     NOTIFY_CLOSE_WINDOW,
+    NOTIFY_NEAR_POINTS,
     NOTIFY_RECOMMENDATION,
     NOTIFY_TYPES,
     QUIET_URGENT_HUMIDITY_SCORE,
@@ -167,6 +172,10 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         self._advice_title: str | None = None
         self._last_duration: dict[str, float] = {}
         self._ai_busy = False
+        # notification batching: when the first room became due, and what each recipient got
+        self._batch_since: datetime | None = None
+        self._sent_at: dict[str, list[datetime]] = {}
+        self._persistent_shown = False
         self._airings: dict[str, tuple[float, float]] = {}
         self._next: dict[str, datetime] = {}
 
@@ -591,40 +600,196 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         occupied: bool,
         t_out: float | None,
     ) -> None:
-        o = self.opts
-        cooldown = timedelta(minutes=float(o[CONF_NOTIFY_COOLDOWN]))
+        due = [sid for sid, res in results.items() if self._reminder_due(sid, res, now)]
+        if not due or self._quiet_now():
+            self._batch_since = None
+        else:
+            # wait a few minutes so that rooms becoming due one after another share one message
+            if self._batch_since is None:
+                self._batch_since = now
+            if now - self._batch_since >= timedelta(minutes=float(self.opts[CONF_NOTIFY_BATCH])):
+                self._batch_since = None
+                await self._remind(due, results, now, t_out)
+        if self._persistent_shown and not any(res.recommended for res in results.values()):
+            await self._dismiss_persistent()
+        await self._notify_open_windows(results, now, t_out)
 
-        due: list[str] = []
+    def _reminder_due(self, sid: str, res: RoomResult, now: datetime) -> bool:
+        rt = self.runtime[sid]
+        if not res.recommended or res.advice is None or not res.occupied or res.aired_via:
+            return False
+        if rt.snooze_until and rt.snooze_until > now:
+            return False
+        cooldown = timedelta(minutes=float(self.opts[CONF_NOTIFY_COOLDOWN]))
+        return not (rt.last_notified and now - rt.last_notified < cooldown)
+
+    def _near_rooms(self, results: dict[str, RoomResult], now: datetime, exclude: list[str]) -> list[str]:
+        """Rooms just below the threshold join a reminder that goes out anyway
+        ("while you're at it"), instead of getting their own one a little later."""
+        floor = float(self.opts[CONF_NEED_THRESHOLD]) - NOTIFY_NEAR_POINTS
+        cooldown = timedelta(minutes=float(self.opts[CONF_NOTIFY_COOLDOWN]))
+        near = []
         for sid, res in results.items():
             rt = self.runtime[sid]
-            if not res.recommended or res.advice is None or not res.occupied or res.aired_via:
+            a = res.advice
+            if sid in exclude or a is None or res.recommended or res.window_open or not res.occupied:
                 continue
-            if rt.snooze_until and rt.snooze_until > now:
+            if res.aired_via or res.deferred_until or a.need < floor:
                 continue
-            if rt.last_notified and now - rt.last_notified < cooldown:
+            if (rt.snooze_until and rt.snooze_until > now) or (
+                rt.last_notified and now - rt.last_notified < cooldown
+            ):
                 continue
-            due.append(sid)
+            near.append(sid)
+        return self._by_need(near, results)
 
-        if due and not self._quiet_now():
-            payload = [self._room_payload(results[sid]) for sid in due]
-            self.hass.bus.async_fire(
-                EVENT_RECOMMENDATION,
-                {"entry_id": self.config_entry.entry_id, "rooms": payload, "outdoor_temperature": t_out},
-            )
-            for sid in due:
+    @staticmethod
+    def _by_need(sids: list[str], results: dict[str, RoomResult]) -> list[str]:
+        return sorted(sids, key=lambda sid: -(results[sid].advice.need if results[sid].advice else 0))
+
+    async def _remind(
+        self, due: list[str], results: dict[str, RoomResult], now: datetime, t_out: float | None
+    ) -> None:
+        due = self._by_need(due, results)
+        also = self._near_rooms(results, now, due)
+        payload = [self._room_payload(results[sid]) for sid in due]
+        also_payload = [self._room_payload(results[sid]) for sid in also]
+        # the whole picture: every room recommended now, also those reminded earlier
+        recommended = self._by_need([sid for sid, res in results.items() if res.recommended], results)
+        everything = [self._room_payload(results[sid]) for sid in recommended]
+        title, message = build_recommendation_message(
+            everything or payload, t_out, self.language, also_payload
+        )
+        previous = (self._advice_title, self._advice_text)
+        self._advice_title, self._advice_text = title, message
+        if self.notifications_enabled and NOTIFY_RECOMMENDATION in self.notify_types:
+            reached = await self._notify_recommendation(due, also, recommended, results, now, t_out)
+            if not reached:
+                # all held back by the hourly limit: the rooms stay due, nothing happened
+                self._advice_title, self._advice_text = previous
+                return
+        else:
+            reached = set(due + also)
+        for sid in due + also:
+            if sid in reached:
                 self.runtime[sid].last_notified = now
-            self._advice_title, self._advice_text = build_recommendation_message(
-                payload, t_out, self.language
+        self.hass.bus.async_fire(
+            EVENT_RECOMMENDATION,
+            {
+                "entry_id": self.config_entry.entry_id,
+                "rooms": payload,
+                "also_rooms": also_payload,
+                "outdoor_temperature": t_out,
+            },
+        )
+        if (
+            self.opts[CONF_NOTIFY_PERSISTENT]
+            and self.notifications_enabled
+            and NOTIFY_RECOMMENDATION in self.notify_types
+        ):
+            await self._show_persistent(title, message)
+
+    async def _notify_recommendation(
+        self,
+        due: list[str],
+        also: list[str],
+        recommended: list[str],
+        results: dict[str, RoomResult],
+        now: datetime,
+        t_out: float | None,
+    ) -> set[str]:
+        """Send each recipient one message with the rooms that concern them; returns the rooms told.
+
+        A room's people are its own "People for this room" or, when empty, the global
+        people; extra notify services receive every room. A recipient who gets a new
+        reminder also gets the rooms reminded earlier that still need airing, so the new
+        message (it replaces the old one on the phone) always shows the whole list.
+        """
+        cooldown = timedelta(minutes=float(self.opts[CONF_NOTIFY_COOLDOWN]))
+        pending = [
+            sid
+            for sid in recommended
+            if sid not in due
+            and (last := self.runtime[sid].last_notified) is not None
+            and now - last < cooldown
+        ]
+        targets_of = {
+            sid: self.targets_for_room(self.rooms[sid], everyone=False) for sid in due + also + pending
+        }
+        reached: set[str] = set()
+        texts: dict[tuple[tuple[str, ...], tuple[str, ...]], tuple[str, str]] = {}
+        for target in sorted({t for sid in due for t in targets_of[sid]}):
+            if not self._within_hourly_limit(target, now):
+                continue
+            mine = self._by_need([sid for sid in due + pending if target in targets_of[sid]], results)
+            extra = [sid for sid in also if target in targets_of[sid]]
+            key = (tuple(mine), tuple(extra))
+            if key not in texts:
+                rooms = [self._room_payload(results[sid]) for sid in mine]
+                rooms_also = [self._room_payload(results[sid]) for sid in extra]
+                title, message = build_recommendation_message(rooms, t_out, self.language, rooms_also)
+                message = await self._ai_rewrite(message, rooms + rooms_also, t_out) or message
+                texts[key] = (title, message)
+            title, message = texts[key]
+            await self._send(title, message, {target}, actionable_rooms=mine + extra, now=now)
+            reached.update(mine + extra)
+        if len(texts) == 1:
+            # the advice sensor shows what was actually sent (the AI may have rewritten it)
+            self._advice_title, self._advice_text = next(iter(texts.values()))
+        orphans = [sid for sid in due if not targets_of[sid]]
+        if orphans and not self.opts[CONF_NOTIFY_PERSISTENT]:
+            # nobody to send it to: the persistent notification is the only place it shows
+            rooms = [self._room_payload(results[sid]) for sid in orphans]
+            title, message = build_recommendation_message(rooms, t_out, self.language)
+            await self._send(title, message, set(), actionable_rooms=None)
+        reached.update(orphans)
+        return reached
+
+    def _within_hourly_limit(self, target: str, now: datetime) -> bool:
+        """Optional cap on messages per recipient and hour (0 = no cap)."""
+        sent = [at for at in self._sent_at.get(target, []) if now - at < timedelta(hours=1)]
+        self._sent_at[target] = sent
+        limit = int(self.opts[CONF_NOTIFY_HOURLY_LIMIT] or 0)
+        return limit <= 0 or len(sent) < limit
+
+    async def _show_persistent(self, title: str, message: str) -> None:
+        """A copy of the whole advice in Home Assistant's notifications (the bell): a phone
+        may cut a long message short. One at a time, replaced by the next one and removed
+        once no room needs airing."""
+        await self.hass.services.async_call(
+            "persistent_notification",
+            "create",
+            {"title": title, "message": message, "notification_id": self._persistent_id},
+            blocking=False,
+        )
+        self._persistent_shown = True
+
+    async def _dismiss_persistent(self) -> None:
+        self._persistent_shown = False
+        if self.hass.services.has_service("persistent_notification", "dismiss"):
+            await self.hass.services.async_call(
+                "persistent_notification",
+                "dismiss",
+                {"notification_id": self._persistent_id},
+                blocking=False,
             )
-            if self.notifications_enabled and NOTIFY_RECOMMENDATION in self.notify_types:
-                await self._notify_recommendation(due, results, t_out)
 
-        await self._notify_open_windows(results, t_out)
+    @property
+    def _persistent_id(self) -> str:
+        return f"{DOMAIN}_{self.config_entry.entry_id}"
 
-    async def _notify_open_windows(self, results: dict[str, RoomResult], t_out: float | None) -> None:
-        """While a window is open: "aired enough" at the recommended time, "close it" when far over."""
+    async def _notify_open_windows(
+        self, results: dict[str, RoomResult], now: datetime, t_out: float | None
+    ) -> None:
+        """While a window is open: "aired enough" at the recommended time, "close it" when far over.
+
+        Rooms that reach the same point in the same update share one message per recipient.
+        """
         types = self.notify_types
         send = self.notifications_enabled
+        enough: dict[str, list[str]] = {}
+        close: dict[str, list[str]] = {}
+        close_orphans: list[str] = []
         for sid, res in results.items():
             rt = self.runtime[sid]
             session = rt.session
@@ -642,10 +807,10 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
                     EVENT_AIRED_ENOUGH, {"entry_id": self.config_entry.entry_id, **payload}
                 )
                 if send and NOTIFY_AIRED_ENOUGH in types:
-                    targets = self.targets_for_room(self.rooms[sid], everyone=False)
-                    if targets:  # nobody of the room's people at home: the close reminder covers it
-                        title, message = build_aired_enough_message(payload, t_out, self.language)
-                        await self._send(title, message, targets, actionable_rooms=None)
+                    # nobody of the room's people at home: the close reminder covers it
+                    line = build_aired_enough_message(payload, t_out, self.language)[1]
+                    for target in self.targets_for_room(self.rooms[sid], everyone=False):
+                        enough.setdefault(target, []).append(line)
 
             # "close it" only matters when it is cold outside
             if t_out is None or res.t_in is None or res.t_in - t_out < 5:
@@ -656,45 +821,28 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             rt.close_reminded_for = session.start
             self.hass.bus.async_fire(EVENT_CLOSE_WINDOW, {"entry_id": self.config_entry.entry_id, **payload})
             if send and NOTIFY_CLOSE_WINDOW in types:
-                title, message = build_close_message(payload, t_out, self.language)
+                line = build_close_message(payload, t_out, self.language)[1]
                 # nobody of the room's people at home -> tell all of them, an open
                 # window must not be forgotten
                 targets = self.targets_for_room(self.rooms[sid], everyone=not res.occupied)
-                await self._send(title, message, targets, actionable_rooms=None)
+                if not targets:
+                    close_orphans.append(line)
+                for target in targets:
+                    close.setdefault(target, []).append(line)
 
-    async def _notify_recommendation(
-        self, due: list[str], results: dict[str, RoomResult], t_out: float | None
-    ) -> None:
-        """Send each recipient only the rooms that concern them.
-
-        A room's people are its own "People for this room" or, when empty, the
-        global people. Extra notify services receive every room.
-        """
-        by_target: dict[str, list[str]] = {}
-        orphans: list[str] = []
-        for sid in due:
-            targets = self.targets_for_room(self.rooms[sid], everyone=False)
-            if not targets:
-                orphans.append(sid)
-            for target in targets:
-                by_target.setdefault(target, []).append(sid)
-
-        texts: dict[tuple[str, ...], tuple[str, str]] = {}
-        for target, sids in by_target.items():
-            key = tuple(sids)
-            if key not in texts:
-                payload = [self._room_payload(results[sid]) for sid in sids]
-                title, message = build_recommendation_message(payload, t_out, self.language)
-                message = await self._ai_rewrite(message, payload, t_out) or message
-                texts[key] = (title, message)
-            title, message = texts[key]
-            await self._send(title, message, {target}, actionable_rooms=sids)
-        if len(texts) == 1:
-            self._advice_title, self._advice_text = next(iter(texts.values()))
-        if orphans:
-            payload = [self._room_payload(results[sid]) for sid in orphans]
-            title, message = build_recommendation_message(payload, t_out, self.language)
-            await self._send(title, message, set(), actionable_rooms=None)
+        enough_title = text(self.language, "enough_title")
+        close_title = text(self.language, "close_title")
+        for target, lines in enough.items():
+            if self._within_hourly_limit(target, now):
+                await self._send(
+                    enough_title, "\n".join(lines), {target}, actionable_rooms=None, now=now, window=True
+                )
+        for target, lines in close.items():  # never held back by the hourly limit
+            await self._send(
+                close_title, "\n".join(lines), {target}, actionable_rooms=None, now=now, window=True
+            )
+        if close_orphans:
+            await self._send(close_title, "\n".join(close_orphans), set(), actionable_rooms=None, window=True)
 
     def _room_payload(self, res: RoomResult) -> dict[str, Any]:
         a = res.advice
@@ -792,38 +940,52 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         return {t for t in targets if self.hass.services.has_service("notify", t)}
 
     async def _send(
-        self, title: str, message: str, targets: set[str], *, actionable_rooms: list[str] | None
+        self,
+        title: str,
+        message: str,
+        targets: set[str],
+        *,
+        actionable_rooms: list[str] | None,
+        now: datetime | None = None,
+        window: bool = False,
     ) -> None:
         if not targets:
+            # nobody to send it to: show it in Home Assistant; open-window notices get their own
+            # id, so they are not removed together with the airing advice
+            notification_id = self._persistent_id + ("_window" if window else "")
             await self.hass.services.async_call(
                 "persistent_notification",
                 "create",
-                {
-                    "title": title,
-                    "message": message,
-                    "notification_id": f"{DOMAIN}_{self.config_entry.entry_id}",
-                },
+                {"title": title, "message": message, "notification_id": notification_id},
                 blocking=False,
             )
             return
         entry_id = self.config_entry.entry_id
         done, later = text(self.language, "done"), text(self.language, "snooze")
+        url = str(self.opts.get(CONF_NOTIFY_URL) or "").strip()
         for target in targets:
             data: dict[str, Any] = {"title": title, "message": message}
-            if actionable_rooms and self.opts[CONF_ACTIONABLE] and target.startswith("mobile_app_"):
-                # the buttons act only on the rooms this recipient was told about
-                self._notified_rooms[target] = list(actionable_rooms)
-                data["data"] = {
-                    "tag": f"{DOMAIN}_{entry_id}",
-                    "actions": [
+            if target.startswith("mobile_app_"):
+                # the same tag: a new message replaces the previous one instead of piling up
+                extra: dict[str, Any] = {"tag": f"{DOMAIN}_{entry_id}" + ("_window" if window else "")}
+                if url:
+                    extra["url"] = url  # iOS
+                    extra["clickAction"] = url  # Android
+                if actionable_rooms and self.opts[CONF_ACTIONABLE]:
+                    # the buttons act only on the rooms this recipient was told about
+                    self._notified_rooms[target] = list(actionable_rooms)
+                    extra["actions"] = [
                         {"action": f"{ACTION_DONE}_{entry_id}_{target}", "title": done},
                         {"action": f"{ACTION_SNOOZE}_{entry_id}_{target}", "title": later},
-                    ],
-                }
+                    ]
+                data["data"] = extra
             try:
                 await self.hass.services.async_call("notify", target, data, blocking=False)
             except Exception as err:  # noqa: BLE001
                 _LOGGER.warning("Notification via notify.%s failed: %s", target, err)
+                continue
+            if now is not None:
+                self._sent_at.setdefault(target, []).append(now)
 
     @callback
     def _mobile_action(self, event: Event) -> None:

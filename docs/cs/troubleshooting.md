@@ -10,8 +10,9 @@ Projdi podmínky z kapitoly [Notifikace](notifications.md#čas-vyvětrat):
 2. Je doma někdo z osob místnosti? (atribut `occupied` u *Potřeby větrání*)
 3. Není noční klid (výchozí 22:00–07:00)?
 4. Nepřipomínala se místnost před méně než 120 minutami, nebo není odložená (`snoozed_until`)?
-5. Je zapnutý přepínač *Notifikace* a zaškrtnutý *Čas vyvětrat* v *Které notifikace posílat*?
-6. Má osoba mezi svými `device_trackers` telefon s aplikací Companion? Bez jakéhokoli příjemce se místo notifikace vytvoří trvalé oznámení v Home Assistantu.
+5. Připomínky se před odesláním 3 minuty sbírají a *Nejvíc zpráv za hodinu na příjemce* může některou zadržet.
+6. Je zapnutý přepínač *Notifikace* a zaškrtnutý *Čas vyvětrat* v *Které notifikace posílat*?
+7. Má osoba mezi svými `device_trackers` telefon s aplikací Companion? Bez jakéhokoli příjemce se místo notifikace vytvoří trvalé oznámení v Home Assistantu.
 
 Událost `fresh_air_advisor_recommendation` (Nástroje pro vývojáře → Události) ukáže, jestli se integrace rozhodla připomenout. Pokud se vyvolá, je problém v doručení.
 
@@ -48,6 +49,10 @@ Riziko plísně je relativní vlhkost u nejchladnějšího místa stěn, odhadnu
 ## Doporučená doba je v zimě krátká
 
 Při topení se doba omezí tak, aby místnost vychladla nejvýš o 2 °C, a nejvýš na 10 minut. Za mrazu se vzduch vymění rychle, takže stačí pár minut dokořán. Vyklopená okna nejsou nárazové větrání: ochlazují zeď kolem okna a vzduch skoro nevymění.
+
+## Notifikace ukazuje jen některé místnosti
+
+Telefon ukazuje jen první řádky notifikace, dokud na ni neklepneš nebo ji dlouze nepodržíš. Místnosti jsou seřazené od nejpotřebnější a celé doporučení je v Home Assistantu pod zvonkem (*Kopírovat doporučení do oznámení v Home Assistantu*).
 
 ## Notifikace k otevřenému oknu přišly v noci
 

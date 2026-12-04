@@ -6,7 +6,7 @@ There are three kinds of notifications. Each can be turned off in *Notifications
 
 | Kind | When | Example |
 |---|---|---|
-| **Time to air out** | A room is recommended for airing | *Bedroom: 8 min wide open (high humidity). Outside −2 °C. Expected temperature drop about 1.4 °C.* |
+| **Time to air out** | A room is recommended for airing | *Kitchen: 8 min (high humidity)*<br>*Bedroom: 5 min (not aired for a long time)*<br>*While you're at it: Bathroom 4 min*<br>*Windows wide open, outside −2 °C. Expected temperature drop about 1.4 °C.* |
 | **Aired enough** | An open window reaches the recommended time | *Bedroom: the window has been open for 8 min, that's enough. You can close it.* |
 | **Window open too long** | A window stays open far longer than recommended while it is cold outside | *Bedroom: window open for 14 min (recommended 8 min). Outside −2 °C.* |
 
@@ -22,11 +22,26 @@ A room is included when all of these hold:
 
 Rooms without windows are never named on their own. Their need goes to a neighbour, whose line ends with *+ keep the door open: Hallway*.
 
-All due rooms are sent together, one line per room. Every recipient gets **only the rooms that concern them**: the phone of a person gets the rooms where that person is one of the room's people; extra notify services get every room.
+### One message instead of many
+
+- **Gathering.** When the first room becomes due, the integration waits *Gather reminders for* (3 min) before sending. Rooms that become due in the meantime come in the same message. A room aired in the meantime drops out. 0 sends right away.
+- **While you're at it.** Rooms whose need is less than 15 points below the threshold (55–69 % with the default threshold of 70 %), that are occupied, closed, not snoozed and not reminded within *Minimum time between reminders*, are added on one line *While you're at it: Bathroom 4 min*. They do not get their own message a little later.
+- **The whole list.** Each recipient gets **only the rooms that concern them**: the phone of a person gets the rooms where that person is one of the room's people; extra notify services get every room. A new message to a recipient also lists the rooms reminded earlier that still need airing, so it always shows the whole current list.
+- **Replaced, not piled up.** Companion app notifications carry a tag, so a new reminder replaces the previous one on the phone. *Aired enough* and *Window open too long* share a second tag.
+- **Most needed first.** Rooms are listed by their need, the highest first, so the most important room stays visible when a phone cuts the message short. Tapping or long-pressing the notification shows the whole text.
+- **Optional hourly limit.** *Maximum messages per hour per recipient* caps all messages to one recipient within any 60 minutes (0 = no limit). *Window open too long* is never held back. A room whose reminder was held back stays due and goes out with the next message.
+
+### Copy in Home Assistant
+
+With *Copy the advice into Home Assistant notifications* on (default), the full advice also appears under the bell in Home Assistant. There is always at most one; the next reminder replaces it, and it disappears as soon as no room is recommended any more.
+
+### Tap to open
+
+*Open on tap* is a path of Home Assistant, e.g. `/dashboard-ventilation`. Tapping a phone notification of any kind opens it (`url` on iOS, `clickAction` on Android). Empty = what the app does by default.
 
 ## Aired enough
 
-Sent once per opening, when the window has been open for the recommended time. It goes to the phones of the room's people who are at home, and to the extra notify services. When there is no recipient at all, it is skipped (no persistent notification); the *Window open too long* notification covers that case.
+Sent once per opening, when the window has been open for the recommended time. Rooms that reach it in the same update come in one message, one line per room. It goes to the phones of the room's people who are at home, and to the extra notify services. When there is no recipient at all, it is skipped (no persistent notification); the *Window open too long* notification covers that case.
 
 ## Window open too long
 
@@ -35,7 +50,7 @@ Only when it is at least 5 °C warmer inside than outside (an open window in sum
 - with *Aired enough* on: half of the recommended time, at least 5 minutes,
 - with *Aired enough* off: 2 minutes.
 
-It goes to the room's people at home and to the extra notify services. **When none of the room's people is at home, it goes to all of them**: an open window in winter must not be forgotten. Without any recipient it becomes a persistent notification.
+Rooms that reach it in the same update come in one message. It goes to the room's people at home and to the extra notify services. **When none of the room's people is at home, it goes to all of them**: an open window in winter must not be forgotten. Without any recipient it becomes a persistent notification.
 
 The open-window notifications are also sent during the quiet hours.
 
@@ -43,7 +58,7 @@ The open-window notifications are also sent during the quiet hours.
 
 - **Phones of people at home.** For every person the integration looks at the `device_trackers` of the `person` entity. For every tracker of the Companion app (`mobile_app`) it finds the device and its notify service `notify.mobile_app_<device>`.
 - **Extra notify services**, e.g. `notify.family` or Telegram. They get every room.
-- **No recipient at all** (nobody at home has a phone with the Companion app, no extra services): a persistent notification in Home Assistant.
+- **No recipient at all** (nobody at home has a phone with the Companion app, no extra services): a notification in Home Assistant (the bell).
 
 ## Buttons
 

@@ -42,6 +42,8 @@ OPTIONS = {
     CONF_NOTIFY_SERVICES: ["notify.family"],
     CONF_QUIET_START: "00:00:00",
     CONF_QUIET_END: "00:00:00",
+    "notify_batch_minutes": 0,  # send right away; batching has its own test
+    "notify_persistent": False,
 }
 
 
@@ -86,11 +88,11 @@ def entry(hass: HomeAssistant) -> MockConfigEntry:
     return entry
 
 
-async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+async def _setup(hass: HomeAssistant, entry: MockConfigEntry, **climate: float) -> None:
     await async_setup_component(hass, "persistent_notification", {})
     hass.states.async_set("person.michal", "home", {"device_trackers": [_TRACKERS.get("person.michal", "")]})
     hass.states.async_set("binary_sensor.bed_window", "off")
-    _set_climate(hass)
+    _set_climate(hass, **climate)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
@@ -734,3 +736,142 @@ async def test_quiet_hours_postpone_non_urgent_airing(
     async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=3))
     await hass.async_block_till_done()
     assert hass.states.get("binary_sensor.loznice_airing_recommended").state == "on"
+
+
+def _two_rooms(hass: HomeAssistant, options: dict) -> MockConfigEntry:
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Větrání",
+        options={**OPTIONS, **options},
+        subentries_data=[
+            ConfigSubentryData(
+                subentry_type=SUBENTRY_ROOM,
+                title="Ložnice",
+                unique_id=None,
+                data={
+                    CONF_TEMPERATURE: "sensor.bed_t",
+                    CONF_HUMIDITY: "sensor.bed_h",
+                    CONF_WINDOWS: ["binary_sensor.bed_window"],
+                },
+            ),
+            ConfigSubentryData(
+                subentry_type=SUBENTRY_ROOM,
+                title="Kuchyň",
+                unique_id=None,
+                data={
+                    CONF_TEMPERATURE: "sensor.kit_t",
+                    CONF_HUMIDITY: "sensor.kit_h",
+                    CONF_WINDOWS: ["binary_sensor.kit_window"],
+                },
+            ),
+        ],
+    )
+    entry.add_to_hass(hass)
+    return entry
+
+
+def _kitchen(hass: HomeAssistant, rh: float) -> None:
+    hass.states.async_set("sensor.kit_t", "22", {"unit_of_measurement": "°C"})
+    hass.states.async_set("sensor.kit_h", str(rh), {"unit_of_measurement": "%"})
+
+
+async def _tick(hass: HomeAssistant, freezer: FrozenDateTimeFactory, minutes: int = 1) -> None:
+    for _ in range(minutes):
+        freezer.tick(timedelta(minutes=1))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+
+
+async def test_reminders_are_gathered_into_one_message(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    from homeassistant.components import persistent_notification as pn
+
+    calls = async_mock_service(hass, "notify", "family")
+    phone = async_mock_service(hass, "notify", "mobile_app_michal_iphone")
+    _add_phone(hass, "person.michal", "Michal iPhone")
+    entry = _two_rooms(
+        hass, {"notify_batch_minutes": 3, "notify_persistent": True, "notify_url": "/dashboard-vetrani"}
+    )
+    hass.states.async_set("binary_sensor.kit_window", "off")
+    _kitchen(hass, 45)
+    await _setup(hass, entry, rh_in=62, t_out=8)  # the bedroom needs air now, the kitchen does not
+    assert not calls  # gathering
+
+    _kitchen(hass, 68)  # the kitchen becomes due a minute later, with a higher need
+    await _tick(hass, freezer, 3)
+    assert len(calls) == 1 and len(phone) == 1
+    message = calls[0].data["message"]
+    assert "Ložnice" in message and "Kuchyň" in message
+    # most needed first
+    assert message.index("Kuchyň") < message.index("Ložnice")
+    data = phone[0].data["data"]
+    assert data["tag"].startswith(DOMAIN) and data["url"] == data["clickAction"] == "/dashboard-vetrani"
+    shown = pn._async_get_or_create_notifications(hass)
+    assert f"{DOMAIN}_{entry.entry_id}" in shown
+    assert "Kuchyň" in shown[f"{DOMAIN}_{entry.entry_id}"]["message"]
+
+    # both aired -> nothing recommended -> the copy in Home Assistant goes away
+    await hass.services.async_call(
+        DOMAIN, "mark_ventilated", {"entity_id": "button.loznice_mark_as_aired"}, blocking=True
+    )
+    await hass.services.async_call(
+        DOMAIN, "mark_ventilated", {"entity_id": "button.kuchyn_mark_as_aired"}, blocking=True
+    )
+    _set_climate(hass, rh_in=45, t_out=8)
+    _kitchen(hass, 45)
+    await _tick(hass, freezer)
+    assert f"{DOMAIN}_{entry.entry_id}" not in pn._async_get_or_create_notifications(hass)
+
+
+async def test_rooms_near_the_threshold_join(hass: HomeAssistant) -> None:
+    calls = async_mock_service(hass, "notify", "family")
+    entry = _two_rooms(hass, {})
+    hass.states.async_set("binary_sensor.kit_window", "off")
+    _kitchen(hass, 59)  # need a little below the threshold of 70
+    await _setup(hass, entry, t_out=8)
+    kitchen_need = float(hass.states.get("sensor.kuchyn_airing_need").state)
+    assert 55 <= kitchen_need < 70
+    assert hass.states.get("binary_sensor.kuchyn_airing_recommended").state == "off"
+    message = calls[0].data["message"]
+    assert message.startswith("Ložnice:")
+    assert "While you're at it: Kuchyň" in message
+
+
+async def test_hourly_limit(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    calls = async_mock_service(hass, "notify", "family")
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Větrání",
+        options={**OPTIONS, "notify_max_per_hour": 1, "notify_cooldown": 10},
+        subentries_data=[
+            ConfigSubentryData(
+                subentry_type=SUBENTRY_ROOM,
+                title="Ložnice",
+                unique_id=None,
+                data={CONF_TEMPERATURE: "sensor.bed_t", CONF_HUMIDITY: "sensor.bed_h"},
+            )
+        ],
+    )
+    entry.add_to_hass(hass)
+    await _setup(hass, entry)
+    assert len(calls) == 1
+    await _tick(hass, freezer, 15)  # past the 10 min cooldown, still within the hour
+    assert len(calls) == 1
+    await _tick(hass, freezer, 50)  # an hour later
+    assert len(calls) == 2
+
+
+async def test_open_window_messages_are_merged(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    calls = async_mock_service(hass, "notify", "family")
+    entry = _two_rooms(hass, {"notify_types": ["aired_enough"]})
+    hass.states.async_set("binary_sensor.kit_window", "off")
+    _kitchen(hass, 68)
+    await _setup(hass, entry)
+    hass.states.async_set("binary_sensor.bed_window", "on")
+    hass.states.async_set("binary_sensor.kit_window", "on")
+    await hass.async_block_till_done()
+    await _tick(hass, freezer, 12)
+    enough = [c for c in calls if c.data["title"].startswith("Aired enough")]
+    assert len(enough) == 1
+    assert "Ložnice" in enough[0].data["message"] and "Kuchyň" in enough[0].data["message"]

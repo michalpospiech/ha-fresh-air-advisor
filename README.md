@@ -21,7 +21,7 @@ It uses only the temperature and humidity sensors you already have. CO₂ sensor
 - 🎓 **Learns your home.** From every window opening it learns how fast each room exchanges air and how fast it cools down, and it learns how quickly moisture builds up. These values feed the duration calculation and the "next airing" forecast.
 - 🪟 **While the window is open.** An *aired enough* notice when the recommended time is reached, and a *close the window* reminder if it stays open much longer in the cold. If nobody is home, everyone of the room gets it.
 - 🤖 **Optional AI.** Pick any [AI Task](https://www.home-assistant.io/integrations/ai_task/) entity (OpenAI, Google, Ollama…) and it writes the notification text. The decisions and numbers always come from the built-in model.
-- 📱 **Actionable notifications** with *Done* and *Snooze 1 h* buttons, plus quiet hours, a per-room cooldown and a global on/off switch.
+- 📱 **Notifications that don't pile up.** Rooms are gathered into one message, most needed first, and a new one replaces the old one on the phone. *Done* and *Snooze 1 h* buttons, a copy under the bell in Home Assistant, tap to open your dashboard, quiet hours, an optional hourly limit and a global on/off switch.
 - 🌍 **Languages**: English, Czech, Slovak, Polish, German, Hungarian and Italian, for both the settings and the notifications.
 
 ## Documentation
