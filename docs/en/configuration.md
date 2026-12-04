@@ -33,8 +33,12 @@ Do not use an entity that switches on and off during the day (e.g. the boiler ru
 | Minimum time between reminders for a room | 120 min (10–1440) | A room is reminded again only after this time. |
 | Quiet hours start / end | 22:00 / 07:00 | No airing reminders during this time. Start = end turns quiet hours off. |
 | Postpone non-urgent airing during quiet hours | on | During quiet hours a room is not marked for airing unless it is urgent, and *Next airing* shows the end of the quiet hours. See [Quiet hours](how-it-works.md#quiet-hours). |
+| Gather reminders for | 3 min (0–30) | Rooms that become due within this time share one message; rooms just below the threshold join it. 0 = send right away. See [One message instead of many](notifications.md#one-message-instead-of-many). |
+| Maximum messages per hour per recipient | 0 (0–20) | 0 = no limit. *Window open too long* is never held back. |
+| Copy the advice into Home Assistant notifications | on | The full advice also appears under the bell in Home Assistant, replaced by the next one and removed once no room needs airing. |
 | Notifications to send | all three | *Time to air out*, *Aired enough*, *Window open too long*. Unchecked kinds are not sent, but entities and events still update. |
 | Actionable notifications | on | Adds the *Done* and *Snooze 1 h* buttons to Companion app notifications. |
+| Open on tap | – | A path of Home Assistant that tapping a phone notification opens, e.g. `/dashboard-ventilation`. |
 | Notification language | Home Assistant language | Czech, Slovak, Polish, German, Hungarian, Italian or English. |
 
 Details in [Notifications](notifications.md).

@@ -129,7 +129,11 @@
               "quiet_end": "Csendes időszak vége",
               "quiet_defer": "Nem sürgős szellőztetés halasztása a csendes időszakban",
               "notify_types": "Küldendő értesítések",
+              "notify_batch_minutes": "Emlékeztetők gyűjtése",
+              "notify_max_per_hour": "Legfeljebb ennyi üzenet óránként címzettenként",
+              "notify_persistent": "Javaslat másolása a Home Assistant értesítéseibe",
               "actionable_notifications": "Gombok az értesítésben",
+              "notify_url": "Koppintásra megnyitás",
               "language": "Értesítések nyelve"
             },
             "data_description": {
@@ -138,7 +142,11 @@
               "quiet_start": "A csendes időszakban nincs szellőztetési emlékeztető (az ablakbezárási emlékeztetők ilyenkor is mennek).",
               "quiet_defer": "A csendes időszakban a helyiségek nem kapnak szellőztetési jelzést (kivéve penészveszély közelében vagy jóval a 'Magas páratartalom' felett), a 'Következő szellőztetés' pedig a csendes időszak végét mutatja.",
               "notify_types": "A nem bejelölt fajták nem kerülnek kiküldésre; az entitások és események továbbra is frissülnek. A „Kiszellőztetve” akkor érkezik, amikor a nyitott ablak eléri a javasolt időt; a „Csukd be az ablakot” később, ha még mindig nyitva van és kint hideg van (ha senki sincs otthon, a helyiség minden személyének).",
+              "notify_batch_minutes": "Ha egy helyiséget szellőztetni kell, ennyit vár, hogy a röviddel utána sorra kerülő helyiségek egy üzenetben jöjjenek. A küszöb alatt kevéssel lévő helyiségek is bekerülnek. 0 = azonnali küldés.",
+              "notify_max_per_hour": "0 = nincs korlát. Az 'ablak bezárása' emlékeztetők soha nem maradnak vissza.",
+              "notify_persistent": "A teljes lista a Home Assistant csengője alatt is megjelenik (a telefon levághatja a hosszú üzenetet). A következő javaslat lecseréli, és eltűnik, ha egyik helyiséget sem kell szellőztetni.",
               "actionable_notifications": "„Kész” és „Halasztás 1 órára” gombokat ad a Companion alkalmazás értesítéseihez.",
+              "notify_url": "A Home Assistant oldala, amelyet a telefonos értesítésre koppintás megnyit, pl. /dashboard-szelloztetes. Üres = az alkalmazás alapértelmezése.",
               "language": "Alapértelmezés szerint a Home Assistant nyelve."
             }
           },

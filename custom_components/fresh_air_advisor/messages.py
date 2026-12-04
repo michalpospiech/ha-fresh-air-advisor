@@ -76,9 +76,10 @@ TEXTS: dict[str, dict[str, str]] = {
     "cs": {
         "rec_title": "Čas vyvětrat 🌬️",
         "via": " + nech otevřené dveře: {rooms}",
-        "rec_line": "{room}: {minutes} min dokořán ({why})",
+        "rec_line": "{room}: {minutes} min ({why})",
+        "also": "Když už větráš: {rooms}",
         "rec_default_why": "výměna vzduchu",
-        "outside": "Venku {t} °C.",
+        "outside": "Okna dokořán, venku {t} °C.",
         "drop": " Teplota by měla klesnout jen asi o {drop} °C.",
         "close_title": "Zavři okno 🪟",
         "close_body": "{room}: okno je otevřené {open} min (stačilo {rec} min). Venku {t} °C.",
@@ -91,9 +92,10 @@ TEXTS: dict[str, dict[str, str]] = {
     "sk": {
         "rec_title": "Čas vyvetrať 🌬️",
         "via": " + nechaj otvorené dvere: {rooms}",
-        "rec_line": "{room}: {minutes} min dokorán ({why})",
+        "rec_line": "{room}: {minutes} min ({why})",
+        "also": "Keď už vetráš: {rooms}",
         "rec_default_why": "výmena vzduchu",
-        "outside": "Vonku {t} °C.",
+        "outside": "Okná dokorán, vonku {t} °C.",
         "drop": " Teplota by mala klesnúť len asi o {drop} °C.",
         "close_title": "Zatvor okno 🪟",
         "close_body": "{room}: okno je otvorené {open} min (stačilo {rec} min). Vonku {t} °C.",
@@ -106,9 +108,10 @@ TEXTS: dict[str, dict[str, str]] = {
     "pl": {
         "rec_title": "Czas wywietrzyć 🌬️",
         "via": " + zostaw otwarte drzwi: {rooms}",
-        "rec_line": "{room}: {minutes} min na oścież ({why})",
+        "rec_line": "{room}: {minutes} min ({why})",
+        "also": "Przy okazji: {rooms}",
         "rec_default_why": "wymiana powietrza",
-        "outside": "Na zewnątrz {t} °C.",
+        "outside": "Okna na oścież, na zewnątrz {t} °C.",
         "drop": " Temperatura powinna spaść tylko o ok. {drop} °C.",
         "close_title": "Zamknij okno 🪟",
         "close_body": "{room}: okno jest otwarte od {open} min (wystarczyło {rec} min). Na zewnątrz {t} °C.",
@@ -121,9 +124,10 @@ TEXTS: dict[str, dict[str, str]] = {
     "de": {
         "rec_title": "Zeit zu lüften 🌬️",
         "via": " + Tür offen lassen: {rooms}",
-        "rec_line": "{room}: {minutes} min weit öffnen ({why})",
+        "rec_line": "{room}: {minutes} min ({why})",
+        "also": "Wenn du schon dabei bist: {rooms}",
         "rec_default_why": "Luftaustausch",
-        "outside": "Draußen {t} °C.",
+        "outside": "Fenster weit öffnen, draußen {t} °C.",
         "drop": " Die Temperatur sollte nur um etwa {drop} °C sinken.",
         "close_title": "Fenster schließen 🪟",
         "close_body": "{room}: Das Fenster ist seit {open} min offen (empfohlen {rec} min). Draußen {t} °C.",
@@ -136,9 +140,10 @@ TEXTS: dict[str, dict[str, str]] = {
     "hu": {
         "rec_title": "Ideje szellőztetni 🌬️",
         "via": " + hagyd nyitva az ajtót: {rooms}",
-        "rec_line": "{room}: {minutes} percre tárd ki ({why})",
+        "rec_line": "{room}: {minutes} perc ({why})",
+        "also": "Ha már szellőztetsz: {rooms}",
         "rec_default_why": "levegőcsere",
-        "outside": "Kint {t} °C van.",
+        "outside": "Tárd ki az ablakot, kint {t} °C van.",
         "drop": " A hőmérséklet várhatóan csak kb. {drop} °C-kal csökken.",
         "close_title": "Csukd be az ablakot 🪟",
         "close_body": "{room}: az ablak {open} perce van nyitva (elég lett volna {rec} perc). Kint {t} °C van.",
@@ -151,9 +156,10 @@ TEXTS: dict[str, dict[str, str]] = {
     "it": {
         "rec_title": "È ora di arieggiare 🌬️",
         "via": " + lascia la porta aperta: {rooms}",
-        "rec_line": "{room}: {minutes} min a finestra spalancata ({why})",
+        "rec_line": "{room}: {minutes} min ({why})",
+        "also": "Già che ci sei: {rooms}",
         "rec_default_why": "ricambio d'aria",
-        "outside": "Fuori {t} °C.",
+        "outside": "Finestre spalancate, fuori {t} °C.",
         "drop": " La temperatura dovrebbe scendere solo di circa {drop} °C.",
         "close_title": "Chiudi la finestra 🪟",
         "close_body": "{room}: la finestra è aperta da {open} min (ne bastavano {rec}). Fuori {t} °C.",
@@ -166,9 +172,10 @@ TEXTS: dict[str, dict[str, str]] = {
     "en": {
         "rec_title": "Time to air out 🌬️",
         "via": " + keep the door open: {rooms}",
-        "rec_line": "{room}: {minutes} min wide open ({why})",
+        "rec_line": "{room}: {minutes} min ({why})",
+        "also": "While you're at it: {rooms}",
         "rec_default_why": "fresh air",
-        "outside": "Outside {t} °C.",
+        "outside": "Windows wide open, outside {t} °C.",
         "drop": " Expected temperature drop about {drop} °C.",
         "close_title": "Close the window 🪟",
         "close_body": "{room}: window open for {open} min (recommended {rec} min). Outside {t} °C.",
@@ -202,8 +209,13 @@ def _fmt(value: Any, digits: int = 0) -> str:
 
 
 def build_recommendation_message(
-    rooms: list[dict[str, Any]], t_out: float | None, lang: str
+    rooms: list[dict[str, Any]],
+    t_out: float | None,
+    lang: str,
+    also: list[dict[str, Any]] | None = None,
 ) -> tuple[str, str]:
+    """One line per room (most needed first, as the caller orders them), then rooms just
+    below the threshold on one "while you're at it" line, then the outdoor temperature."""
     t = TEXTS.get(lang, TEXTS["en"])
     lines = [
         t["rec_line"].format(
@@ -214,9 +226,12 @@ def build_recommendation_message(
         + (t["via"].format(rooms=", ".join(r["via_rooms"])) if r.get("via_rooms") else "")
         for r in rooms
     ]
+    if also:
+        lines.append(t["also"].format(rooms=", ".join(f"{r['room']} {r['duration_min']} min" for r in also)))
     footer = t["outside"].format(t=_fmt(t_out, 1))
-    if any(r["heating"] for r in rooms):
-        footer += t["drop"].format(drop=_fmt(max(r["expected_temp_drop"] for r in rooms), 1))
+    heated = [r for r in rooms + (also or []) if r["heating"]]
+    if heated:
+        footer += t["drop"].format(drop=_fmt(max(r["expected_temp_drop"] for r in heated), 1))
     return t["rec_title"], "\n".join(lines) + "\n" + footer
 
 

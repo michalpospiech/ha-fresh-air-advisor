@@ -129,7 +129,11 @@
               "quiet_end": "Nočný kľud do",
               "quiet_defer": "Odložiť nenaliehavé vetranie počas nočného kľudu",
               "notify_types": "Ktoré notifikácie posielať",
+              "notify_batch_minutes": "Zbierať pripomienky počas",
+              "notify_max_per_hour": "Najviac správ za hodinu na príjemcu",
+              "notify_persistent": "Kopírovať odporúčanie do oznámení v Home Assistante",
               "actionable_notifications": "Tlačidlá v notifikácii",
+              "notify_url": "Po ťuknutí otvoriť",
               "language": "Jazyk notifikácií"
             },
             "data_description": {
@@ -138,7 +142,11 @@
               "quiet_start": "V noci nechodia výzvy na vetranie (pripomienky zatvorenia okna chodia vždy).",
               "quiet_defer": "Počas nočného kľudu sa miestnosti neoznačia na vyvetranie (ak nejde o blízke riziko plesne alebo vlhkosť výrazne nad 'Vysoká vlhkosť') a 'Ďalšie vetranie' ukáže koniec nočného kľudu.",
               "notify_types": "Nezaškrtnuté druhy sa neposielajú; entity a udalosti sa aktualizujú ďalej. „Vyvetrané“ príde, keď otvorené okno dosiahne odporúčanú dobu; „zatvor okno“ príde neskôr, keď je stále otvorené a vonku je zima (keď z ľudí miestnosti nikto nie je doma, dostanú ju všetci).",
+              "notify_batch_minutes": "Keď niektorá miestnosť potrebuje vyvetrať, počká sa tak dlho, aby miestnosti, ktoré prídu na rad krátko po nej, prišli v jednej správe. Pridajú sa aj miestnosti tesne pod prahom. 0 = poslať hneď.",
+              "notify_max_per_hour": "0 = bez obmedzenia. Pripomienky 'zatvor okno' sa nikdy nezadržiavajú.",
+              "notify_persistent": "Celý zoznam sa ukáže aj pod zvončekom v Home Assistante (telefón môže dlhú správu skrátiť). Ďalšie odporúčanie ho nahradí a zmizne, keď žiadna miestnosť nepotrebuje vyvetrať.",
               "actionable_notifications": "Pridá do notifikácie v Companion aplikácii tlačidlá „Vyvetrané“ a „Odložiť 1 h“.",
+              "notify_url": "Stránka Home Assistanta, ktorú otvorí ťuknutie na notifikáciu v telefóne, napr. /dashboard-vetranie. Prázdne = predvolené správanie aplikácie.",
               "language": "Predvolený je jazyk Home Assistantu."
             }
           },

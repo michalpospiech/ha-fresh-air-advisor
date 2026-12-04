@@ -40,10 +40,14 @@ from .const import (
     CONF_MIN_DURATION,
     CONF_MIN_OPEN,
     CONF_NEED_THRESHOLD,
+    CONF_NOTIFY_BATCH,
     CONF_NOTIFY_COOLDOWN,
+    CONF_NOTIFY_HOURLY_LIMIT,
+    CONF_NOTIFY_PERSISTENT,
     CONF_NOTIFY_PERSONS_AT_HOME,
     CONF_NOTIFY_SERVICES,
     CONF_NOTIFY_TYPES,
+    CONF_NOTIFY_URL,
     CONF_OUTDOOR_HUMIDITY,
     CONF_OUTDOOR_TEMPERATURE,
     CONF_PERSONS,
@@ -137,7 +141,11 @@ def _notify_schema(hass: HomeAssistant) -> vol.Schema:
                     translation_key=CONF_NOTIFY_TYPES,
                 )
             ),
+            vol.Required(CONF_NOTIFY_BATCH): _number(0, 30, 1, "min"),
+            vol.Required(CONF_NOTIFY_HOURLY_LIMIT): _number(0, 20, 1, None),
+            vol.Required(CONF_NOTIFY_PERSISTENT): selector.BooleanSelector(),
             vol.Required(CONF_ACTIONABLE): selector.BooleanSelector(),
+            vol.Optional(CONF_NOTIFY_URL): selector.TextSelector(),
             vol.Optional(CONF_LANGUAGE): selector.LanguageSelector(
                 selector.LanguageSelectorConfig(languages=list(LANGUAGES))
             ),

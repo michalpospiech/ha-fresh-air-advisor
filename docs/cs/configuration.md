@@ -33,8 +33,12 @@ Nepoužívej entitu, která se přes den zapíná a vypíná (třeba běh kotle)
 | Minimální rozestup připomínek pro místnost | 120 min (10–1440) | Místnost se znovu připomene až po této době. |
 | Noční klid od / do | 22:00 / 07:00 | V tuto dobu nechodí výzvy k větrání. Stejný začátek i konec noční klid vypne. |
 | Odložit nenaléhavé větrání během nočního klidu | zapnuto | Během nočního klidu se místnost neoznačí k vyvětrání, pokud nejde o naléhavou potřebu, a *Další větrání* ukáže konec nočního klidu. Viz [Noční klid](how-it-works.md#noční-klid). |
+| Sbírat připomínky po dobu | 3 min (0–30) | Místnosti, které přijdou na řadu během této doby, dorazí v jedné zprávě, místnosti těsně pod prahem se přidají. 0 = poslat hned. Viz [Jedna zpráva místo mnoha](notifications.md#jedna-zpráva-místo-mnoha). |
+| Nejvíc zpráv za hodinu na příjemce | 0 (0–20) | 0 = bez omezení. *Okno je otevřené moc dlouho* se nikdy nezadrží. |
+| Kopírovat doporučení do oznámení v Home Assistantu | zapnuto | Celé doporučení se ukáže i pod zvonkem v Home Assistantu, další ho nahradí a zmizí, když už žádná místnost nepotřebuje vyvětrat. |
 | Které notifikace posílat | všechny tři | *Čas vyvětrat*, *Vyvětráno*, *Okno je otevřené moc dlouho*. Nezaškrtnuté druhy se neposílají, entity a události se ale aktualizují dál. |
 | Tlačítka v notifikaci | zapnuto | Přidá do notifikací aplikace Companion tlačítka *Vyvětráno* a *Odložit 1 h*. |
+| Po klepnutí otevřít | – | Cesta v Home Assistantu, kterou otevře klepnutí na notifikaci v telefonu, např. `/dashboard-vetrani`. |
 | Jazyk notifikací | jazyk Home Assistantu | Čeština, slovenština, polština, němčina, maďarština, italština nebo angličtina. |
 
 Podrobnosti jsou v kapitole [Notifikace](notifications.md).

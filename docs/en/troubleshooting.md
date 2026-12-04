@@ -10,8 +10,9 @@ Go through the conditions in [Notifications](notifications.md#time-to-air-out):
 2. Is anyone of the room's people at home? (attribute `occupied` on *Airing need*)
 3. Is it the quiet hours (22:00–07:00 by default)?
 4. Was the room reminded less than 120 minutes ago, or is it snoozed (`snoozed_until`)?
-5. Is the *Notifications* switch on and *Time to air out* checked in *Notifications to send*?
-6. Does the person have a phone with the Companion app among their `device_trackers`? Without any recipient a persistent notification is created in Home Assistant instead.
+5. Reminders are gathered for 3 minutes before they go out, and *Maximum messages per hour per recipient* may hold one back.
+6. Is the *Notifications* switch on and *Time to air out* checked in *Notifications to send*?
+7. Does the person have a phone with the Companion app among their `device_trackers`? Without any recipient a persistent notification is created in Home Assistant instead.
 
 The event `fresh_air_advisor_recommendation` (Developer tools → Events) shows whether the integration decided to remind; if it fires, the problem is in the delivery.
 
@@ -48,6 +49,10 @@ The mould risk is the relative humidity at the coldest spot of the walls, estima
 ## The recommended time is short in winter
 
 While heating, the time is capped so the room cools by at most 2 °C, and at most 10 minutes. In cold weather the air exchanges fast, so a few minutes wide open are enough. Tilted windows are not shock ventilation: they cool the walls around the window without exchanging much air.
+
+## The notification shows only some rooms
+
+A phone shows only the first lines of a notification until you tap or long-press it. The rooms are listed with the most needed first, and the whole advice is in Home Assistant under the bell (*Copy the advice into Home Assistant notifications*).
 
 ## The open-window notifications came at night
 

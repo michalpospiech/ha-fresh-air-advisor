@@ -31,6 +31,10 @@ NOTIFY_AIRED_ENOUGH: Final = "aired_enough"
 NOTIFY_CLOSE_WINDOW: Final = "close_window"
 NOTIFY_TYPES: Final = (NOTIFY_RECOMMENDATION, NOTIFY_AIRED_ENOUGH, NOTIFY_CLOSE_WINDOW)
 CONF_ACTIONABLE: Final = "actionable_notifications"
+CONF_NOTIFY_BATCH: Final = "notify_batch_minutes"
+CONF_NOTIFY_PERSISTENT: Final = "notify_persistent"
+CONF_NOTIFY_URL: Final = "notify_url"
+CONF_NOTIFY_HOURLY_LIMIT: Final = "notify_max_per_hour"
 CONF_LANGUAGE: Final = "language"
 
 CONF_AI_TASK_ENTITY: Final = "ai_task_entity"
@@ -70,6 +74,10 @@ DEFAULTS: Final = {
     CONF_QUIET_DEFER: True,
     CONF_NOTIFY_TYPES: list(NOTIFY_TYPES),
     CONF_ACTIONABLE: True,
+    CONF_NOTIFY_BATCH: 3,
+    CONF_NOTIFY_PERSISTENT: True,
+    CONF_NOTIFY_URL: "",
+    CONF_NOTIFY_HOURLY_LIMIT: 0,
     CONF_RH_TARGET: 50.0,
     CONF_RH_HIGH: 60.0,
     CONF_RH_LOW: 35.0,
@@ -129,6 +137,8 @@ EVENT_AIRED_ENOUGH: Final = f"{DOMAIN}_aired_enough"
 ACTION_DONE: Final = "VENTADV_DONE"
 ACTION_SNOOZE: Final = "VENTADV_SNOOZE"
 SNOOZE_FROM_NOTIFICATION_MIN: Final = 60
+# rooms this many need points below the threshold join a reminder that goes out anyway
+NOTIFY_NEAR_POINTS: Final = 15.0
 
 SERVICE_SNOOZE: Final = "snooze"
 SERVICE_MARK_VENTILATED: Final = "mark_ventilated"

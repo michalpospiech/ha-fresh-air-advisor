@@ -98,7 +98,7 @@ Události se vyvolají, i když je daný druh notifikace nebo všechny notifikac
 
 | Událost | Kdy | Data |
 |---|---|---|
-| `fresh_air_advisor_recommendation` | Místnosti jsou na řadě s připomínkou (stejná pravidla jako notifikace, bez přepínače notifikací) | `entry_id`, `outdoor_temperature`, `rooms`: seznam údajů o místnostech |
+| `fresh_air_advisor_recommendation` | Odchází připomínka (stejná pravidla jako notifikace, po sbírání, bez přepínače notifikací) | `entry_id`, `outdoor_temperature`, `rooms`: údaje o místnostech na řadě, nejpotřebnější první; `also_rooms`: místnosti těsně pod prahem, které se do zprávy přidaly |
 | `fresh_air_advisor_aired_enough` | Otevřené okno dosáhlo doporučené doby | `entry_id`, údaje o místnosti, `open_minutes`, `recommended_minutes` |
 | `fresh_air_advisor_close_window` | Okno zůstává otevřené moc dlouho a venku je zima | `entry_id`, údaje o místnosti, `open_minutes`, `recommended_minutes` |
 

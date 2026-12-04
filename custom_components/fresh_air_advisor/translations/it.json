@@ -129,7 +129,11 @@
               "quiet_end": "Fine ore di silenzio",
               "quiet_defer": "Rimanda l'aerazione non urgente nelle ore di silenzio",
               "notify_types": "Notifiche da inviare",
+              "notify_batch_minutes": "Raccogli i promemoria per",
+              "notify_max_per_hour": "Massimo messaggi all'ora per destinatario",
+              "notify_persistent": "Copia il consiglio nelle notifiche di Home Assistant",
               "actionable_notifications": "Notifiche interattive",
+              "notify_url": "Apri al tocco",
               "language": "Lingua delle notifiche"
             },
             "data_description": {
@@ -138,7 +142,11 @@
               "quiet_start": "Nessun promemoria di aerazione durante le ore di silenzio (i promemoria di chiusura della finestra vengono comunque inviati).",
               "quiet_defer": "Durante le ore di silenzio le stanze non vengono segnalate per l'aerazione (salvo vicino al limite della muffa o molto sopra 'Umidità alta'), e 'Prossima aerazione' mostra la fine delle ore di silenzio.",
               "notify_types": "I tipi non selezionati non vengono inviati; entità ed eventi si aggiornano comunque. 'Arieggiato' arriva quando una finestra aperta raggiunge il tempo consigliato; 'chiudi la finestra' arriva più tardi se è ancora aperta e fuori fa freddo (a tutte le persone della stanza se non c'è nessuno in casa).",
+              "notify_batch_minutes": "Quando una stanza va arieggiata, attendi questo tempo perché le stanze che seguono poco dopo arrivino in un unico messaggio. Si aggiungono anche le stanze appena sotto la soglia. 0 = invia subito.",
+              "notify_max_per_hour": "0 = nessun limite. I promemoria 'chiudi la finestra' non vengono mai trattenuti.",
+              "notify_persistent": "L'elenco completo appare anche sotto la campanella di Home Assistant (il telefono può accorciare un messaggio lungo). Viene sostituito dal successivo e rimosso quando nessuna stanza va arieggiata.",
               "actionable_notifications": "Aggiunge i pulsanti 'Fatto' e 'Rimanda di 1 h' alle notifiche dell'app Companion.",
+              "notify_url": "Una pagina di Home Assistant che si apre toccando la notifica sul telefono, es. /dashboard-aerazione. Vuoto = comportamento predefinito dell'app.",
               "language": "Per impostazione predefinita la lingua di Home Assistant."
             }
           },

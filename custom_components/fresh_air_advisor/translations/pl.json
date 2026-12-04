@@ -129,7 +129,11 @@
               "quiet_end": "Cisza nocna do",
               "quiet_defer": "Odkładaj niepilne wietrzenie w czasie ciszy nocnej",
               "notify_types": "Które powiadomienia wysyłać",
+              "notify_batch_minutes": "Zbieraj przypomnienia przez",
+              "notify_max_per_hour": "Maksymalnie wiadomości na godzinę na odbiorcę",
+              "notify_persistent": "Kopiuj zalecenie do powiadomień Home Assistant",
               "actionable_notifications": "Przyciski w powiadomieniu",
+              "notify_url": "Otwórz po dotknięciu",
               "language": "Język powiadomień"
             },
             "data_description": {
@@ -138,7 +142,11 @@
               "quiet_start": "W czasie ciszy nocnej nie ma przypomnień o wietrzeniu (przypomnienia o zamknięciu okna są wysyłane zawsze).",
               "quiet_defer": "W czasie ciszy nocnej pomieszczenia nie są oznaczane do wietrzenia (chyba że grozi pleśń lub wilgotność jest znacznie powyżej 'Wysoka wilgotność'), a 'Następne wietrzenie' pokazuje koniec ciszy nocnej.",
               "notify_types": "Niezaznaczone rodzaje nie są wysyłane; encje i zdarzenia nadal się aktualizują. „Wywietrzone” przychodzi, gdy otwarte okno osiągnie zalecany czas; „zamknij okno” przychodzi później, gdy wciąż jest otwarte, a na zewnątrz jest zimno (do wszystkich osób pomieszczenia, jeśli nikogo nie ma w domu).",
+              "notify_batch_minutes": "Gdy pomieszczenie wymaga wietrzenia, odczekaj tyle, aby pomieszczenia, które dojdą zaraz po nim, przyszły w jednej wiadomości. Dołączą też pomieszczenia tuż poniżej progu. 0 = wyślij od razu.",
+              "notify_max_per_hour": "0 = bez limitu. Przypomnienia 'zamknij okno' nigdy nie są wstrzymywane.",
+              "notify_persistent": "Pełna lista pojawi się też pod dzwonkiem w Home Assistant (telefon może skrócić długą wiadomość). Następne zalecenie ją zastąpi, a znika, gdy żadne pomieszczenie nie wymaga wietrzenia.",
               "actionable_notifications": "Dodaje przyciski „Zrobione” i „Odłóż o 1 h” do powiadomień aplikacji Companion.",
+              "notify_url": "Strona Home Assistant otwierana po dotknięciu powiadomienia w telefonie, np. /dashboard-wietrzenie. Puste = domyślne zachowanie aplikacji.",
               "language": "Domyślnie język Home Assistanta."
             }
           },
