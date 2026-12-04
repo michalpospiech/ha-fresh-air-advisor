@@ -2,11 +2,12 @@
 
 🇬🇧 [English](../en/notifications.md) · 🇨🇿 **Čeština** · [Obsah](README.md)
 
-Notifikace jsou tří druhů. Každý jde vypnout v *Které notifikace posílat*, entity a události se aktualizují i tak.
+Notifikace jsou čtyř druhů. Každý jde vypnout v *Které notifikace posílat*, entity a události se aktualizují i tak.
 
 | Druh | Kdy | Příklad |
 |---|---|---|
 | **Čas vyvětrat** | Místnost je doporučená k vyvětrání | *Kuchyň: 8 min (vysoká vlhkost)*<br>*Ložnice: 5 min (dlouho nevětráno)*<br>*Když už větráš: Koupelna 4 min*<br>*Okna dokořán, venku −2 °C. Teplota by měla klesnout jen asi o 1.4 °C.* |
+| **Vyvětrej, než odejdeš** | Krátce před obvyklým odchodem místnosti, které by bylo potřeba vyvětrat dřív, než se všichni vrátí (viz [Než odejdeš](how-it-works.md#než-odejdeš)) | *Ložnice: 6 min (než odejdeš)* |
 | **Vyvětráno** | Otevřené okno dosáhne doporučené doby | *Ložnice: okno je otevřené 8 min, to stačí. Můžeš zavřít.* |
 | **Okno je otevřené moc dlouho** | Okno zůstane otevřené výrazně déle, než bylo doporučeno, a venku je zima | *Ložnice: okno je otevřené 14 min (stačilo 8 min). Venku −2 °C.* |
 

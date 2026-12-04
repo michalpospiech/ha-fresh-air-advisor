@@ -43,6 +43,15 @@ REASONS: dict[str, dict[str, str]] = {
         "it": "non si arieggia da tempo",
         "en": "not aired for a long time",
     },
+    "before_leaving": {
+        "cs": "než odejdeš",
+        "sk": "kým odídeš",
+        "pl": "zanim wyjdziesz",
+        "de": "bevor du gehst",
+        "hu": "mielőtt elmész",
+        "it": "prima di uscire",
+        "en": "before you leave",
+    },
     "cooling": {
         "cs": "venku je chladněji, ochladíš byt",
         "sk": "vonku je chladnejšie, ochladíš byt",
@@ -88,6 +97,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "done": "Vyvětráno",
         "snooze": "Odložit 1 h",
         "ai_language": "in Czech",
+        "leave_title": "Vyvětrej, než odejdeš 🚪",
         "wait_quiet_hours": "Počká do {time}: noční klid",
         "wait_rain": "Počká do {time}: teď prší",
         "wait_drier": "Počká do {time}: venku bude sušeji ({ah} g/m³)",
@@ -109,6 +119,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "done": "Vyvetrané",
         "snooze": "Odložiť 1 h",
         "ai_language": "in Slovak",
+        "leave_title": "Vyvetraj, kým odídeš 🚪",
         "wait_quiet_hours": "Počká do {time}: nočný kľud",
         "wait_rain": "Počká do {time}: teraz prší",
         "wait_drier": "Počká do {time}: vonku bude sušejšie ({ah} g/m³)",
@@ -130,6 +141,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "done": "Zrobione",
         "snooze": "Odłóż o 1 h",
         "ai_language": "in Polish",
+        "leave_title": "Wywietrz, zanim wyjdziesz 🚪",
         "wait_quiet_hours": "Poczeka do {time}: cisza nocna",
         "wait_rain": "Poczeka do {time}: teraz pada",
         "wait_drier": "Poczeka do {time}: na zewnątrz będzie suszej ({ah} g/m³)",
@@ -151,6 +163,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "done": "Erledigt",
         "snooze": "1 h später",
         "ai_language": "in German",
+        "leave_title": "Lüfte, bevor du gehst 🚪",
         "wait_quiet_hours": "Wartet bis {time}: Ruhezeit",
         "wait_rain": "Wartet bis {time}: es regnet gerade",
         "wait_drier": "Wartet bis {time}: draußen wird es trockener ({ah} g/m³)",
@@ -172,6 +185,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "done": "Kész",
         "snooze": "Halasztás 1 órára",
         "ai_language": "in Hungarian",
+        "leave_title": "Szellőztess, mielőtt elmész 🚪",
         "wait_quiet_hours": "Vár {time}-ig: csendes időszak",
         "wait_rain": "Vár {time}-ig: most esik az eső",
         "wait_drier": "Vár {time}-ig: kint szárazabb lesz ({ah} g/m³)",
@@ -193,6 +207,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "done": "Fatto",
         "snooze": "Rimanda di 1 h",
         "ai_language": "in Italian",
+        "leave_title": "Arieggia prima di uscire 🚪",
         "wait_quiet_hours": "Attende fino alle {time}: ore di silenzio",
         "wait_rain": "Attende fino alle {time}: ora piove",
         "wait_drier": "Attende fino alle {time}: fuori sarà più secco ({ah} g/m³)",
@@ -214,6 +229,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "done": "Done",
         "snooze": "Snooze 1 h",
         "ai_language": "in English",
+        "leave_title": "Air out before you leave 🚪",
         "wait_quiet_hours": "Waits until {time}: quiet hours",
         "wait_rain": "Waits until {time}: raining now",
         "wait_drier": "Waits until {time}: drier outside then ({ah} g/m³)",
@@ -267,7 +283,9 @@ def build_recommendation_message(
     heated = [r for r in rooms + (also or []) if r["heating"]]
     if heated:
         footer += t["drop"].format(drop=_fmt(max(r["expected_temp_drop"] for r in heated), 1))
-    return t["rec_title"], "\n".join(lines) + "\n" + footer
+    # only rooms to air before the usual departure: "Air out before you leave"
+    leaving = bool(rooms) and all(r.get("before_leaving") for r in rooms)
+    return t["leave_title" if leaving else "rec_title"], "\n".join(lines) + "\n" + footer
 
 
 def build_wait_text(

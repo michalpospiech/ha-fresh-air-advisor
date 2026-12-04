@@ -72,6 +72,20 @@ The attribute `deferred_text` on *Airing need* says until when and why, e.g. *Wa
 
 It waits because of rain although it stopped? A rain sensor may still be wet: "wet" counts for at most 60 minutes unless the weather agrees. A sensor that reports rain wrongly: set *Use the rain sensor* to *Only to confirm*.
 
+## No "Air out before you leave"
+
+Look at the *Usual departure* sensor. Its `status`:
+
+| `status` | Meaning |
+|---|---|
+| `ok` | A routine was found; `workday_departure` / `other_departure` show the times |
+| `irregular` | The history was read, but no departure happened on most days within ±30 minutes (at least 3 days and 60 % of the days of that kind) |
+| `no_people` | No *People* are set |
+| `no_history` | The recorder is not running or could not be read |
+| `off` | *Remind before the usual departure* is 0 |
+
+With a routine, the reminder comes only when the room would need airing before you are back (see [Before you leave](how-it-works.md#before-you-leave)) and *Air out before you leave* is checked in *Notifications to send*. After setting it up, the routine is read at the next start or at 3:17 at night.
+
 ## Reporting a problem
 
 Open an issue on [GitHub](https://github.com/michalpospiech/ha-fresh-air-advisor/issues) with the diagnostics file (*Download diagnostics* on the integration) and a description of what you expected.

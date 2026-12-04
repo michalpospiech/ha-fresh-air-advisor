@@ -13,7 +13,9 @@
           "rain_sensor_mode": "Esőérzékelő használata",
           "persons": "Személyek",
           "heating_entity": "Fűtésjelző",
-          "heating_outdoor_threshold": "Fűtési szezon e kültéri hőmérséklet alatt"
+          "heating_outdoor_threshold": "Fűtési szezon e kültéri hőmérséklet alatt",
+          "leave_lead_minutes": "Emlékeztetés a szokásos indulás előtt",
+          "workday_entity": "Munkanap-érzékelő"
         },
         "data_description": {
           "outdoor_temperature": "Egy helyi érzékelő pontosabb, mint egy időjárás-szolgáltatás.",
@@ -23,7 +25,9 @@
           "rain_sensor_mode": "Hogyan kombinálódik az esőérzékelő és az időjárás-entitás annak eldöntésére, hogy most esik-e.",
           "persons": "Javaslatok csak akkor érkeznek, ha legalább egyikük otthon van, és az elhasznált levegő is csak akkor gyűlik, ha valaki otthon van. Üresen hagyva az otthon mindig lakottnak számít.",
           "heating_entity": "Opcionális input_boolean / switch / binary_sensor / climate, amely jelzi, hogy fűtési szezon van-e. Nélküle az alábbi kültéri hőmérséklet-küszöböt használja.",
-          "heating_outdoor_threshold": "Akkor használja, ha nincs fűtésjelző beállítva."
+          "heating_outdoor_threshold": "Akkor használja, ha nincs fűtésjelző beállítva.",
+          "leave_lead_minutes": "Hány perccel a szokásos indulás előtt (a személyek elmúlt 10 napos előzményei alapján) ajánlja azokat a helyiségeket, amelyeket ki kellene szellőztetni, mielőtt mindenki hazaér. 0 = kikapcsolva.",
+          "workday_entity": "Opcionális, pl. a Workday integrációból: be = munkanap. Nélküle hétfőtől péntekig munkanap."
         }
       }
     },
@@ -119,12 +123,16 @@
             "data": {
               "persons": "Személyek",
               "heating_entity": "Fűtésjelző",
-              "heating_outdoor_threshold": "Fűtési szezon e kültéri hőmérséklet alatt"
+              "heating_outdoor_threshold": "Fűtési szezon e kültéri hőmérséklet alatt",
+              "leave_lead_minutes": "Emlékeztetés a szokásos indulás előtt",
+              "workday_entity": "Munkanap-érzékelő"
             },
             "data_description": {
               "persons": "Javaslatok csak akkor érkeznek, ha legalább egyikük otthon van, és az elhasznált levegő is csak akkor gyűlik, ha valaki otthon van. Üresen hagyva az otthon mindig lakottnak számít.",
               "heating_entity": "Opcionális input_boolean / switch / binary_sensor / climate, amely jelzi, hogy fűtési szezon van-e. Nélküle az alábbi kültéri hőmérséklet-küszöböt használja.",
-              "heating_outdoor_threshold": "Akkor használja, ha nincs fűtésjelző beállítva."
+              "heating_outdoor_threshold": "Akkor használja, ha nincs fűtésjelző beállítva.",
+              "leave_lead_minutes": "Hány perccel a szokásos indulás előtt (a személyek elmúlt 10 napos előzményei alapján) ajánlja azokat a helyiségeket, amelyeket ki kellene szellőztetni, mielőtt mindenki hazaér. 0 = kikapcsolva.",
+              "workday_entity": "Opcionális, pl. a Workday integrációból: be = munkanap. Nélküle hétfőtől péntekig munkanap."
             }
           },
           "notifications": {
@@ -320,6 +328,9 @@
       },
       "advice": {
         "name": "Javaslat"
+      },
+      "usual_departure": {
+        "name": "Szokásos indulás"
       }
     },
     "switch": {
@@ -382,6 +393,7 @@
     "notify_types": {
       "options": {
         "recommendation": "Ideje szellőztetni (melyik helyiséget és meddig)",
+        "before_leaving": "Szellőztess, mielőtt elmész",
         "aired_enough": "Kiszellőztetve – becsukhatod az ablakot",
         "close_window": "Túl sokáig nyitva az ablak – csukd be"
       }

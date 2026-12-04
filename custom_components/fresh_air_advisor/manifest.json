@@ -1,7 +1,7 @@
 {
   "domain": "fresh_air_advisor",
   "name": "Fresh Air Advisor",
-  "after_dependencies": ["ai_task", "mobile_app", "person", "weather"],
+  "after_dependencies": ["ai_task", "mobile_app", "person", "recorder", "weather"],
   "codeowners": ["@michalpospiech"],
   "config_flow": true,
   "dependencies": [],

@@ -61,6 +61,8 @@ Místnost je **doporučená** k vyvětrání, když:
 - okno je zavřené,
 - doporučení neodkládá noční klid ani čekání na lepší počasí (viz níže).
 
+Krátce před obvyklým odchodem se místnost může doporučit i pod prahem, viz [Než odejdeš](#než-odejdeš).
+
 To je binární senzor *Doporučeno větrat*. Místnost bez oken se sama nikdy nedoporučí, její potřeba se předá sousední místnosti (viz [Místnosti bez oken](#místnosti-bez-oken)).
 
 ## 4. Doba větrání
@@ -156,6 +158,28 @@ Jestli **teď** prší, se pozná podle stavu entity počasí (*rainy*, *pouring
 Čidlo, které je nedostupné nebo neznámé, se vynechá, stejně tak entita počasí. Čidlo deště, hlavně zátopové, zůstává mokré ještě dlouho po dešti, proto **„mokro“ platí jen 60 minut** od zapnutí čidla, pokud déšť nehlásí i entita počasí.
 
 S čidlem deště, ale **bez hodinové předpovědi**, větrání čeká, dokud prší, nejvýš *Čekat na lepší počasí nejvýš* od chvíle, kdy potřeba vznikla; *Další větrání* ukazuje tento nejzazší čas. Výsledek ukazuje atribut `raining` senzoru *Venkovní absolutní vlhkost*.
+
+## Než odejdeš
+
+Prázdný dům nikdo nevyvětrá. Integrace se naučí, kdy domácnost **obvykle odchází a vrací se**, a krátce před obvyklým odchodem doporučí místnosti, které by bylo potřeba vyvětrat dřív, než se všichni vrátí.
+
+**Učení zvyklostí.** Po startu a každou noc ve 3:17 přečte z recorderu historii *Osob* (entity `person`) za posledních 10 celých dní (recorder standardně drží 10 dní). Z ní:
+
+- najde chvíle, kdy byli **všichni pryč aspoň 2 hodiny** (když jeden přijde a druhý zároveň odejde, není to mezera);
+- pro každý den vezme **první** takovou nepřítomnost, která ten den začala;
+- zvlášť pro **pracovní dny** a **ostatní dny**: obvyklý odchod je medián časů, pokud aspoň 3 dny a aspoň 60 % všech dní toho druhu měly odchod v rozmezí **±30 minut** od něj; obvyklý návrat je medián návratů těch dní.
+
+Pracovní dny jsou pondělí až pátek, nebo dny, kdy byl v poledne zapnutý *Senzor pracovního dne* (např. z integrace Workday). Z 10 dní historie má víkend obvykle málo dní na vlastní zvyklost. Místnost s vlastními *Osobami pro tuto místnost* dostane zvyklosti těchto osob.
+
+**Před odchodem.** Od *Připomenout před obvyklým odchodem* (60 min) před dnešním obvyklým odchodem, dokud je doma někdo z osob místnosti, se místnost, která ještě doporučená není, doporučí, když:
+
+- **vydýchaný vzduch** by byl na řadě ještě před odchodem (vydýchaný vzduch přibývá, jen když je někdo doma, takže po odchodu se nepočítá), nebo
+- **vlhkost** by byla na řadě před obvyklým návratem (naučeným tempem, viz [Další větrání](#další-větrání)), nebo
+- místnost **čeká na lepší počasí** až za odchod: pak se vyvětrá hned.
+
+Taková místnost má u *Potřeby větrání* `before_leaving` (s `leaving_at` a `back_at`), důvod *než odejdeš* a jde ve výzvě s titulkem **Vyvětrej, než odejdeš** (vlastní druh v *Které notifikace posílat*). Během nočního klidu se nedoporučuje. *Připomenout před obvyklým odchodem* = 0 to vypne.
+
+Senzor *Obvyklý odchod* ukazuje příští obvyklý odchod a naučené časy.
 
 ## Přítomnost
 

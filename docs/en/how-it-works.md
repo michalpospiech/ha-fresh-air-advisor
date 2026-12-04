@@ -61,6 +61,8 @@ A room is **recommended** for airing when:
 - the window is closed,
 - the recommendation is not postponed by the quiet hours or while waiting for better weather (see below).
 
+Shortly before the usual departure a room can also be recommended below the threshold, see [Before you leave](#before-you-leave).
+
 That is the *Airing recommended* binary sensor. A room without windows is never recommended for itself; its need is passed to a neighbour (see [Rooms without windows](#rooms-without-windows)).
 
 ## 4. Airing time
@@ -156,6 +158,28 @@ Whether it rains **now** comes from the state of the weather entity (*rainy*, *p
 A sensor that is unavailable or unknown is left out, and so is the weather entity. A rain sensor, especially a water leak sensor, stays wet long after the rain, so **"wet" counts only for 60 minutes** after the sensor turned on, unless the weather entity reports rain too.
 
 With a rain sensor but **without an hourly forecast**, the airing waits while it rains, at most *Wait for better weather at most* from when the need began; *Next airing* shows that latest time. The attribute `raining` of the *Outdoor absolute humidity* sensor shows the combined result.
+
+## Before you leave
+
+Nobody airs an empty home. The integration learns when the household **usually leaves and comes back** and, shortly before a usual departure, recommends rooms that would need airing before everyone is back.
+
+**Learning the routine.** At start and every night at 3:17 it reads the history of the *People* (`person` entities) from the recorder, the last 10 full days (the recorder keeps 10 days by default). From it:
+
+- it finds the times **everyone was away for at least 2 hours** (one person arriving as another leaves is no gap);
+- for every day it takes the **first** such absence that started that day;
+- separately for **workdays** and **other days**: the usual departure is the median time, if at least 3 days and at least 60 % of all days of that kind had a departure within **±30 minutes** of it; the usual return is the median return of those days.
+
+Workdays are Monday to Friday, or the days the *Workday sensor* (e.g. from the Workday integration) was on at noon. With 10 days of history the weekend usually has too few days for a routine of its own. A room with its own *People for this room* gets the routine of those people.
+
+**Before the departure.** From *Remind before the usual departure* (60 min) before today's usual departure, while someone of the room's people is home, a room that is not recommended yet is recommended when:
+
+- **stale air** would be due before the departure (stale air builds up only while someone is home, so it does not count after you leave), or
+- **humidity** would be due before the usual return (at the learned moisture rate, see [Next airing](#next-airing)), or
+- the room is **waiting for better weather** past the departure: then it is aired now instead.
+
+Such a room has `before_leaving` (with `leaving_at` and `back_at`) on *Airing need*, the reason *before you leave*, and goes out in a reminder titled **Air out before you leave** (its own kind in *Notifications to send*). It is not recommended during the quiet hours. *Remind before the usual departure* = 0 turns it off.
+
+The *Usual departure* sensor shows the next usual departure and the learned times.
 
 ## Presence
 

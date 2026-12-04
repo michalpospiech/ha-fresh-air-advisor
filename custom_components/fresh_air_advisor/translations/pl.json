@@ -13,7 +13,9 @@
           "rain_sensor_mode": "Użyj czujnika deszczu",
           "persons": "Osoby",
           "heating_entity": "Wskaźnik ogrzewania",
-          "heating_outdoor_threshold": "Sezon grzewczy poniżej temperatury zewnętrznej"
+          "heating_outdoor_threshold": "Sezon grzewczy poniżej temperatury zewnętrznej",
+          "leave_lead_minutes": "Przypomnij przed zwykłym wyjściem",
+          "workday_entity": "Czujnik dnia roboczego"
         },
         "data_description": {
           "outdoor_temperature": "Lokalny czujnik jest dokładniejszy niż serwis pogodowy.",
@@ -23,7 +25,9 @@
           "rain_sensor_mode": "Jak czujnik deszczu i encja pogody są łączone przy ocenie, czy teraz pada.",
           "persons": "Zalecenia są wysyłane tylko wtedy, gdy co najmniej jedna z tych osób jest w domu, a „zużyte powietrze” narasta tylko wtedy, gdy ktoś jest w domu. Puste = dom zawsze zajęty.",
           "heating_entity": "Opcjonalnie input_boolean / switch / binary_sensor / climate określający, czy trwa sezon grzewczy. Bez niego używany jest poniższy próg temperatury zewnętrznej.",
-          "heating_outdoor_threshold": "Używany, gdy nie ustawiono wskaźnika ogrzewania."
+          "heating_outdoor_threshold": "Używany, gdy nie ustawiono wskaźnika ogrzewania.",
+          "leave_lead_minutes": "Ile minut przed zwykłym wyjściem (według historii osób z ostatnich 10 dni) polecić pomieszczenia, które trzeba by wywietrzyć, zanim wszyscy wrócą. 0 = wyłączone.",
+          "workday_entity": "Opcjonalnie, np. z integracji Workday: włączony = dzień roboczy. Bez niego dni robocze to poniedziałek–piątek."
         }
       }
     },
@@ -119,12 +123,16 @@
             "data": {
               "persons": "Osoby",
               "heating_entity": "Wskaźnik ogrzewania",
-              "heating_outdoor_threshold": "Sezon grzewczy poniżej temperatury zewnętrznej"
+              "heating_outdoor_threshold": "Sezon grzewczy poniżej temperatury zewnętrznej",
+              "leave_lead_minutes": "Przypomnij przed zwykłym wyjściem",
+              "workday_entity": "Czujnik dnia roboczego"
             },
             "data_description": {
               "persons": "Zalecenia są wysyłane tylko wtedy, gdy co najmniej jedna z tych osób jest w domu, a „zużyte powietrze” narasta tylko wtedy, gdy ktoś jest w domu. Puste = dom zawsze zajęty.",
               "heating_entity": "Opcjonalnie input_boolean / switch / binary_sensor / climate określający, czy trwa sezon grzewczy. Bez niego używany jest poniższy próg temperatury zewnętrznej.",
-              "heating_outdoor_threshold": "Używany, gdy nie ustawiono wskaźnika ogrzewania."
+              "heating_outdoor_threshold": "Używany, gdy nie ustawiono wskaźnika ogrzewania.",
+              "leave_lead_minutes": "Ile minut przed zwykłym wyjściem (według historii osób z ostatnich 10 dni) polecić pomieszczenia, które trzeba by wywietrzyć, zanim wszyscy wrócą. 0 = wyłączone.",
+              "workday_entity": "Opcjonalnie, np. z integracji Workday: włączony = dzień roboczy. Bez niego dni robocze to poniedziałek–piątek."
             }
           },
           "notifications": {
@@ -320,6 +328,9 @@
       },
       "advice": {
         "name": "Zalecenie"
+      },
+      "usual_departure": {
+        "name": "Zwykłe wyjście"
       }
     },
     "switch": {
@@ -382,6 +393,7 @@
     "notify_types": {
       "options": {
         "recommendation": "Czas wywietrzyć (które pomieszczenia i jak długo)",
+        "before_leaving": "Wywietrz, zanim wyjdziesz",
         "aired_enough": "Wywietrzone – możesz zamknąć okno",
         "close_window": "Okno otwarte za długo – zamknij je"
       }

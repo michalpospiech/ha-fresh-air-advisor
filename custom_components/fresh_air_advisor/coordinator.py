@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
+from functools import partial
 from typing import Any
 
 from homeassistant.components.weather import WeatherEntityFeature
@@ -21,7 +22,8 @@ from homeassistant.core import Event, EventStateChangedData, HomeAssistant, call
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.helpers.event import async_track_state_change_event, async_track_time_change
+from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
@@ -47,6 +49,7 @@ from .const import (
     CONF_HEATING_OUTDOOR_THRESHOLD,
     CONF_HUMIDITY,
     CONF_LANGUAGE,
+    CONF_LEAVE_LEAD,
     CONF_MAX_DURATION,
     CONF_MAX_DURATION_HEATING,
     CONF_MAX_TEMP_DROP,
@@ -76,6 +79,7 @@ from .const import (
     CONF_VENT_INTERVAL,
     CONF_WEATHER,
     CONF_WINDOWS,
+    CONF_WORKDAY,
     DEFAULTS,
     DEFERRED_QUIET_HOURS,
     DOMAIN,
@@ -89,6 +93,7 @@ from .const import (
     FORECAST_REFRESH_MINUTES,
     FORECAST_UNAVAILABLE,
     NOTIFY_AIRED_ENOUGH,
+    NOTIFY_BEFORE_LEAVING,
     NOTIFY_CLOSE_WINDOW,
     NOTIFY_NEAR_POINTS,
     NOTIFY_RECOMMENDATION,
@@ -98,13 +103,19 @@ from .const import (
     RAIN_CONFIRM,
     RAIN_SENSOR_ONLY,
     RAIN_SENSOR_TRUST_MINUTES,
+    ROUTINE_IRREGULAR,
+    ROUTINE_NO_HISTORY,
+    ROUTINE_NO_PEOPLE,
+    ROUTINE_OFF,
+    ROUTINE_OK,
+    ROUTINE_REFRESH_TIME,
     SNOOZE_FROM_NOTIFICATION_MIN,
     STORAGE_VERSION,
     SUBENTRY_ROOM,
     UPDATE_INTERVAL_SECONDS,
     WAIT_URGENT_AIR_SCORE,
 )
-from .forecast import WAIT_RAIN, ForecastHour, Wait, is_rainy, plan
+from .forecast import WAIT_RAIN, WAIT_REASONS, ForecastHour, Wait, is_rainy, plan
 from .learning import RoomRuntime
 from .messages import (
     build_aired_enough_message,
@@ -117,6 +128,7 @@ from .messages import (
 )
 from .physics import Advice, RoomInput, Settings, absolute_humidity, evaluate
 from .rooms import room_labels
+from .routine import ROUTINE_DAYS, Routine, Trip, absences, home_periods, learn_routine, next_trip
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -151,6 +163,10 @@ class RoomResult:
     deferred_ah_change: float | None = None
     deferred_t_change: float | None = None
     deferred_text: str | None = None
+    # recommended now because everyone usually leaves soon and it would be needed before they are back
+    before_leaving: bool = False
+    leaving_at: datetime | None = None
+    back_at: datetime | None = None
 
 
 @dataclass
@@ -217,6 +233,9 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         self._forecast_fetched: datetime | None = None
         self._raining = False
         self._waits: dict[str, _WeatherWait] = {}
+        # usual departures and returns of each group of people (sorted person entity ids)
+        self._routines: dict[tuple[str, ...], Routine] = {}
+        self.routine_status = ROUTINE_NO_HISTORY
 
     # ------------------------------------------------------------------ setup --
     @property
@@ -257,6 +276,156 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         self.config_entry.async_on_unload(
             self.hass.bus.async_listen("mobile_app_notification_action", self._mobile_action)
         )
+        # the usual departures come from the recorder: once Home Assistant runs, then every night
+        self.config_entry.async_on_unload(async_at_started(self.hass, self._schedule_routine))
+        hour, minute = ROUTINE_REFRESH_TIME
+        self.config_entry.async_on_unload(
+            async_track_time_change(self.hass, self._schedule_routine, hour=hour, minute=minute, second=0)
+        )
+
+    @callback
+    def _schedule_routine(self, *_: Any) -> None:
+        self.config_entry.async_create_task(self.hass, self.async_load_routine(), "fresh_air_advisor_routine")
+
+    # --------------------------------------------------------------- routine --
+    def _groups(self) -> set[tuple[str, ...]]:
+        """Groups of people whose departures matter: the global people and each room's own."""
+        groups = {tuple(sorted(self.opts.get(CONF_PERSONS) or []))}
+        groups |= {
+            tuple(sorted(room[CONF_PERSONS])) for room in self.rooms.values() if room.get(CONF_PERSONS)
+        }
+        return {group for group in groups if group}
+
+    async def async_load_routine(self) -> None:
+        """Learn the usual departures and returns from the last days of the recorder."""
+        if float(self.opts[CONF_LEAVE_LEAD]) <= 0:
+            self._set_routine({}, ROUTINE_OFF)
+            return
+        groups = self._groups()
+        if not groups:
+            self._set_routine({}, ROUTINE_NO_PEOPLE)
+            return
+        local_now = dt_util.now()
+        end = dt_util.as_utc(local_now.replace(hour=0, minute=0, second=0, microsecond=0))
+        start = end - timedelta(days=ROUTINE_DAYS)
+        people = sorted({person for group in groups for person in group})
+        workday_entity = self.opts.get(CONF_WORKDAY)
+        try:
+            states = await self._presence_history(
+                start, end, people + ([workday_entity] if workday_entity else [])
+            )
+        except Exception as err:  # noqa: BLE001 - a broken recorder must not break the integration
+            _LOGGER.debug("Presence history not available: %s", err)
+            self._set_routine({}, ROUTINE_NO_HISTORY)
+            return
+        known = {
+            entity_id: [
+                (when, state) for when, state in changes if state not in (STATE_UNKNOWN, STATE_UNAVAILABLE)
+            ]
+            for entity_id, changes in states.items()
+        }
+        changes = {
+            person: [(when, state == STATE_HOME) for when, state in known.get(person, [])]
+            for person in people
+        }
+        workday_states = [(when, state == STATE_ON) for when, state in known.get(workday_entity or "", [])]
+        tz = dt_util.get_default_time_zone()
+        days = [(start.astimezone(tz) + timedelta(days=i, hours=12)).date() for i in range(ROUTINE_DAYS)]
+
+        def is_workday(day: date) -> bool:
+            noon = dt_util.as_utc(datetime.combine(day, time(12), tz))
+            before = [workday for when, workday in workday_states if when <= noon]
+            return before[-1] if before else day.weekday() < 5
+
+        routines: dict[tuple[str, ...], Routine] = {}
+        for group in groups:
+            periods = home_periods({person: changes[person] for person in group}, start, end)
+            routines[group] = learn_routine(absences(periods, end), days, is_workday, tz)
+        regular = any(r.workday or r.other for r in routines.values())
+        self._set_routine(routines, ROUTINE_OK if regular else ROUTINE_IRREGULAR)
+        _LOGGER.debug("Usual departures: %s", routines)
+
+    def _set_routine(self, routines: dict[tuple[str, ...], Routine], status: str) -> None:
+        self._routines, self.routine_status = routines, status
+        if self.data is not None:
+            self.async_update_listeners()  # the usual departure sensor shows it right away
+
+    async def _presence_history(
+        self, start: datetime, end: datetime, entity_ids: list[str]
+    ) -> dict[str, list[tuple[datetime, str]]]:
+        """State changes (time, state) of the entities from the recorder, with the state at `start`."""
+        if "recorder" not in self.hass.config.components:
+            raise HomeAssistantError("the recorder is not running")
+        from homeassistant.components.recorder import get_instance, history  # noqa: PLC0415
+
+        states = await get_instance(self.hass).async_add_executor_job(
+            partial(
+                history.get_significant_states,
+                self.hass,
+                start,
+                end,
+                entity_ids,
+                include_start_time_state=True,
+                significant_changes_only=False,
+                minimal_response=False,
+                no_attributes=True,
+            )
+        )
+        return {
+            entity_id: [
+                (state.last_changed, state.state) for state in entity_states if not isinstance(state, dict)
+            ]
+            for entity_id, entity_states in states.items()
+        }
+
+    def _workday_today(self) -> bool:
+        entity_id = self.opts.get(CONF_WORKDAY)
+        if entity_id and (state := self.hass.states.get(entity_id)) is not None:
+            if state.state not in (STATE_UNKNOWN, STATE_UNAVAILABLE):
+                return state.state == STATE_ON
+        return dt_util.now().weekday() < 5
+
+    def routine(self, persons: list[str] | None = None) -> Routine | None:
+        """The learned routine of these people (default: the global people)."""
+        group = tuple(sorted(persons or self.opts.get(CONF_PERSONS) or []))
+        return self._routines.get(group)
+
+    def _trip(self, room: dict[str, Any]) -> Trip | None:
+        """Today's usual departure of the room's people, if it is at most the lead time ahead."""
+        lead = float(self.opts[CONF_LEAVE_LEAD])
+        routine = self.routine(room.get(CONF_PERSONS))
+        if lead <= 0 or routine is None:
+            return None
+        return next_trip(routine, dt_util.now(), self._workday_today(), timedelta(minutes=lead))
+
+    def usual_departure(self) -> datetime | None:
+        """The next usual departure of the global people (today, or the next day with one)."""
+        routine = self.routine()
+        if routine is None:
+            return None
+        now = dt_util.now()
+        for offset in range(8):
+            day = now.date() + timedelta(days=offset)
+            workday = self._workday_today() if offset == 0 else day.weekday() < 5
+            usual = routine.workday if workday else routine.other
+            if usual is None:
+                continue
+            departure = datetime.combine(day, usual.departure, now.tzinfo)
+            if departure > now:
+                return departure
+        return None
+
+    def _needed_while_away(
+        self, result: RoomResult, trip: Trip, parts: tuple[datetime | None, datetime | None]
+    ) -> bool:
+        """Airing would be due before everyone is back: stale air still while home (it builds up
+        only while someone is home), humidity also while away."""
+        if result.deferred_reason in WAIT_REASONS:
+            return result.deferred_until is not None and result.deferred_until > trip.departure
+        stale, humid = parts
+        if stale is not None and stale <= trip.departure:
+            return True
+        return humid is not None and (trip.arrival is None or humid <= trip.arrival)
 
     @callback
     def _window_changed(self, event: Event[EventStateChangedData]) -> None:
@@ -676,11 +845,26 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             result.recommended = False
             result.deferred_until, result.deferred_reason = wait.until, wait.reason
             result.deferred_ah_change, result.deferred_t_change = wait.ah_change, wait.t_change
+        parts = self._forecast_parts(rt, advice, result, settings, now, co2)
+        if (
+            not result.recommended
+            and not window_open
+            and occupied
+            and result.deferred_reason != DEFERRED_QUIET_HOURS
+            and (trip := self._trip(room)) is not None
+            and self._needed_while_away(result, trip, parts)
+        ):
+            result.recommended = True
+            result.before_leaving, result.leaving_at, result.back_at = True, trip.departure, trip.arrival
+            result.deferred_until = result.deferred_reason = None
+            result.deferred_ah_change = result.deferred_t_change = None
         result.deferred_text = self._wait_text(result)
         result.reasons_text = [reason_text(r, self.language) for r in advice.reasons]
+        if result.before_leaving:
+            result.reasons_text.insert(0, reason_text(NOTIFY_BEFORE_LEAVING, self.language))
         if not window_open:
             self._last_duration[sid] = advice.duration
-        forecast = result.deferred_until or self._forecast(rt, advice, result, settings, now, co2)
+        forecast = result.deferred_until or (now if result.recommended else self._earliest(now, parts))
         result.next_ventilation = self._stable_next(sid, forecast, now, due=result.recommended)
         result.aired_via = [self.room_label(v) for v in self._aired_via(room)]
         return result
@@ -763,7 +947,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         self._next[sid] = when
         return when
 
-    def _forecast(
+    def _forecast_parts(
         self,
         rt: RoomRuntime,
         advice: Advice,
@@ -771,22 +955,24 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         s: Settings,
         now: datetime,
         co2: float | None,
-    ) -> datetime | None:
-        if result.recommended:
-            return now
-        candidates: list[float] = []
+    ) -> tuple[datetime | None, datetime | None]:
+        """When the room is expected to need airing because of stale air and because of humidity."""
+        stale = humid = None
         if co2 is None and s.need_threshold <= 80:
             at = s.need_threshold / 80.0 * s.vent_interval_min
-            candidates.append(max(0.0, at - rt.occupied_minutes))
+            stale = now + timedelta(minutes=max(0.0, at - rt.occupied_minutes))
         rate = rt.learned.moisture_rate
         if rate and rate > 0.05 and advice.effective_for_humidity and result.t_in is not None:
             rh_need = s.rh_target + (s.rh_high - s.rh_target) * min(s.need_threshold, 70) / 70
             ah_need = absolute_humidity(result.t_in, rh_need)
             if ah_need > advice.abs_hum_in:
-                candidates.append((ah_need - advice.abs_hum_in) / rate * 60.0)
-        if not candidates:
-            return None
-        return now + timedelta(minutes=min(candidates))
+                humid = now + timedelta(minutes=(ah_need - advice.abs_hum_in) / rate * 60.0)
+        return stale, humid
+
+    @staticmethod
+    def _earliest(now: datetime, parts: tuple[datetime | None, datetime | None]) -> datetime | None:
+        candidates = [when for when in parts if when is not None]
+        return min(candidates) if candidates else None
 
     # ---------------------------------------------------------- notifications --
     async def _maybe_notify(
@@ -815,6 +1001,8 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         if not res.recommended or res.advice is None or not res.occupied or res.aired_via:
             return False
         if rt.snooze_until and rt.snooze_until > now:
+            return False
+        if res.before_leaving and NOTIFY_BEFORE_LEAVING not in self.notify_types:
             return False
         cooldown = timedelta(minutes=float(self.opts[CONF_NOTIFY_COOLDOWN]))
         return not (rt.last_notified and now - rt.last_notified < cooldown)
@@ -853,12 +1041,14 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         # the whole picture: every room recommended now, also those reminded earlier
         recommended = self._by_need([sid for sid, res in results.items() if res.recommended], results)
         everything = [self._room_payload(results[sid]) for sid in recommended]
+        leaving = all(results[sid].before_leaving for sid in due)
         title, message = build_recommendation_message(
             everything or payload, t_out, self.language, also_payload
         )
         previous = (self._advice_title, self._advice_text)
         self._advice_title, self._advice_text = title, message
-        if self.notifications_enabled and NOTIFY_RECOMMENDATION in self.notify_types:
+        kind = NOTIFY_BEFORE_LEAVING if leaving else NOTIFY_RECOMMENDATION
+        if self.notifications_enabled and kind in self.notify_types:
             reached = await self._notify_recommendation(due, also, recommended, results, now, t_out)
             if not reached:
                 # all held back by the hourly limit: the rooms stay due, nothing happened
@@ -878,11 +1068,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
                 "outdoor_temperature": t_out,
             },
         )
-        if (
-            self.opts[CONF_NOTIFY_PERSISTENT]
-            and self.notifications_enabled
-            and NOTIFY_RECOMMENDATION in self.notify_types
-        ):
+        if self.opts[CONF_NOTIFY_PERSISTENT] and self.notifications_enabled and kind in self.notify_types:
             await self._show_persistent(title, message)
 
     async def _notify_recommendation(
@@ -1059,6 +1245,9 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             "reasons_text": res.reasons_text,
             "limited_by": a.limited_by,
             "via_rooms": list(res.via_rooms),
+            "before_leaving": res.before_leaving,
+            "leaving_at": res.leaving_at.isoformat() if res.leaving_at else None,
+            "back_at": res.back_at.isoformat() if res.back_at else None,
         }
 
     async def _ai_rewrite(

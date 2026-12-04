@@ -23,6 +23,8 @@ At least one source of both values is required. The outdoor values drive almost 
 | People | – | `person` entities. Recommendations go out only while at least one of them is home, and stale air accumulates only while someone is home. Empty = the home is always occupied. |
 | Heating indicator | – | An `input_boolean`, `switch` or `binary_sensor` that is `on` during the heating season, or a `climate` entity whose mode is `heat`, `auto` or `heat_cool`. |
 | Heating season below outdoor temperature | 14 °C (−10 to 25) | Used when no heating indicator is set: below this outdoor temperature it is the heating season. |
+| Remind before the usual departure | 60 min (0–180) | How long before the usual departure (learned from the people's history) rooms are recommended that would need airing before everyone is back. 0 = off. See [Before you leave](how-it-works.md#before-you-leave). |
+| Workday sensor | – | Optional `binary_sensor`, on = workday (e.g. from the Workday integration). Without it Monday to Friday are workdays. |
 
 Do not use an entity that switches on and off during the day (e.g. the boiler running). The heating season decides whether the airing time is capped to keep the room warm, so it should stay stable for days.
 
@@ -38,7 +40,7 @@ Do not use an entity that switches on and off during the day (e.g. the boiler ru
 | Gather reminders for | 3 min (0–30) | Rooms that become due within this time share one message; rooms just below the threshold join it. 0 = send right away. See [One message instead of many](notifications.md#one-message-instead-of-many). |
 | Maximum messages per hour per recipient | 0 (0–20) | 0 = no limit. *Window open too long* is never held back. |
 | Copy the advice into Home Assistant notifications | on | The full advice also appears under the bell in Home Assistant, replaced by the next one and removed once no room needs airing. |
-| Notifications to send | all three | *Time to air out*, *Aired enough*, *Window open too long*. Unchecked kinds are not sent, but entities and events still update. |
+| Notifications to send | all four | *Time to air out*, *Air out before you leave*, *Aired enough*, *Window open too long*. Unchecked kinds are not sent, but entities and events still update. |
 | Actionable notifications | on | Adds the *Done* and *Snooze 1 h* buttons to Companion app notifications. |
 | Open on tap | – | A path of Home Assistant that tapping a phone notification opens, e.g. `/dashboard-ventilation`. |
 | Notification language | Home Assistant language | Czech, Slovak, Polish, German, Hungarian, Italian or English. |

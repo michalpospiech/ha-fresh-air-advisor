@@ -13,7 +13,9 @@
           "rain_sensor_mode": "Usa il sensore di pioggia",
           "persons": "Persone",
           "heating_entity": "Indicatore di riscaldamento",
-          "heating_outdoor_threshold": "Stagione di riscaldamento sotto la temperatura esterna"
+          "heating_outdoor_threshold": "Stagione di riscaldamento sotto la temperatura esterna",
+          "leave_lead_minutes": "Ricorda prima dell'uscita abituale",
+          "workday_entity": "Sensore giorno lavorativo"
         },
         "data_description": {
           "outdoor_temperature": "Un sensore locale è più preciso di un servizio meteo.",
@@ -23,7 +25,9 @@
           "rain_sensor_mode": "Come si combinano il sensore di pioggia e l'entità meteo per decidere se piove adesso.",
           "persons": "I consigli vengono inviati solo quando almeno una di queste persone è in casa, e l'aria viziata si accumula solo quando c'è qualcuno. Lascia vuoto per considerare la casa sempre abitata.",
           "heating_entity": "input_boolean / switch / binary_sensor / climate facoltativo che indica se la stagione di riscaldamento è attiva. Senza di esso si usa la soglia di temperatura esterna qui sotto.",
-          "heating_outdoor_threshold": "Usata quando non è impostato alcun indicatore di riscaldamento."
+          "heating_outdoor_threshold": "Usata quando non è impostato alcun indicatore di riscaldamento.",
+          "leave_lead_minutes": "Quanti minuti prima dell'uscita abituale (dalla cronologia delle persone degli ultimi 10 giorni) consigliare le stanze che andrebbero arieggiate prima che tutti rientrino. 0 = disattivato.",
+          "workday_entity": "Facoltativo, ad es. dall'integrazione Workday: acceso = giorno lavorativo. Senza, i giorni lavorativi sono da lunedì a venerdì."
         }
       }
     },
@@ -119,12 +123,16 @@
             "data": {
               "persons": "Persone",
               "heating_entity": "Indicatore di riscaldamento",
-              "heating_outdoor_threshold": "Stagione di riscaldamento sotto la temperatura esterna"
+              "heating_outdoor_threshold": "Stagione di riscaldamento sotto la temperatura esterna",
+              "leave_lead_minutes": "Ricorda prima dell'uscita abituale",
+              "workday_entity": "Sensore giorno lavorativo"
             },
             "data_description": {
               "persons": "I consigli vengono inviati solo quando almeno una di queste persone è in casa, e l'aria viziata si accumula solo quando c'è qualcuno. Lascia vuoto per considerare la casa sempre abitata.",
               "heating_entity": "input_boolean / switch / binary_sensor / climate facoltativo che indica se la stagione di riscaldamento è attiva. Senza di esso si usa la soglia di temperatura esterna qui sotto.",
-              "heating_outdoor_threshold": "Usata quando non è impostato alcun indicatore di riscaldamento."
+              "heating_outdoor_threshold": "Usata quando non è impostato alcun indicatore di riscaldamento.",
+              "leave_lead_minutes": "Quanti minuti prima dell'uscita abituale (dalla cronologia delle persone degli ultimi 10 giorni) consigliare le stanze che andrebbero arieggiate prima che tutti rientrino. 0 = disattivato.",
+              "workday_entity": "Facoltativo, ad es. dall'integrazione Workday: acceso = giorno lavorativo. Senza, i giorni lavorativi sono da lunedì a venerdì."
             }
           },
           "notifications": {
@@ -320,6 +328,9 @@
       },
       "advice": {
         "name": "Consiglio"
+      },
+      "usual_departure": {
+        "name": "Uscita abituale"
       }
     },
     "switch": {
@@ -382,6 +393,7 @@
     "notify_types": {
       "options": {
         "recommendation": "È ora di arieggiare (quali stanze e per quanto)",
+        "before_leaving": "Arieggia prima di uscire",
         "aired_enough": "Arieggiato - puoi chiudere la finestra",
         "close_window": "Finestra aperta troppo a lungo - chiudila"
       }

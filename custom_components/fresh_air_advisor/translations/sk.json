@@ -13,7 +13,9 @@
           "rain_sensor_mode": "Použiť senzor dažďa",
           "persons": "Osoby",
           "heating_entity": "Indikátor kúrenia",
-          "heating_outdoor_threshold": "Vykurovacia sezóna pod vonkajšou teplotou"
+          "heating_outdoor_threshold": "Vykurovacia sezóna pod vonkajšou teplotou",
+          "leave_lead_minutes": "Pripomenúť pred obvyklým odchodom",
+          "workday_entity": "Senzor pracovného dňa"
         },
         "data_description": {
           "outdoor_temperature": "Vlastný senzor je presnejší ako predpoveď počasia.",
@@ -23,7 +25,9 @@
           "rain_sensor_mode": "Ako sa senzor dažďa a entita počasia kombinujú pri rozhodovaní, či teraz prší.",
           "persons": "Odporúčania chodia len vtedy, keď je doma aspoň jedna z nich, a vydýchaný vzduch sa počíta len keď je niekto doma. Prázdne = domácnosť je stále obsadená.",
           "heating_entity": "Voliteľne input_boolean / switch / binary_sensor / climate, ktorý hovorí, či je vykurovacia sezóna. Bez neho sa použije prah vonkajšej teploty nižšie.",
-          "heating_outdoor_threshold": "Použije sa, keď nie je nastavený indikátor kúrenia."
+          "heating_outdoor_threshold": "Použije sa, keď nie je nastavený indikátor kúrenia.",
+          "leave_lead_minutes": "Koľko minút pred obvyklým odchodom (podľa histórie osôb za posledných 10 dní) odporučiť miestnosti, ktoré by bolo treba vyvetrať skôr, než sa všetci vrátia. 0 = vypnuté.",
+          "workday_entity": "Voliteľné, napr. z integrácie Workday: zapnuté = pracovný deň. Bez neho sú pracovné dni pondelok až piatok."
         }
       }
     },
@@ -119,12 +123,16 @@
             "data": {
               "persons": "Osoby",
               "heating_entity": "Indikátor kúrenia",
-              "heating_outdoor_threshold": "Vykurovacia sezóna pod vonkajšou teplotou"
+              "heating_outdoor_threshold": "Vykurovacia sezóna pod vonkajšou teplotou",
+              "leave_lead_minutes": "Pripomenúť pred obvyklým odchodom",
+              "workday_entity": "Senzor pracovného dňa"
             },
             "data_description": {
               "persons": "Odporúčania chodia len vtedy, keď je doma aspoň jedna z nich, a vydýchaný vzduch sa počíta len keď je niekto doma. Prázdne = domácnosť je stále obsadená.",
               "heating_entity": "Voliteľne input_boolean / switch / binary_sensor / climate, ktorý hovorí, či je vykurovacia sezóna. Bez neho sa použije prah vonkajšej teploty nižšie.",
-              "heating_outdoor_threshold": "Použije sa, keď nie je nastavený indikátor kúrenia."
+              "heating_outdoor_threshold": "Použije sa, keď nie je nastavený indikátor kúrenia.",
+              "leave_lead_minutes": "Koľko minút pred obvyklým odchodom (podľa histórie osôb za posledných 10 dní) odporučiť miestnosti, ktoré by bolo treba vyvetrať skôr, než sa všetci vrátia. 0 = vypnuté.",
+              "workday_entity": "Voliteľné, napr. z integrácie Workday: zapnuté = pracovný deň. Bez neho sú pracovné dni pondelok až piatok."
             }
           },
           "notifications": {
@@ -320,6 +328,9 @@
       },
       "advice": {
         "name": "Odporúčanie"
+      },
+      "usual_departure": {
+        "name": "Obvyklý odchod"
       }
     },
     "switch": {
@@ -382,6 +393,7 @@
     "notify_types": {
       "options": {
         "recommendation": "Čas vyvetrať (ktoré miestnosti a ako dlho)",
+        "before_leaving": "Vyvetraj, kým odídeš",
         "aired_enough": "Vyvetrané – môžeš zatvoriť okno",
         "close_window": "Okno je otvorené príliš dlho – zatvor ho"
       }

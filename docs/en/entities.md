@@ -13,6 +13,7 @@ The integration's own device (named like the instance, e.g. *Ventilation*).
 | `binary_sensor.<name>_airing_recommended_somewhere` | On when at least one room is recommended | `rooms`: `{room: minutes}` of the recommended rooms |
 | `sensor.<name>_advice` | `ok`, or the recommended rooms with minutes (e.g. *Bedroom 8 min*) | `title`, `message`: the last notification text (built-in or AI) |
 | `sensor.<name>_outdoor_absolute_humidity` | Outdoor absolute humidity, g/m³ | `outdoor_temperature`, `outdoor_humidity`, `someone_home`, `heating_season`, `forecast` (the hourly forecast: `ok`, `no_humidity`, `not_supported`, `unavailable`, `off`, see [Troubleshooting](troubleshooting.md#airing-waits-for-better-weather)), `raining` (it rains now: weather entity and/or rain sensor, see [Rain now](how-it-works.md#rain-now)) |
+| `sensor.<name>_usual_departure` | Next usual departure (timestamp), unknown without a routine | `status`: `ok`, `irregular` (no regular departure found), `no_people`, `no_history` (no recorder), `off`; `workday_departure`, `workday_return`, `workday_days` (e.g. *8/8*: days close to the usual time / days of that kind), the same with `other_` for other days. See [Before you leave](how-it-works.md#before-you-leave) |
 | `switch.<name>_notifications` | Notifications on/off | – |
 
 ## Every room
@@ -44,6 +45,7 @@ Attributes: `duration_min`, `need`, `reasons` (codes), `reasons_text` (in the no
 | `deferred_until`, `deferred_reason` | Airing is needed but postponed until this time: `quiet_hours`, or waiting for better weather (`drier`, `warmer`, `cooler`, `rain`, see [Waiting for better weather](how-it-works.md#waiting-for-better-weather)) |
 | `deferred_text` | The same in words, e.g. *Waits until 14:00: drier outside then (−1.7 g/m³)* |
 | `deferred_humidity_change`, `deferred_temperature_change` | Expected change outside against now while waiting for better weather (g/m³, negative = drier; °C) |
+| `before_leaving`, `leaving_at`, `back_at` | Recommended because of the usual departure at `leaving_at`, back at `back_at` (see [Before you leave](how-it-works.md#before-you-leave)) |
 | `aired_via` | For a room without windows: the rooms it is aired through |
 | `also_airs` | Rooms without windows whose need was added to this room's current recommendation |
 
@@ -104,7 +106,7 @@ Events fire even when the notification kind or all notifications are turned off,
 | `fresh_air_advisor_aired_enough` | An open window reached the recommended time | `entry_id`, room payload, `open_minutes`, `recommended_minutes` |
 | `fresh_air_advisor_close_window` | A window stays open too long while it is cold outside | `entry_id`, room payload, `open_minutes`, `recommended_minutes` |
 
-Room payload: `room`, `duration_min`, `need`, `temperature`, `humidity`, `abs_humidity_in`, `abs_humidity_out`, `surface_rh`, `expected_temp_drop`, `expected_rh_after`, `heating`, `reasons`, `reasons_text`, `limited_by`, `via_rooms` (rooms without windows aired through this one).
+Room payload: `room`, `duration_min`, `need`, `temperature`, `humidity`, `abs_humidity_in`, `abs_humidity_out`, `surface_rh`, `expected_temp_drop`, `expected_rh_after`, `heating`, `reasons`, `reasons_text`, `limited_by`, `via_rooms` (rooms without windows aired through this one), `before_leaving`, `leaving_at`, `back_at`.
 
 Example automation: [`examples/automation_tts.yaml`](../../examples/automation_tts.yaml).
 

@@ -14,7 +14,7 @@ pytest                                          # asyncio_mode = auto (pyproject
 pytest tests/test_physics.py                    # one file
 pytest tests/test_integration.py::test_ai_text  # one test
 pytest tests/test_model_snapshot.py --snapshot-update   # after an intended model change
-mutmut run && mutmut results                    # mutation tests of physics.py, learning.py, forecast.py
+mutmut run && mutmut results                    # mutation tests of physics, learning, forecast, routine
 ```
 
 `requirements_test.txt` follows the latest Home Assistant, which needs Python 3.14; with Python 3.13 pip silently installs an older Home Assistant. `requirements_test_oldest.txt` pins the oldest supported version (`homeassistant` in `hacs.json`, 2025.9 on Python 3.13). Ruff config in `pyproject.toml` mirrors CI (py313, line length 110).
@@ -35,6 +35,7 @@ Code lives in `custom_components/fresh_air_advisor/`. The layers, from pure to H
 - `physics.py` - pure model (absolute humidity, surface RH / mould risk, need score, duration, time-constant fit). `evaluate(RoomInput, Settings) -> Advice` is the core decision. No HA imports.
 - `learning.py` - per-room runtime state `RoomRuntime` (window sessions, learned time constants τₕ/τₜ, moisture rate, daily counters, airing detection without window sensors), serialized with `as_dict`/`from_dict`. No HA imports.
 - `forecast.py` - waiting for better weather: `plan()` picks the best hour of the hourly forecast (drier, warmer while heating, cooler, end of rain) within the maximum wait. Uses the forecast only as a change against the current hour. No HA imports.
+- `routine.py` - usual departures and returns from the presence history (recorder): `home_periods`, `absences`, `learn_routine`, `next_trip`. No HA imports; the coordinator reads the recorder in `_presence_history` (tests patch it, the recorder fixture breaks on Python 3.14).
 - `messages.py` - built-in (non-AI) notification texts for all languages (`LANGUAGES`), separate from HA translations.
 - `coordinator.py` - `VentilationCoordinator` (`entry.runtime_data`): reads states every 60 s and on window changes, feeds `RoomRuntime` + `physics.evaluate` per room, persists runtime in `.storage/fresh_air_advisor.<entry_id>` (delayed save), sends notifications (persons at home → their `mobile_app` notify services, extra notify services, fallback persistent notification), fires `fresh_air_advisor_*` events, handles `mobile_app_notification_action` (Done / Snooze), optional AI text via `ai_task.generate_data`.
 - `__init__.py` - services (`snooze`, `mark_ventilated`, `reset_learning`, `evaluate`) resolve targeted entities to rooms via the entity registry's `config_subentry_id`; a whole-house entity targets every room. Any options or subentry change reloads the entry.
