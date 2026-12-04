@@ -16,7 +16,7 @@
         "data_description": {
           "outdoor_temperature": "Ein lokaler Sensor ist genauer als ein Wetterdienst.",
           "outdoor_humidity": "Relative Luftfeuchtigkeit draußen.",
-          "weather": "Wird verwendet, wenn die Sensoren oben fehlen oder nicht verfügbar sind.",
+          "weather": "Wird verwendet, wenn die Sensoren oben fehlen oder nicht verfügbar sind. Mit einer stündlichen Vorhersage kann das Lüften auch auf besseres Wetter warten (*Feinabstimmung*).",
           "persons": "Empfehlungen werden nur gesendet, wenn mindestens eine dieser Personen zu Hause ist, und verbrauchte Luft zählt nur, solange jemand zu Hause ist. Leer = Zuhause gilt immer als bewohnt.",
           "heating_entity": "Optional ein input_boolean / switch / binary_sensor / climate, der angibt, ob Heizperiode ist. Ohne ihn wird die Außentemperaturschwelle unten verwendet.",
           "heating_outdoor_threshold": "Wird verwendet, wenn kein Heizindikator gesetzt ist."
@@ -103,7 +103,7 @@
             "data_description": {
               "outdoor_temperature": "Ein lokaler Sensor ist genauer als ein Wetterdienst.",
               "outdoor_humidity": "Relative Luftfeuchtigkeit draußen.",
-              "weather": "Wird verwendet, wenn die Sensoren oben fehlen oder nicht verfügbar sind."
+              "weather": "Wird verwendet, wenn die Sensoren oben fehlen oder nicht verfügbar sind. Mit einer stündlichen Vorhersage kann das Lüften auch auf besseres Wetter warten (*Feinabstimmung*)."
             }
           },
           "presence": {
@@ -178,7 +178,8 @@
               "comfort_max": "Maximale Komforttemperatur",
               "cooling_enabled": "Kühlung durch Lüften vorschlagen",
               "min_open_minutes": "Kürzeste Öffnung, die als Lüften zählt",
-              "auto_detect": "Lüften ohne Fenstersensoren erkennen"
+              "auto_detect": "Lüften ohne Fenstersensoren erkennen",
+              "forecast_max_wait": "Höchstens auf besseres Wetter warten"
             },
             "data_description": {
               "rh_target": "Feuchte, die du durch Lüften erreichen willst.",
@@ -191,7 +192,8 @@
               "f_rsi": "Qualität der kältesten Stelle für das Schimmelrisiko: 0,7 typischer Altbau, 0,8+ gut gedämmt, 0,5 starke Wärmebrücke.",
               "comfort_max": "Darüber schlägt der Berater Kühlung durch Lüften vor, wenn es draußen kühler ist.",
               "min_open_minutes": "Kürzere Fensteröffnungen zählen nicht zu „Lüftungen heute“ und setzen die Zeit seit dem letzten Lüften nicht zurück (ihre Minuten zählen trotzdem zu „Lüftungsdauer heute“).",
-              "auto_detect": "Erkennt Lüften an einem schnellen Abfall von Temperatur und Feuchte."
+              "auto_detect": "Erkennt Lüften an einem schnellen Abfall von Temperatur und Feuchte.",
+              "forecast_max_wait": "Wie viele Stunden das Lüften warten darf, wenn die stündliche Vorhersage der Wetter-Entität trockenere Luft, beim Heizen wärmere Luft, bei Hitze kühlere Luft oder das Ende des Regens verspricht. Dringendes Lüften wartet nie. 0 = immer sofort lüften."
             }
           }
         }

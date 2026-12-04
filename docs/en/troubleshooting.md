@@ -6,7 +6,7 @@
 
 Go through the conditions in [Notifications](notifications.md#time-to-air-out):
 
-1. Is *Airing recommended* on? If not, the need is below the threshold, a window is open, or it is postponed by the quiet hours (attribute `deferred_until` on *Airing need*).
+1. Is *Airing recommended* on? If not, the need is below the threshold, a window is open, or it is postponed by the quiet hours or waits for better weather (attributes `deferred_until` and `deferred_text` on *Airing need*).
 2. Is anyone of the room's people at home? (attribute `occupied` on *Airing need*)
 3. Is it the quiet hours (22:00–07:00 by default)?
 4. Was the room reminded less than 120 minutes ago, or is it snoozed (`snoozed_until`)?
@@ -57,6 +57,18 @@ A phone shows only the first lines of a notification until you tap or long-press
 ## The open-window notifications came at night
 
 *Aired enough* and *Window open too long* are not held back by the quiet hours: a window left open at night should not be forgotten. Turn the kinds off in *Notifications to send* if you do not want them.
+
+## Airing waits for better weather
+
+The attribute `deferred_text` on *Airing need* says until when and why, e.g. *Waits until 14:00: drier outside then (−1.7 g/m³)*. Urgent airing never waits. To air at once, set *Wait for better weather at most* to 0. If it never waits, look at the attribute `forecast` of the *Outdoor absolute humidity* sensor:
+
+| `forecast` | Meaning |
+|---|---|
+| `ok` | The hourly forecast with humidity is used |
+| `no_humidity` | The forecast has no humidity: only warmer, cooler air and rain are considered |
+| `not_supported` | The weather entity has no hourly forecast (some services offer only a daily one) |
+| `unavailable` | The weather entity or its forecast is not available right now |
+| `off` | No weather entity, or *Wait for better weather at most* is 0 |
 
 ## Reporting a problem
 

@@ -16,7 +16,7 @@
         "data_description": {
           "outdoor_temperature": "Lokalny czujnik jest dokładniejszy niż serwis pogodowy.",
           "outdoor_humidity": "Wilgotność względna na zewnątrz.",
-          "weather": "Używana, gdy powyższych czujników brak lub są niedostępne.",
+          "weather": "Używana, gdy powyższych czujników brak lub są niedostępne. Z prognozą godzinową wietrzenie może też poczekać na lepszą pogodę (*Dostrajanie*).",
           "persons": "Zalecenia są wysyłane tylko wtedy, gdy co najmniej jedna z tych osób jest w domu, a „zużyte powietrze” narasta tylko wtedy, gdy ktoś jest w domu. Puste = dom zawsze zajęty.",
           "heating_entity": "Opcjonalnie input_boolean / switch / binary_sensor / climate określający, czy trwa sezon grzewczy. Bez niego używany jest poniższy próg temperatury zewnętrznej.",
           "heating_outdoor_threshold": "Używany, gdy nie ustawiono wskaźnika ogrzewania."
@@ -103,7 +103,7 @@
             "data_description": {
               "outdoor_temperature": "Lokalny czujnik jest dokładniejszy niż serwis pogodowy.",
               "outdoor_humidity": "Wilgotność względna na zewnątrz.",
-              "weather": "Używana, gdy powyższych czujników brak lub są niedostępne."
+              "weather": "Używana, gdy powyższych czujników brak lub są niedostępne. Z prognozą godzinową wietrzenie może też poczekać na lepszą pogodę (*Dostrajanie*)."
             }
           },
           "presence": {
@@ -178,7 +178,8 @@
               "comfort_max": "Maksymalna temperatura komfortu",
               "cooling_enabled": "Proponuj chłodzenie wietrzeniem",
               "min_open_minutes": "Najkrótsze otwarcie liczone jako wietrzenie",
-              "auto_detect": "Wykrywaj wietrzenie bez czujników okien"
+              "auto_detect": "Wykrywaj wietrzenie bez czujników okien",
+              "forecast_max_wait": "Czekaj na lepszą pogodę najwyżej"
             },
             "data_description": {
               "rh_target": "Wilgotność, którą chcesz osiągnąć wietrzeniem.",
@@ -191,7 +192,8 @@
               "f_rsi": "Jakość najzimniejszego miejsca dla ryzyka pleśni: 0,7 typowy starszy dom, 0,8+ dobrze ocieplony, 0,5 wyraźny mostek termiczny.",
               "comfort_max": "Powyżej tej wartości doradca zaproponuje chłodzenie wietrzeniem, gdy na zewnątrz jest chłodniej.",
               "min_open_minutes": "Krótsze otwarcia okna nie są liczone w „Liczbie wietrzeń dziś” i nie zerują czasu od ostatniego wietrzenia (ich minuty i tak wliczają się do „Czasu wietrzenia dziś”).",
-              "auto_detect": "Rozpoznaje wietrzenie po szybkim spadku temperatury i wilgotności."
+              "auto_detect": "Rozpoznaje wietrzenie po szybkim spadku temperatury i wilgotności.",
+              "forecast_max_wait": "Ile godzin wietrzenie może poczekać, gdy godzinowa prognoza encji pogody obiecuje suchsze powietrze, podczas ogrzewania cieplejsze, w upale chłodniejsze albo koniec deszczu. Pilne wietrzenie nigdy nie czeka. 0 = zawsze wietrz od razu."
             }
           }
         }

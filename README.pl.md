@@ -13,6 +13,7 @@ Wystarczą czujniki temperatury i wilgotności, które już masz. Czujniki CO₂
 - 🍄 **Ryzyko pleśni.** Szacuje wilgotność względną przy najzimniejszym miejscu ściany (czynnik temperaturowy fRsi wg EN ISO 13788).
 - 🫁 **Zużyte powietrze.** Jeśli masz czujnik CO₂, korzysta z niego. W przeciwnym razie liczy, jak długo od ostatniego wietrzenia ktoś był w domu.
 - 🔥 **Przyjazny dla ogrzewania.** Wietrzenie uderzeniowe skraca tak, aby powietrze w pomieszczeniu ochłodziło się najwyżej o ustawioną wartość (domyślnie 2 °C). Gdy zimą powietrze jest suche, wietrzy tylko krótko dla wymiany powietrza.
+- 🌦️ **Czeka na lepszą pogodę.** Z prognozą godzinową niepilne wietrzenie może poczekać kilka godzin (domyślnie 3 h), gdy na zewnątrz będzie wyraźnie suszej, podczas ogrzewania cieplej, w upale chłodniej albo gdy właśnie pada.
 - 🏠 **Obecność.** Wybierasz osoby, które się liczą. Przypomnienia trafiają tylko na telefony osób w domu, a zużyte powietrze narasta tylko wtedy, gdy ktoś jest w domu. Pomieszczenie może mieć własne osoby, np. jedno piętro lub gospodarstwo domowe.
 - 🎓 **Uczy się.** Z każdego otwarcia okna uczy się, jak szybko w pomieszczeniu wymienia się powietrze i jak szybko ono stygnie. Śledzi też, jak szybko przybywa wilgoci. Na tej podstawie liczy czas wietrzenia i prognozę kolejnego wietrzenia.
 - 🪟 **Przy otwartym oknie.** Powiadomienie *Wywietrzone*, gdy okno osiągnie zalecany czas, i przypomnienie *Zamknij okno*, gdy zimą zostanie otwarte znacznie dłużej. Gdy nikogo nie ma w domu, dostają je wszystkie osoby pomieszczenia.

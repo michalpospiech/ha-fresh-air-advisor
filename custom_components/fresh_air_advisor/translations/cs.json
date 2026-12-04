@@ -16,7 +16,7 @@
         "data_description": {
           "outdoor_temperature": "Vlastní čidlo je přesnější než předpověď.",
           "outdoor_humidity": "Relativní vlhkost venku.",
-          "weather": "Použije se, když čidla výše chybí nebo nejsou dostupná.",
+          "weather": "Použije se, když čidla výše chybí nebo nejsou dostupná. S hodinovou předpovědí může větrání také počkat na lepší počasí (*Jemné doladění*).",
           "persons": "Doporučení chodí jen když je doma aspoň jedna z nich a „vydýchaný vzduch“ se počítá jen když je někdo doma. Prázdné = domácnost je pořád obsazená.",
           "heating_entity": "Volitelně input_boolean / switch / binary_sensor / climate, který říká, jestli je topná sezóna. Bez něj se použije práh venkovní teploty níže.",
           "heating_outdoor_threshold": "Použije se, když není nastaven indikátor topení."
@@ -103,7 +103,7 @@
             "data_description": {
               "outdoor_temperature": "Vlastní čidlo je přesnější než předpověď.",
               "outdoor_humidity": "Relativní vlhkost venku.",
-              "weather": "Použije se, když čidla výše chybí nebo nejsou dostupná."
+              "weather": "Použije se, když čidla výše chybí nebo nejsou dostupná. S hodinovou předpovědí může větrání také počkat na lepší počasí (*Jemné doladění*)."
             }
           },
           "presence": {
@@ -178,7 +178,8 @@
               "comfort_max": "Maximální komfortní teplota",
               "cooling_enabled": "Navrhovat ochlazení větráním",
               "min_open_minutes": "Nejkratší otevření, které se počítá jako větrání",
-              "auto_detect": "Poznat větrání i bez okenních čidel"
+              "auto_detect": "Poznat větrání i bez okenních čidel",
+              "forecast_max_wait": "Čekat na lepší počasí nejvýš"
             },
             "data_description": {
               "rh_target": "Vlhkost, na kterou chceš větráním dostat.",
@@ -191,7 +192,8 @@
               "f_rsi": "Kvalita nejstudenějšího místa pro riziko plísní: 0,7 běžný starší dům, 0,8+ zateplený, 0,5 výrazný tepelný most.",
               "comfort_max": "Nad ní rádce navrhne ochlazení větráním, když je venku chladněji.",
               "min_open_minutes": "Kratší otevření okna se nezapočítá do „Počtu větrání dnes“ a nevynuluje čas od posledního větrání (minuty se do „Doby větrání dnes“ přičtou i tak).",
-              "auto_detect": "Pozná větrání podle rychlého poklesu teploty a vlhkosti."
+              "auto_detect": "Pozná větrání podle rychlého poklesu teploty a vlhkosti.",
+              "forecast_max_wait": "Kolik hodin smí větrání počkat, když hodinová předpověď entity počasí slibuje sušší vzduch, při topení teplejší vzduch, v horku chladnější vzduch nebo konec deště. Naléhavé větrání nikdy nečeká. 0 = větrat vždy hned."
             }
           }
         }

@@ -30,6 +30,7 @@ from .const import (
     CONF_COMFORT_MAX,
     CONF_COOLING,
     CONF_F_RSI,
+    CONF_FORECAST_WAIT,
     CONF_HEATING_ENTITY,
     CONF_HEATING_OUTDOOR_THRESHOLD,
     CONF_HUMIDITY,
@@ -183,6 +184,7 @@ def _tuning_schema() -> vol.Schema:
             vol.Required(CONF_COOLING): selector.BooleanSelector(),
             vol.Required(CONF_MIN_OPEN): _number(0, 15, 0.5, "min"),
             vol.Required(CONF_AUTO_DETECT): selector.BooleanSelector(),
+            vol.Required(CONF_FORECAST_WAIT): _number(0, 6, 0.5, "h"),
         }
     )
 

@@ -10,7 +10,7 @@ Nastavení je na třech místech: v prvním nastavení, u každé místnosti a v
 |---|---|---|
 | Venkovní teplota | – | Čidlo venkovní teploty. Místní čidlo je přesnější než meteoslužba. Fahrenheity se převedou. |
 | Venkovní vlhkost | – | Čidlo relativní vlhkosti venku. |
-| Počasí (weather) | – | Entita počasí. Použije se pro teplotu nebo vlhkost, kdykoli čidlo výše chybí nebo není dostupné. |
+| Počasí (weather) | – | Entita počasí. Použije se pro teplotu nebo vlhkost, kdykoli čidlo výše chybí nebo není dostupné. S hodinovou předpovědí může větrání také počkat na lepší počasí (*Čekat na lepší počasí nejvýš* v *Jemném doladění*). |
 
 Pro obě hodnoty je potřeba aspoň jeden zdroj. Venkovní hodnoty ovlivňují skoro všechno: jestli větrání místnost vysuší, dobu větrání, riziko plísně i učení. Čidlo na přímém slunci ukazuje nesmysly. Patří do radiačního krytu a do stínu, ideálně na severní stranu.
 
@@ -70,6 +70,7 @@ Generuje se jen text. Rozhodnutí a čísla jsou vždy z vestavěného modelu. K
 | Navrhovat ochlazení větráním | zapnuto | | Zapíná skóre chlazení. |
 | Nejkratší otevření, které se počítá jako větrání | 1 min | 0–15 | Kratší otevření se nepočítá jako větrání a nenuluje čas od posledního větrání. Jeho minuty se ale započítají do *Doby větrání dnes*. |
 | Poznat větrání i bez okenních čidel | zapnuto | | V místnostech bez okenních čidel pozná větrání podle rychlého poklesu teploty a vlhkosti. |
+| Čekat na lepší počasí nejvýš | 3 h | 0–6 | Jak dlouho smí potřebné větrání počkat, když hodinová předpověď entity počasí slibuje sušší vzduch, při topení teplejší vzduch, v horku chladnější vzduch nebo konec deště. Naléhavé větrání nikdy nečeká. 0 čekání vypne. Viz [Čekání na lepší počasí](how-it-works.md#čekání-na-lepší-počasí). |
 
 ## Místnost
 

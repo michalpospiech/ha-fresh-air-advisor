@@ -12,7 +12,7 @@ Vlastní zařízení integrace (jmenuje se jako instance, např. *Větrání*).
 |---|---|---|
 | `binary_sensor.<název>_airing_recommended_somewhere` (*Někde je potřeba větrat*) | Zapnuto, když je doporučená aspoň jedna místnost | `rooms`: `{místnost: minuty}` doporučených místností |
 | `sensor.<název>_advice` (*Doporučení*) | `ok`, nebo doporučené místnosti s minutami (např. *Ložnice 8 min*) | `title`, `message`: text poslední notifikace (vestavěný nebo od AI) |
-| `sensor.<název>_outdoor_absolute_humidity` (*Venkovní absolutní vlhkost*) | g/m³ | `outdoor_temperature`, `outdoor_humidity`, `someone_home`, `heating_season` |
+| `sensor.<název>_outdoor_absolute_humidity` (*Venkovní absolutní vlhkost*) | g/m³ | `outdoor_temperature`, `outdoor_humidity`, `someone_home`, `heating_season`, `forecast` (hodinová předpověď: `ok`, `no_humidity`, `not_supported`, `unavailable`, `off`, viz [Řešení problémů](troubleshooting.md#větrání-čeká-na-lepší-počasí)), `raining` (entita počasí hlásí, že teď prší) |
 | `switch.<název>_notifications` (*Notifikace*) | Notifikace zapnuté/vypnuté | – |
 
 ## Každá místnost
@@ -21,7 +21,7 @@ Každá místnost je samostatné zařízení.
 
 ### Doporučeno větrat
 
-`binary_sensor.<místnost>_airing_recommended`: zapnuto, když se má místnost vyvětrat teď (viz [Jak rozhoduje](how-it-works.md#3-potřeba-větrání-a-doporučení)). Vypnuto, když je otevřené okno a když doporučení odkládá noční klid.
+`binary_sensor.<místnost>_airing_recommended`: zapnuto, když se má místnost vyvětrat teď (viz [Jak rozhoduje](how-it-works.md#3-potřeba-větrání-a-doporučení)). Vypnuto, když je otevřené okno a když doporučení odkládá noční klid nebo čeká na lepší počasí.
 
 Atributy: `duration_min`, `need`, `reasons` (kódy), `reasons_text` (v jazyce notifikací).
 
@@ -41,7 +41,9 @@ Atributy: `duration_min`, `need`, `reasons` (kódy), `reasons_text` (v jazyce no
 | `abs_humidity_outdoor` | g/m³ |
 | `occupied_minutes_since_airing` | Počítadlo vydýchaného vzduchu |
 | `snoozed_until` | Konec odložení |
-| `deferred_until`, `deferred_reason` | Větrání je potřeba, ale je odložené (`quiet_hours` = noční klid) do této doby |
+| `deferred_until`, `deferred_reason` | Větrání je potřeba, ale je odložené do této doby: `quiet_hours` = noční klid, nebo čekání na lepší počasí (`drier`, `warmer`, `cooler`, `rain`, viz [Čekání na lepší počasí](how-it-works.md#čekání-na-lepší-počasí)) |
+| `deferred_text` | Totéž slovy, např. *Počká do 14:00: venku bude sušeji (−1.7 g/m³)* |
+| `deferred_humidity_change`, `deferred_temperature_change` | Očekávaná změna venku oproti teď při čekání na lepší počasí (g/m³, záporná = sušeji; °C) |
 | `aired_via` | U místnosti bez oken: místnosti, přes které se větrá |
 | `also_airs` | Místnosti bez oken, jejichž potřeba se přidala k aktuálnímu doporučení této místnosti |
 
@@ -108,4 +110,4 @@ Příklad automatizace: [`examples/automation_tts.yaml`](../../examples/automati
 
 ## Diagnostika
 
-*Stáhnout diagnostická data* dá možnosti, nastavení každé místnosti, její stav (naučené hodnoty, posledních 20 větrání, statistiky) a aktuální vyhodnocení, plus venkovní hodnoty.
+*Stáhnout diagnostická data* dá možnosti, nastavení každé místnosti, její stav (naučené hodnoty, posledních 20 větrání, statistiky) a aktuální vyhodnocení, plus venkovní hodnoty, stav předpovědi, příštích 12 hodin předpovědi a místnosti, které čekají na lepší počasí.

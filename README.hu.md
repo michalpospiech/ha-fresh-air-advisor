@@ -13,6 +13,7 @@ Elegendők a meglévő hőmérséklet- és páratartalom-érzékelőid. A CO₂-
 - 🍄 **Penészkockázat.** Megbecsüli a relatív páratartalmat a fal leghidegebb pontján (fRsi hőmérsékleti tényező, EN ISO 13788).
 - 🫁 **Elhasznált levegő.** Ha van CO₂-érzékelőd, azt használja. Egyébként azt számolja, mennyi ideig volt otthon valaki a legutóbbi szellőztetés óta.
 - 🔥 **Kíméli a fűtést.** A lökésszerű szellőztetést úgy korlátozza, hogy a helyiség levegője legfeljebb a beállított értékkel hűljön le (alapértelmezés 2 °C). Ha télen száraz a levegő, csak röviden szellőztet a levegőcseréhez.
+- 🌦️ **Kivárja a jobb időt.** Óránkénti előrejelzéssel a nem sürgős szellőztetés néhány órát várhat (alapból 3 h), ha kint jóval szárazabb, fűtéskor melegebb, kánikulában hűvösebb lesz, vagy ha éppen esik.
 - 🏠 **Jelenlét.** Kiválasztod a fontos személyeket. Az emlékeztetők csak az otthon lévők telefonjára mennek, az elhasznált levegő pedig csak akkor gyűlik, ha valaki otthon van. Egy helyiségnek saját személyei is lehetnek, pl. egy emelet vagy háztartás.
 - 🎓 **Tanul.** Minden ablaknyitásból megtanulja, milyen gyorsan cserélődik a levegő és hűl ki a helyiség. Azt is figyeli, milyen gyorsan nő a páratartalom, és ebből számolja a szellőztetési időt és a következő szellőztetést.
 - 🪟 **Nyitott ablaknál.** *Kiszellőztetve* értesítés, amikor az ablak eléri a javasolt időt, és *Csukd be az ablakot* emlékeztető, ha télen jóval tovább nyitva marad. Ha senki sincs otthon, a helyiség minden személye megkapja.

@@ -16,7 +16,7 @@
         "data_description": {
           "outdoor_temperature": "Egy helyi érzékelő pontosabb, mint egy időjárás-szolgáltatás.",
           "outdoor_humidity": "Kültéri relatív páratartalom.",
-          "weather": "Akkor használja, ha a fenti érzékelők hiányoznak vagy nem elérhetők.",
+          "weather": "Akkor használja, ha a fenti érzékelők hiányoznak vagy nem elérhetők. Óránkénti előrejelzéssel a szellőztetés jobb időre is várhat (*Finomhangolás*).",
           "persons": "Javaslatok csak akkor érkeznek, ha legalább egyikük otthon van, és az elhasznált levegő is csak akkor gyűlik, ha valaki otthon van. Üresen hagyva az otthon mindig lakottnak számít.",
           "heating_entity": "Opcionális input_boolean / switch / binary_sensor / climate, amely jelzi, hogy fűtési szezon van-e. Nélküle az alábbi kültéri hőmérséklet-küszöböt használja.",
           "heating_outdoor_threshold": "Akkor használja, ha nincs fűtésjelző beállítva."
@@ -103,7 +103,7 @@
             "data_description": {
               "outdoor_temperature": "Egy helyi érzékelő pontosabb, mint egy időjárás-szolgáltatás.",
               "outdoor_humidity": "Kültéri relatív páratartalom.",
-              "weather": "Akkor használja, ha a fenti érzékelők hiányoznak vagy nem elérhetők."
+              "weather": "Akkor használja, ha a fenti érzékelők hiányoznak vagy nem elérhetők. Óránkénti előrejelzéssel a szellőztetés jobb időre is várhat (*Finomhangolás*)."
             }
           },
           "presence": {
@@ -178,7 +178,8 @@
               "comfort_max": "Komfort-hőmérséklet felső határa",
               "cooling_enabled": "Szellőztetéses hűtés javaslata",
               "min_open_minutes": "Szellőztetésnek számító legrövidebb nyitás",
-              "auto_detect": "Szellőztetés felismerése ablakérzékelők nélkül"
+              "auto_detect": "Szellőztetés felismerése ablakérzékelők nélkül",
+              "forecast_max_wait": "Legfeljebb ennyit vár jobb időre"
             },
             "data_description": {
               "rh_target": "A szellőztetéssel elérni kívánt páratartalom.",
@@ -191,7 +192,8 @@
               "f_rsi": "A leghidegebb felület minősége a penészkockázathoz: 0,7 átlagos régebbi ház, 0,8+ jól szigetelt, 0,5 erős hőhíd.",
               "comfort_max": "E fölött a tanácsadó szellőztetéses hűtést javasol, ha kint hűvösebb van.",
               "min_open_minutes": "A rövidebb ablaknyitások nem számítanak bele a „Mai szellőztetések” számába, és nem nullázzák a legutóbbi szellőztetés óta eltelt időt (perceik azért beleszámítanak a „Mai szellőztetési időbe”).",
-              "auto_detect": "A hőmérséklet és a páratartalom gyors csökkenéséből ismeri fel a szellőztetést."
+              "auto_detect": "A hőmérséklet és a páratartalom gyors csökkenéséből ismeri fel a szellőztetést.",
+              "forecast_max_wait": "Hány órát várhat a szellőztetés, ha az időjárás-entitás óránkénti előrejelzése szárazabb levegőt, fűtéskor melegebb, kánikulában hűvösebb levegőt vagy az eső végét ígéri. A sürgős szellőztetés sosem vár. 0 = mindig azonnal szellőztessen."
             }
           }
         }

@@ -16,7 +16,7 @@
         "data_description": {
           "outdoor_temperature": "Vlastný senzor je presnejší ako predpoveď počasia.",
           "outdoor_humidity": "Relatívna vlhkosť vonku.",
-          "weather": "Použije sa, keď senzory vyššie chýbajú alebo nie sú dostupné.",
+          "weather": "Použije sa, keď senzory vyššie chýbajú alebo nie sú dostupné. S hodinovou predpoveďou môže vetranie aj počkať na lepšie počasie (*Jemné doladenie*).",
           "persons": "Odporúčania chodia len vtedy, keď je doma aspoň jedna z nich, a vydýchaný vzduch sa počíta len keď je niekto doma. Prázdne = domácnosť je stále obsadená.",
           "heating_entity": "Voliteľne input_boolean / switch / binary_sensor / climate, ktorý hovorí, či je vykurovacia sezóna. Bez neho sa použije prah vonkajšej teploty nižšie.",
           "heating_outdoor_threshold": "Použije sa, keď nie je nastavený indikátor kúrenia."
@@ -103,7 +103,7 @@
             "data_description": {
               "outdoor_temperature": "Vlastný senzor je presnejší ako predpoveď počasia.",
               "outdoor_humidity": "Relatívna vlhkosť vonku.",
-              "weather": "Použije sa, keď senzory vyššie chýbajú alebo nie sú dostupné."
+              "weather": "Použije sa, keď senzory vyššie chýbajú alebo nie sú dostupné. S hodinovou predpoveďou môže vetranie aj počkať na lepšie počasie (*Jemné doladenie*)."
             }
           },
           "presence": {
@@ -178,7 +178,8 @@
               "comfort_max": "Maximálna komfortná teplota",
               "cooling_enabled": "Navrhovať ochladenie vetraním",
               "min_open_minutes": "Najkratšie otvorenie, ktoré sa počíta ako vetranie",
-              "auto_detect": "Rozpoznať vetranie aj bez okenných senzorov"
+              "auto_detect": "Rozpoznať vetranie aj bez okenných senzorov",
+              "forecast_max_wait": "Čakať na lepšie počasie najviac"
             },
             "data_description": {
               "rh_target": "Vlhkosť, na ktorú sa chceš vetraním dostať.",
@@ -191,7 +192,8 @@
               "f_rsi": "Kvalita najstudenejšieho miesta pre riziko plesní: 0,7 bežný starší dom, 0,8+ zateplený, 0,5 výrazný tepelný most.",
               "comfort_max": "Nad ňou poradca navrhne ochladenie vetraním, keď je vonku chladnejšie.",
               "min_open_minutes": "Kratšie otvorenie okna sa nezapočíta do „Počtu vetraní dnes“ a nevynuluje čas od posledného vetrania (minúty sa do „Doby vetrania dnes“ pripočítajú aj tak).",
-              "auto_detect": "Rozpozná vetranie podľa rýchleho poklesu teploty a vlhkosti."
+              "auto_detect": "Rozpozná vetranie podľa rýchleho poklesu teploty a vlhkosti.",
+              "forecast_max_wait": "Koľko hodín smie vetranie počkať, keď hodinová predpoveď entity počasia sľubuje suchší vzduch, pri kúrení teplejší vzduch, v horúčave chladnejší vzduch alebo koniec dažďa. Naliehavé vetranie nikdy nečaká. 0 = vetrať vždy hneď."
             }
           }
         }

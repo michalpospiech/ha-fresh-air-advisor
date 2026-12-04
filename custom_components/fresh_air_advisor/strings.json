@@ -16,7 +16,7 @@
         "data_description": {
           "outdoor_temperature": "A local sensor is more accurate than a weather service.",
           "outdoor_humidity": "Relative humidity outside.",
-          "weather": "Used when the sensors above are missing or unavailable.",
+          "weather": "Used when the sensors above are missing or unavailable. With an hourly forecast, airing can also wait for better weather (*Fine tuning*).",
           "persons": "Recommendations are sent only while at least one of them is home, and stale air accumulates only while someone is home. Leave empty to treat the home as always occupied.",
           "heating_entity": "Optional input_boolean / switch / binary_sensor / climate telling whether the heating season is on. Without it the outdoor temperature threshold below is used.",
           "heating_outdoor_threshold": "Used when no heating indicator is set."
@@ -103,7 +103,7 @@
             "data_description": {
               "outdoor_temperature": "A local sensor is more accurate than a weather service.",
               "outdoor_humidity": "Relative humidity outside.",
-              "weather": "Used when the sensors above are missing or unavailable."
+              "weather": "Used when the sensors above are missing or unavailable. With an hourly forecast, airing can also wait for better weather (*Fine tuning*)."
             }
           },
           "presence": {
@@ -178,7 +178,8 @@
               "comfort_max": "Comfort temperature maximum",
               "cooling_enabled": "Suggest free cooling",
               "min_open_minutes": "Shortest opening that counts as airing",
-              "auto_detect": "Detect airing without window sensors"
+              "auto_detect": "Detect airing without window sensors",
+              "forecast_max_wait": "Wait for better weather at most"
             },
             "data_description": {
               "rh_target": "Humidity you want to reach by airing.",
@@ -191,7 +192,8 @@
               "f_rsi": "Coldest surface quality for mould risk: 0.7 typical older house, 0.8+ well insulated, 0.5 poor thermal bridge.",
               "comfort_max": "Above this the advisor suggests free cooling when it is cooler outside.",
               "min_open_minutes": "Shorter window openings are not counted in 'Airings today' and do not reset the time since the last airing (their minutes still count in 'Airing time today').",
-              "auto_detect": "Recognises airing from a quick drop of temperature and humidity."
+              "auto_detect": "Recognises airing from a quick drop of temperature and humidity.",
+              "forecast_max_wait": "Hours an airing may wait when the hourly forecast of the weather entity promises drier air, warmer air while heating, cooler air on a hot day or the end of rain. Urgent airing never waits. 0 = always air at once."
             }
           }
         }

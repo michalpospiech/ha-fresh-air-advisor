@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, time, timedelta
 from typing import Any
 
+from homeassistant.components.weather import WeatherEntityFeature
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     ATTR_UNIT_OF_MEASUREMENT,
@@ -17,6 +18,7 @@ from homeassistant.const import (
     UnitOfTemperature,
 )
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_state_change_event
@@ -40,6 +42,7 @@ from .const import (
     CONF_COMFORT_MAX,
     CONF_COOLING,
     CONF_F_RSI,
+    CONF_FORECAST_WAIT,
     CONF_HEATING_ENTITY,
     CONF_HEATING_OUTDOOR_THRESHOLD,
     CONF_HUMIDITY,
@@ -77,6 +80,12 @@ from .const import (
     EVENT_AIRED_ENOUGH,
     EVENT_CLOSE_WINDOW,
     EVENT_RECOMMENDATION,
+    FORECAST_NO_HUMIDITY,
+    FORECAST_NOT_SUPPORTED,
+    FORECAST_OFF,
+    FORECAST_OK,
+    FORECAST_REFRESH_MINUTES,
+    FORECAST_UNAVAILABLE,
     NOTIFY_AIRED_ENOUGH,
     NOTIFY_CLOSE_WINDOW,
     NOTIFY_NEAR_POINTS,
@@ -88,12 +97,15 @@ from .const import (
     STORAGE_VERSION,
     SUBENTRY_ROOM,
     UPDATE_INTERVAL_SECONDS,
+    WAIT_URGENT_AIR_SCORE,
 )
+from .forecast import WAIT_RAIN, ForecastHour, Wait, is_rainy, plan
 from .learning import RoomRuntime
 from .messages import (
     build_aired_enough_message,
     build_close_message,
     build_recommendation_message,
+    build_wait_text,
     normalize_language,
     reason_text,
     text,
@@ -130,6 +142,20 @@ class RoomResult:
     # airing is needed but postponed (e.g. quiet hours) until this time
     deferred_until: datetime | None = None
     deferred_reason: str | None = None
+    # waiting for better weather: expected change outside (g/m³, °C) and a readable text
+    deferred_ah_change: float | None = None
+    deferred_t_change: float | None = None
+    deferred_text: str | None = None
+
+
+@dataclass
+class _WeatherWait:
+    """A room that needs airing and may wait for better weather (one need episode)."""
+
+    started: datetime
+    until: datetime | None = None
+    # the planned time came: from now on wait only while it rains
+    released: bool = False
 
 
 @dataclass
@@ -144,6 +170,8 @@ class AdvisorData:
     heating_season: bool
     advice_text: str | None
     advice_title: str | None
+    forecast: str = FORECAST_OFF
+    raining: bool = False
 
 
 type VentilationConfigEntry = ConfigEntry[VentilationCoordinator]
@@ -178,6 +206,12 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         self._persistent_shown = False
         self._airings: dict[str, tuple[float, float]] = {}
         self._next: dict[str, datetime] = {}
+        # hourly forecast of the weather entity and the rooms waiting for better weather
+        self._forecast_hours: list[ForecastHour] = []
+        self._forecast_status = FORECAST_OFF
+        self._forecast_fetched: datetime | None = None
+        self._raining = False
+        self._waits: dict[str, _WeatherWait] = {}
 
     # ------------------------------------------------------------------ setup --
     @property
@@ -302,9 +336,12 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         return season
 
     def _quiet_now(self) -> bool:
+        return self._quiet_at(dt_util.now())
+
+    def _quiet_at(self, when: datetime) -> bool:
         start = time.fromisoformat(str(self.opts[CONF_QUIET_START]))
         end = time.fromisoformat(str(self.opts[CONF_QUIET_END]))
-        now = dt_util.now().time()
+        now = dt_util.as_local(when).time()
         if start == end:
             return False
         if start < end:
@@ -334,6 +371,119 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         ):
             return None
         return self._quiet_end(), DEFERRED_QUIET_HOURS
+
+    # ---------------------------------------------------------------- weather --
+    async def _refresh_forecast(self, now: datetime) -> None:
+        """Read the hourly forecast of the weather entity (every FORECAST_REFRESH_MINUTES)."""
+        entity_id = self.opts.get(CONF_WEATHER)
+        state = self.hass.states.get(entity_id) if entity_id else None
+        self._raining = bool(state and is_rainy(state.state))
+        if not entity_id or float(self.opts[CONF_FORECAST_WAIT]) <= 0:
+            self._forecast_hours, self._forecast_status, self._forecast_fetched = [], FORECAST_OFF, None
+            return
+        if self._forecast_fetched and now - self._forecast_fetched < timedelta(
+            minutes=FORECAST_REFRESH_MINUTES
+        ):
+            return
+        self._forecast_fetched = now
+        if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+            self._forecast_hours, self._forecast_status = [], FORECAST_UNAVAILABLE
+            return
+        if not int(state.attributes.get("supported_features") or 0) & WeatherEntityFeature.FORECAST_HOURLY:
+            self._forecast_hours, self._forecast_status = [], FORECAST_NOT_SUPPORTED
+            return
+        try:
+            response = await self.hass.services.async_call(
+                "weather",
+                "get_forecasts",
+                {"type": "hourly"},
+                target={"entity_id": entity_id},
+                blocking=True,
+                return_response=True,
+            )
+        except (HomeAssistantError, ValueError) as err:
+            _LOGGER.debug("Hourly forecast of %s not available: %s", entity_id, err)
+            self._forecast_hours, self._forecast_status = [], FORECAST_UNAVAILABLE
+            return
+        items = ((response or {}).get(entity_id) or {}).get("forecast") or []
+        fahrenheit = state.attributes.get("temperature_unit") == UnitOfTemperature.FAHRENHEIT
+        inches = state.attributes.get("precipitation_unit") == "in"
+        hours: list[ForecastHour] = []
+        for item in items:
+            start = dt_util.parse_datetime(str(item.get("datetime", "")))
+            if start is None:
+                continue
+            temperature = item.get("temperature")
+            if temperature is not None and fahrenheit:
+                temperature = TemperatureConverter.convert(
+                    float(temperature), UnitOfTemperature.FAHRENHEIT, UnitOfTemperature.CELSIUS
+                )
+            amount = item.get("precipitation")
+            if amount is not None and inches:
+                amount = float(amount) * 25.4
+            hours.append(
+                ForecastHour(
+                    start=dt_util.as_utc(start),
+                    temperature=float(temperature) if temperature is not None else None,
+                    humidity=float(item["humidity"]) if item.get("humidity") is not None else None,
+                    rain=is_rainy(item.get("condition"), item.get("precipitation_probability"), amount),
+                )
+            )
+        self._forecast_hours = hours
+        if not hours:
+            self._forecast_status = FORECAST_UNAVAILABLE
+        elif all(h.humidity is None for h in hours):
+            self._forecast_status = FORECAST_NO_HUMIDITY
+        else:
+            self._forecast_status = FORECAST_OK
+
+    def _weather_wait(self, sid: str, advice: Advice, heating: bool, now: datetime) -> Wait | None:
+        """Wait with a needed airing for drier, warmer (while heating) or cooler air, or for the
+        rain to stop - at most CONF_FORECAST_WAIT hours from when the need began. Urgent needs
+        never wait."""
+        max_wait = float(self.opts[CONF_FORECAST_WAIT])
+        if not self._forecast_hours or max_wait <= 0:
+            return None
+        if (
+            advice.mould_score >= QUIET_URGENT_MOULD_SCORE
+            or advice.humidity_score >= QUIET_URGENT_HUMIDITY_SCORE
+            or advice.air_score >= WAIT_URGENT_AIR_SCORE
+        ):
+            return None
+        state = self._waits.setdefault(sid, _WeatherWait(started=now))
+        deadline = state.started + timedelta(hours=max_wait)
+        if now >= deadline:
+            return None
+        if state.until is not None and now >= state.until:
+            state.released = True
+        if state.released and not self._raining:
+            return None
+        quiet = bool(self.opts[CONF_QUIET_DEFER])
+        wait = plan(
+            self._forecast_hours,
+            now,
+            deadline=deadline,
+            raining_now=self._raining,
+            drying=not state.released and (advice.humidity_score >= 40 or advice.mould_score >= 30),
+            heating=not state.released and heating,
+            cooling=not state.released and advice.cooling_score >= 30,
+            allowed=lambda when: not (quiet and self._quiet_at(when)),
+        )
+        if wait is not None and wait.reason != WAIT_RAIN:
+            state.until = wait.until
+        return wait
+
+    def _wait_text(self, result: RoomResult) -> str | None:
+        if result.deferred_until is None:
+            return None
+        until = dt_util.as_local(result.deferred_until).strftime("%H:%M")
+        return build_wait_text(
+            result.deferred_reason,
+            until,
+            self.language,
+            result.deferred_ah_change,
+            result.deferred_t_change,
+        )
 
     def _settings(self, rt: RoomRuntime) -> Settings:
         o = self.opts
@@ -367,6 +517,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         self._last_tick = now
 
         t_out, rh_out = self._outdoor()
+        await self._refresh_forecast(now)
         occupied = self._occupied()
         season = self._heating_season(t_out)
         ah_out = absolute_humidity(t_out, rh_out) if t_out is not None and rh_out is not None else None
@@ -394,6 +545,8 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             heating_season=season,
             advice_text=self._advice_text,
             advice_title=self._advice_title,
+            forecast=self._forecast_status,
+            raining=self._raining,
         )
 
     def _evaluate_room(
@@ -480,9 +633,16 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         )
         result.advice = advice
         result.recommended = advice.need >= threshold and not window_open
+        if not result.recommended:
+            self._waits.pop(sid, None)  # the need is over (or the window is open): a new episode next time
         if result.recommended and (deferred := self._defer(advice)):
             result.recommended = False
             result.deferred_until, result.deferred_reason = deferred
+        elif result.recommended and (wait := self._weather_wait(sid, advice, heating, now)):
+            result.recommended = False
+            result.deferred_until, result.deferred_reason = wait.until, wait.reason
+            result.deferred_ah_change, result.deferred_t_change = wait.ah_change, wait.t_change
+        result.deferred_text = self._wait_text(result)
         result.reasons_text = [reason_text(r, self.language) for r in advice.reasons]
         if not window_open:
             self._last_duration[sid] = advice.duration

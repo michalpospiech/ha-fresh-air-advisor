@@ -59,7 +59,7 @@ Místnost je **doporučená** k vyvětrání, když:
 
 - potřeba je aspoň *Doporučit od potřeby* (70 %),
 - okno je zavřené,
-- doporučení neodkládá noční klid (viz níže).
+- doporučení neodkládá noční klid ani čekání na lepší počasí (viz níže).
 
 To je binární senzor *Doporučeno větrat*. Místnost bez oken se sama nikdy nedoporučí, její potřeba se předá sousední místnosti (viz [Místnosti bez oken](#místnosti-bez-oken)).
 
@@ -115,6 +115,34 @@ I během nočního klidu se vyvětrat doporučí, když je to **naléhavé**:
 
 Výzva k větrání během nočního klidu nechodí v žádném případě. Přijde po jeho konci, pokud místnost větrání stále potřebuje. S vypnutou volbou noční klid jen zadržuje notifikace, jako ve verzích před 0.6.
 
+## Čekání na lepší počasí
+
+S **entitou počasí, která má hodinovou předpověď** (met.no, Google Weather, OpenWeatherMap a většina dalších), může místnost, která potřebuje vyvětrat, chvíli počkat na lepší podmínky místo okamžitého doporučení. Předpověď se načítá každých 30 minut přes `weather.get_forecasts`.
+
+Předpověď se používá jen jako **změna oproti aktuální hodině**, přičtená k naměřeným venkovním hodnotám: předpověď se pro jeden dům často o pár stupňů nebo procent liší, ale změna během příštích hodin bývá správně. Příklad: venkovní čidlo ukazuje 6,1 g/m³, předpověď teď 6,5 g/m³ a ve 14:00 4,8 g/m³, takže ve 14:00 se čeká 6,1 − 1,7 = 4,4 g/m³.
+
+Každá hodina předpovědi až do *Čekat na lepší počasí nejvýš* (3 h) **od chvíle, kdy potřeba vznikla**, se porovná s teď. Hodina se přeskočí, když má pršet (stav *rainy*, *pouring*, *lightning-rainy*, *snowy-rainy* nebo *hail*, pravděpodobnost aspoň 50 % nebo aspoň 0,5 mm), a když spadá do nočního klidu (se zapnutým *Odložit nenaléhavé větrání během nočního klidu*). Hodina je lepší, když:
+
+| Důvod | Kdy | Zisk |
+|---|---|---|
+| `drier` | Místnost potřebuje vysušit (skóre vlhkosti aspoň 40 nebo skóre plísně aspoň 30) a venku bude aspoň o 1 g/m³ sušeji | o kolik g/m³ sušeji |
+| `warmer` | Místnost se vytápí a venku bude aspoň o 3 °C tepleji, takže se ztratí méně tepla; když místnost potřebuje i vysušit, vzduch nesmí nést víc než o 0,3 g/m³ vody navíc | o kolik °C tepleji / 3 |
+| `cooler` | Je žádoucí ochlazení (skóre ochlazení aspoň 30, nevytápí se) a venku bude aspoň o 3 °C chladněji | o kolik °C chladněji / 3 |
+
+I čekání něco stojí: **0,1 zisku za každou hodinu** čekání. Vyhraje hodina s nejvyšším `zisk − 0,1 · hodiny`, pokud je to aspoň 1. Na o 1 g/m³ sušší vzduch se tedy vyplatí počkat v příští hodině, ale za tři hodiny už musí být aspoň o 1,3 g/m³ sušeji.
+
+Když **teď prší** (stav entity počasí je jeden z deštivých stavů výše) a žádná hodina není lepší, větrání počká na první hodinu bez deště. Když prší až do konce čekání, vyvětrat se doporučí i tak.
+
+Zatímco místnost čeká:
+
+- *Doporučeno větrat* zůstane vypnuté a výzva nechodí,
+- *Další větrání* ukáže hodinu, na kterou čeká,
+- senzor *Potřeba větrání* má `deferred_until`, `deferred_reason` (`drier`, `warmer`, `cooler` nebo `rain`), očekávanou změnu venku (`deferred_humidity_change` v g/m³, `deferred_temperature_change` v °C) a čitelný `deferred_text`, např. *Počká do 14:00: venku bude sušeji (−1.7 g/m³)*.
+
+Když hodina přijde, vyvětrat se doporučí a kvůli lepšímu počasí se už znovu neodkládá; do konce doby čekání ho může zadržet jen nový déšť. Větrání **nikdy nečeká**, když je naléhavé: skóre plísně aspoň 50, skóre vlhkosti 100 nebo skóre vzduchu 100 (CO₂ na úrovni *špatné*, nebo dvojnásobek intervalu větrání).
+
+Bez entity počasí, s entitou počasí bez hodinové předpovědi nebo s *Čekat na lepší počasí nejvýš* nastaveným na 0 se vyvětrat doporučí hned jako dřív. Bez vlhkosti v předpovědi jsou možné jen `warmer`, `cooler` a `rain`. Který případ platí, ukazuje atribut `forecast` senzoru *Venkovní absolutní vlhkost*.
+
 ## Přítomnost
 
 Místnost je **obydlená**, když je doma aspoň jedna z jejích osob (stav entity `person` je `home`):
@@ -152,7 +180,7 @@ Místnost bez vlastních oken (třeba vnitřní chodba) nejde vyvětrat přímo.
 Senzor *Další větrání* je odhad:
 
 - Když je místnost doporučená: okamžik, kdy začala být potřeba.
-- Když ji odkládá noční klid: konec nočního klidu.
+- Když ji odkládá noční klid: konec nočního klidu. Když čeká na lepší počasí: hodina, na kterou čeká.
 - Jinak dřívější z:
   - **vydýchaný vzduch** (jen bez čidla CO₂ a s prahem nejvýš 80): kdy počítadlo obydlených minut dosáhne `práh / 80 · interval`. S výchozími hodnotami je to 210 minut, kdy je někdo doma. Odhad počítá s tím, že bude někdo doma celou dobu, takže se posouvá, když nikdo doma není.
   - **vlhkost** (potřebuje naučené tempo přibývání vlhkosti, viz [Učení](learning.md#tempo-přibývání-vlhkosti), a větrání účinné na vlhkost): kdy vnitřní RV naučeným tempem dosáhne `cíl + (vysoká − cíl) · min(práh, 70) / 70`.

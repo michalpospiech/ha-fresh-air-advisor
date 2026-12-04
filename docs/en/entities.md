@@ -12,7 +12,7 @@ The integration's own device (named like the instance, e.g. *Ventilation*).
 |---|---|---|
 | `binary_sensor.<name>_airing_recommended_somewhere` | On when at least one room is recommended | `rooms`: `{room: minutes}` of the recommended rooms |
 | `sensor.<name>_advice` | `ok`, or the recommended rooms with minutes (e.g. *Bedroom 8 min*) | `title`, `message`: the last notification text (built-in or AI) |
-| `sensor.<name>_outdoor_absolute_humidity` | Outdoor absolute humidity, g/m³ | `outdoor_temperature`, `outdoor_humidity`, `someone_home`, `heating_season` |
+| `sensor.<name>_outdoor_absolute_humidity` | Outdoor absolute humidity, g/m³ | `outdoor_temperature`, `outdoor_humidity`, `someone_home`, `heating_season`, `forecast` (the hourly forecast: `ok`, `no_humidity`, `not_supported`, `unavailable`, `off`, see [Troubleshooting](troubleshooting.md#airing-waits-for-better-weather)), `raining` (the weather entity reports rain now) |
 | `switch.<name>_notifications` | Notifications on/off | – |
 
 ## Every room
@@ -21,7 +21,7 @@ Each room is its own device.
 
 ### Airing recommended
 
-`binary_sensor.<room>_airing_recommended`: on when the room should be aired now (see [How it decides](how-it-works.md#3-airing-need-and-recommendation)). Off while a window is open and while the recommendation is postponed by the quiet hours.
+`binary_sensor.<room>_airing_recommended`: on when the room should be aired now (see [How it decides](how-it-works.md#3-airing-need-and-recommendation)). Off while a window is open and while the recommendation is postponed by the quiet hours or waits for better weather.
 
 Attributes: `duration_min`, `need`, `reasons` (codes), `reasons_text` (in the notification language).
 
@@ -41,7 +41,9 @@ Attributes: `duration_min`, `need`, `reasons` (codes), `reasons_text` (in the no
 | `abs_humidity_outdoor` | g/m³ |
 | `occupied_minutes_since_airing` | The stale-air counter |
 | `snoozed_until` | End of a snooze |
-| `deferred_until`, `deferred_reason` | Airing is needed but postponed (`quiet_hours`) until this time |
+| `deferred_until`, `deferred_reason` | Airing is needed but postponed until this time: `quiet_hours`, or waiting for better weather (`drier`, `warmer`, `cooler`, `rain`, see [Waiting for better weather](how-it-works.md#waiting-for-better-weather)) |
+| `deferred_text` | The same in words, e.g. *Waits until 14:00: drier outside then (−1.7 g/m³)* |
+| `deferred_humidity_change`, `deferred_temperature_change` | Expected change outside against now while waiting for better weather (g/m³, negative = drier; °C) |
 | `aired_via` | For a room without windows: the rooms it is aired through |
 | `also_airs` | Rooms without windows whose need was added to this room's current recommendation |
 
@@ -108,4 +110,4 @@ Example automation: [`examples/automation_tts.yaml`](../../examples/automation_t
 
 ## Diagnostics
 
-*Download diagnostics* gives the options, every room's configuration, its runtime state (learned values, last 20 airings, statistics) and the current evaluation, plus the outdoor values.
+*Download diagnostics* gives the options, every room's configuration, its runtime state (learned values, last 20 airings, statistics) and the current evaluation, plus the outdoor values, the state of the forecast, the next 12 forecast hours and the rooms waiting for better weather.

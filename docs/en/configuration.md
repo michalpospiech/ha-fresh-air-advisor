@@ -10,7 +10,7 @@ Settings live in three places: the first setup, every room, and the integration'
 |---|---|---|
 | Outdoor temperature sensor | – | A local sensor is more accurate than a weather service. Fahrenheit is converted. |
 | Outdoor humidity sensor | – | Relative humidity outside. |
-| Weather entity | – | Used for the temperature or the humidity whenever the sensor above is missing or unavailable. |
+| Weather entity | – | Used for the temperature or the humidity whenever the sensor above is missing or unavailable. With an hourly forecast, airing can also wait for better weather (*Wait for better weather at most* in *Fine tuning*). |
 
 At least one source of both values is required. The outdoor values drive almost everything: whether airing dries the room, the airing time, the mould risk and learning. A sensor in direct sun gives wrong values; use a radiation shield and a shaded spot, ideally on the north side.
 
@@ -70,6 +70,7 @@ Only the text is generated. The decision and the numbers always come from the bu
 | Suggest free cooling | on | | Turns the cooling score on or off. |
 | Shortest opening that counts as airing | 1 min | 0–15 | Shorter openings are not counted as airing and do not reset the time since the last airing. Their minutes still count in *Airing time today*. |
 | Detect airing without window sensors | on | | Recognises airing from a quick drop of temperature and humidity in rooms without window sensors. |
+| Wait for better weather at most | 3 h | 0–6 | How long a needed airing may wait when the hourly forecast of the weather entity promises drier air, warmer air while heating, cooler air on a hot day or the end of rain. Urgent airing never waits. 0 turns waiting off. See [Waiting for better weather](how-it-works.md#waiting-for-better-weather). |
 
 ## Room
 

@@ -29,5 +29,9 @@ async def async_get_config_entry_diagnostics(
         "outdoor": {
             "temperature": data.outdoor_temperature if data else None,
             "humidity": data.outdoor_humidity if data else None,
+            "forecast": data.forecast if data else None,
+            "raining": data.raining if data else None,
         },
+        "forecast_hours": [hour.__dict__ for hour in coordinator._forecast_hours[:12]],
+        "weather_waits": {sid: wait.__dict__ for sid, wait in coordinator._waits.items()},
     }

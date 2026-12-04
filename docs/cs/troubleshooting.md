@@ -6,7 +6,7 @@
 
 Projdi podmínky z kapitoly [Notifikace](notifications.md#čas-vyvětrat):
 
-1. Je zapnuté *Doporučeno větrat*? Pokud ne, potřeba je pod prahem, je otevřené okno, nebo doporučení odkládá noční klid (atribut `deferred_until` u *Potřeby větrání*).
+1. Je zapnuté *Doporučeno větrat*? Pokud ne, potřeba je pod prahem, je otevřené okno, nebo doporučení odkládá noční klid či čekání na lepší počasí (atributy `deferred_until` a `deferred_text` u *Potřeby větrání*).
 2. Je doma někdo z osob místnosti? (atribut `occupied` u *Potřeby větrání*)
 3. Není noční klid (výchozí 22:00–07:00)?
 4. Nepřipomínala se místnost před méně než 120 minutami, nebo není odložená (`snoozed_until`)?
@@ -57,6 +57,18 @@ Telefon ukazuje jen první řádky notifikace, dokud na ni neklepneš nebo ji dl
 ## Notifikace k otevřenému oknu přišly v noci
 
 *Vyvětráno* a *Okno je otevřené moc dlouho* noční klid nezadržuje: okno nechané otevřené přes noc se nemá zapomenout. Když je nechceš, vypni je v *Které notifikace posílat*.
+
+## Větrání čeká na lepší počasí
+
+Atribut `deferred_text` u *Potřeby větrání* říká, do kdy a proč, např. *Počká do 14:00: venku bude sušeji (−1.7 g/m³)*. Naléhavé větrání nikdy nečeká. Chceš-li větrat vždy hned, nastav *Čekat na lepší počasí nejvýš* na 0. Když nečeká nikdy, podívej se na atribut `forecast` senzoru *Venkovní absolutní vlhkost*:
+
+| `forecast` | Význam |
+|---|---|
+| `ok` | Používá se hodinová předpověď s vlhkostí |
+| `no_humidity` | Předpověď nemá vlhkost: počítá se jen s teplejším a chladnějším vzduchem a deštěm |
+| `not_supported` | Entita počasí nemá hodinovou předpověď (některé služby mají jen denní) |
+| `unavailable` | Entita počasí nebo její předpověď teď není dostupná |
+| `off` | Bez entity počasí, nebo je *Čekat na lepší počasí nejvýš* 0 |
 
 ## Nahlášení problému
 
