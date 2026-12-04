@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-04
+
+### Fixed
+- **A room without windows counted one airing several times.** When the windows of several of its neighbours were open at the same time, *Airings today* of the room (e.g. a hallway) went up once for every window and the minutes were added up. Airings of the neighbours that overlap in time now count as one airing, and only the minutes not counted yet are added.
+
 ## [0.5.0] - 2026-12-04
 
 ### Added

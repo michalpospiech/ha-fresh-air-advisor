@@ -123,6 +123,8 @@ class RoomRuntime:
     history: deque[tuple[datetime, float, float]] = field(default_factory=lambda: deque(maxlen=120))
     _rate_anchor: tuple[datetime, float] | None = None
     _auto_detect_cooldown: datetime | None = None
+    # last airing counted through neighbouring rooms (rooms without own windows)
+    _shared: tuple[datetime, datetime] | None = None
 
     # ---- persistence ---------------------------------------------------------
     def as_dict(self) -> dict[str, Any]:
@@ -169,6 +171,21 @@ class RoomRuntime:
             self.day = today
             self.airing_minutes_today = 0.0
             self.airings_today = 0
+
+    def count_shared_airing(self, start: datetime, end: datetime) -> None:
+        """An airing through a neighbouring room (this room has no windows of its own).
+
+        Airings of several neighbours that overlap in time (all windows open at once) are one
+        airing: only the minutes not counted yet are added, and the count stays the same."""
+        shared = self._shared
+        if shared is not None and start <= shared[1]:
+            if end > shared[1]:
+                self.airing_minutes_today += (end - shared[1]).total_seconds() / 60.0
+                self._shared = (shared[0], end)
+                self.last_airing_minutes = round((end - shared[0]).total_seconds() / 60.0, 1)
+            return
+        self._shared = (start, end)
+        self.count_airing((end - start).total_seconds() / 60.0, add_minutes=True)
 
     def count_airing(self, minutes: float, *, add_minutes: bool) -> None:
         """Record one airing in the daily statistics."""
