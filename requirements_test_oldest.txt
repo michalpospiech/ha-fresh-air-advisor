@@ -1,0 +1,4 @@
+# Tests against the oldest Home Assistant this integration supports
+# ("homeassistant" in hacs.json). Python 3.13.
+pytest-homeassistant-custom-component==0.13.277  # homeassistant==2025.9.0
+pycares<5  # aiodns shipped with Home Assistant 2025.9 does not work with pycares 5

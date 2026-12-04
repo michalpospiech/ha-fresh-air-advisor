@@ -45,6 +45,17 @@ OPTIONS = {
 }
 
 
+def _serialize(schema):
+    """Serialize a form schema the way Home Assistant sends it to the frontend."""
+    from homeassistant.helpers import config_validation as cv
+
+    try:  # Home Assistant 2026.x replaced voluptuous-serialize with probatio
+        from probatio import to_field_list
+    except ImportError:
+        from voluptuous_serialize import convert as to_field_list
+    return to_field_list(schema, custom_serializer=cv.custom_serializer)
+
+
 def _set_climate(hass: HomeAssistant, rh_in: float = 68, t_in: float = 22, t_out: float = -2) -> None:
     hass.states.async_set("sensor.out_t", str(t_out), {"unit_of_measurement": "°C"})
     hass.states.async_set("sensor.out_h", "90", {"unit_of_measurement": "%"})
@@ -364,13 +375,11 @@ async def test_unload(hass: HomeAssistant, entry: MockConfigEntry) -> None:
 
 
 async def test_forms_serialize_for_frontend(hass: HomeAssistant, entry: MockConfigEntry) -> None:
-    import voluptuous_serialize
-    from homeassistant.helpers import config_validation as cv
 
     async_mock_service(hass, "notify", "family")
     await _setup(hass, entry)
     result = await hass.config_entries.options.async_init(entry.entry_id)
-    serialized = voluptuous_serialize.convert(result["data_schema"], custom_serializer=cv.custom_serializer)
+    serialized = _serialize(result["data_schema"])
     names = [field["name"] for field in serialized]
     assert names == ["sources", "presence", "notifications", "ai", "tuning"]
     notify = next(f for f in serialized if f["name"] == "notifications")
@@ -380,7 +389,7 @@ async def test_forms_serialize_for_frontend(hass: HomeAssistant, entry: MockConf
         (entry.entry_id, SUBENTRY_ROOM),
         context={"source": config_entries.SOURCE_RECONFIGURE, "subentry_id": next(iter(entry.subentries))},
     )
-    serialized = voluptuous_serialize.convert(result["data_schema"], custom_serializer=cv.custom_serializer)
+    serialized = _serialize(result["data_schema"])
     assert serialized[0]["default"] == "Ložnice"
 
 
@@ -668,10 +677,8 @@ async def test_aired_via_options_in_room_form(hass: HomeAssistant) -> None:
         (entry.entry_id, SUBENTRY_ROOM),
         context={"source": config_entries.SOURCE_RECONFIGURE, "subentry_id": "hall"},
     )
-    import voluptuous_serialize
-    from homeassistant.helpers import config_validation as cv
 
-    fields = voluptuous_serialize.convert(result["data_schema"], custom_serializer=cv.custom_serializer)
+    fields = _serialize(result["data_schema"])
     via = next(f for f in fields if f["name"] == "aired_via")
     assert via["selector"]["select"]["options"] == [{"value": "bedroom", "label": "Ložnice"}]
     assert via["description"]["suggested_value"] == ["bedroom"]

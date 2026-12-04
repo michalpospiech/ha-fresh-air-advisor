@@ -1,0 +1,19 @@
+# Weekly pull requests for new versions of the GitHub Actions used in .github/workflows.
+# Python test dependencies are not pinned (requirements_test.txt follows the latest
+# Home Assistant on every run), except the oldest supported version, which is pinned on
+# purpose - so pip is not watched.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    labels:
+      - dependencies
+      - skip-changelog
+    commit-message:
+      prefix: "CI"
+    groups:
+      actions:
+        patterns: ["*"]

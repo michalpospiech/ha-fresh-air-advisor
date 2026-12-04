@@ -10,3 +10,17 @@ line-length = 110
 # Same rules as CI (.github/workflows/ci.yml), so the editor reports what CI reports.
 select = ["E", "F", "W", "I", "B", "UP"]
 ignore = ["E501"]
+
+[tool.mutmut]
+# Mutation tests (.github/workflows/mutation.yml): mutmut changes the pure model
+# (physics, learning) one small edit at a time and checks that some test fails.
+source_paths = ["custom_components/fresh_air_advisor/"]
+only_mutate = [
+    "custom_components/fresh_air_advisor/physics.py",
+    "custom_components/fresh_air_advisor/learning.py",
+]
+pytest_add_cli_args_test_selection = [
+    "tests/test_physics.py",
+    "tests/test_learning.py",
+    "tests/test_model_snapshot.py",
+]

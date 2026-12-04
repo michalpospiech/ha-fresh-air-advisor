@@ -1,0 +1,56 @@
+# Mutation tests (mutmut) of the pure model: physics.py and learning.py.
+#
+# mutmut makes small changes to the code one at a time (">=" to ">", "0.5" to "1.5",
+# "and" to "or", ...) and runs the tests for each. A change no test notices
+# ("surviving mutant") is a spot the tests do not really check. The job summary lists
+# the survivors with their diffs; the job fails when fewer than MINIMUM_SCORE % of the
+# mutants are killed. Configuration: [tool.mutmut] in pyproject.toml.
+#
+# Weekly and by hand on master, and on pull requests that change the model. On pull
+# requests it is informative - it is not a required check.
+
+name: Mutation tests
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - custom_components/fresh_air_advisor/physics.py
+      - custom_components/fresh_air_advisor/learning.py
+      - custom_components/fresh_air_advisor/const.py
+      - tests/test_physics.py
+      - tests/test_learning.py
+      - tests/test_model_snapshot.py
+      - tests/__snapshots__/test_model_snapshot.ambr
+      - pyproject.toml
+  schedule:
+    - cron: "43 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MINIMUM_SCORE: 95
+
+jobs:
+  mutmut:
+    name: Mutation tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements_test.txt
+      - run: pip install -r requirements_test.txt mutmut
+      - run: mutmut run --max-children 4
+      - name: Summary
+        if: ${{ !cancelled() }}
+        run: python .github/scripts/mutation_summary.py "${MINIMUM_SCORE}"

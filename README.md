@@ -150,10 +150,15 @@ Releases are published on GitHub; the Marketplace (or HACS) picks them up and Ho
 ## Development
 
 ```bash
-pip install -r requirements_test.txt ruff
+pip install -r requirements_test.txt ruff    # Python 3.14, the latest Home Assistant
 ruff check custom_components tests .github/scripts --select E,F,W,I,B,UP --ignore E501
+ruff format --check custom_components tests .github/scripts
 pytest
 ```
+
+The tests also check that every translation has the same keys and placeholders as `strings.json`, that every link and heading anchor in the documentation works and that `docs/en` and `docs/cs` have the same chapters and headings. `tests/test_model_snapshot.py` pins the exact numbers of the model; after an intended change of `physics.py` or `learning.py`, review the diff and run `pytest tests/test_model_snapshot.py --snapshot-update`.
+
+**Pull requests** run the same checks in CI on the oldest supported (2025.9, `requirements_test_oldest.txt`) and the latest Home Assistant, plus a check that a change of the integration has a `CHANGELOG.md` entry (the maintainer can add the `skip-changelog` label) and that a new version is higher than the last release. A change of the model also runs **mutation tests** ([mutmut](https://github.com/boxed/mutmut)): small changes of the code that the tests must notice. Locally: `pip install mutmut && mutmut run && mutmut results`.
 
 **Releasing:** bump `version` in `custom_components/fresh_air_advisor/manifest.json` and move `[Unreleased]` in `CHANGELOG.md` to a new `## [X.Y.Z] - YYYY-MM-DD` section in the same commit. After the checks pass on `master`, CI tags `X.Y.Z` (no `v` prefix), builds `fresh_air_advisor.zip` and publishes the GitHub Release with that changelog section. A lower version than the latest tag fails the build.
 
