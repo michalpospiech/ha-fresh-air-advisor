@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-## [0.6.0b2] - 2026-12-04
+## [0.6.0] - 2026-12-07
 
 ### Added
 - **Air out before you leave.** From the recorder history of the *People* (last 10 days, read at start and every night) the integration learns when the household usually leaves (everyone away for at least 2 hours) and comes back, separately for workdays and other days; a routine needs at least 3 days and 60 % of the days of that kind within ±30 minutes. *Remind before the usual departure* (60 min by default, 0 = off) before today's usual departure, rooms are recommended when stale air would be due before leaving, humidity before the usual return, or the room would wait for better weather past the departure. New notification kind *Air out before you leave* (on for existing installations that send *Time to air out*), new *Workday sensor* option, new *Usual departure* sensor, and the attributes `before_leaving`, `leaving_at`, `back_at` on *Airing need* (also in the event payload).
@@ -18,22 +18,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Open on tap**: a Home Assistant page (e.g. your ventilation dashboard) that tapping a phone notification opens.
 - Optional **Maximum messages per hour per recipient** (0 = no limit). *Window open too long* is never held back.
 - The event `fresh_air_advisor_recommendation` has the new field `also_rooms`.
-
-### Changed
-- Rooms in a reminder are listed by need, the most needed first, so the most important one stays visible when the phone shortens the message. Each line is shorter ("Kitchen: 8 min (high humidity)"); "windows wide open" moved to the last line.
-
-### Fixed
-- Everything fixed in [0.5.1](#051---2026-12-04): a room without windows counted one airing several times.
-
-## [0.6.0b1] - 2026-12-04
-
-### Added
 - **Learning status** sensor for every room (diagnostic): *Learning*, *Learned* or *Not learning* (no window sensor). Attributes show how many airings were used for the humidity exchange and the cooling time, the progress, and how the last airing was used - or why not: the window was already open at a restart, open for less than 3 or more than 60 minutes, inside and outside too similar, or no clear change measured.
 - Option **Postpone non-urgent airing during quiet hours** (on by default, in *Notifications*).
 - **Detailed documentation** in English and Czech in `docs/`: getting started, every setting, how the integration decides, learning, notifications, entities, services and events, troubleshooting.
 
 ### Changed
+- Rooms in a reminder are listed by need, the most needed first, so the most important one stays visible when the phone shortens the message. Each line is shorter ("Kitchen: 8 min (high humidity)"); "windows wide open" moved to the last line.
 - **Quiet hours now also postpone the recommendation itself**, not only the notification. During quiet hours a room is not marked for airing unless it is urgent (surface humidity close to the mould limit, or humidity at least 10 % above *High humidity*), and *Next airing* shows the end of the quiet hours. The *Airing need* sensor has the new attributes `deferred_until` and `deferred_reason`. Turn the option off to get the previous behaviour.
+
+### Fixed
+- Everything fixed in [0.5.1](https://github.com/michalpospiech/ha-fresh-air-advisor/releases/tag/0.5.1): a room without windows counted one airing several times.
 
 ## [0.5.1] - 2026-12-04
 
