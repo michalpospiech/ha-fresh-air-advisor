@@ -12,11 +12,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Motorized windows.** *Windows and doors* of a room also accept `cover` entities (motorized windows, roof windows). A cover counts as open in every state but `closed`, so also while opening or closing; unknown and unavailable count as closed. Learning, statistics and the open-window notifications work as with a window contact.
 - **It's raining.** A new notification kind: when it starts to rain (weather entity or rain sensor) while windows are open, one message lists the rooms with an open window. Only windows that are open when the rain starts, at most once an hour, not after a restart in the rain, also during the quiet hours and never held back by the hourly limit. When none of the room's people is home, all of them get it. On for existing installations that send *Window open too long*. New event `fresh_air_advisor_rain` with `rooms: [{room, open_minutes}]`, fired even when the notification is off - e.g. to close motorized windows.
 - **Minimum drier outside air** in *Fine tuning* (0.5 g/m³ by default, 0.1–3): how much less water the outdoor air must hold for airing to count as drying. Before, the 0.5 g/m³ were fixed.
-
 - **Sources and assumptions**, a new chapter of the documentation (English and Czech): which formulas and defaults rest on standards and guidelines (Magnus formula per WMO, mould limit and fRsi per EN ISO 13788 / DIN 4108-2, CO₂ guide values of the German Environment Agency and EN 16798-1, shock ventilation times, the single-zone decay model of ISO 12569) and which are the integration's own choices.
 
 ### Changed
 - **Several thermostats in a room** (e.g. a radiator and an air conditioner). The room is heated when any of them heats; unavailable ones are left out. Rooms with one thermostat are migrated automatically.
+
+### Fixed
+- Home Assistant 2026.8 and later warned that the rooms link to the whole-house device with the deprecated `via_device` (it stops working in 2027.8). They now use `via_device_id`; older Home Assistant versions keep `via_device`.
 
 ## [0.6.0] - 2026-12-07
 

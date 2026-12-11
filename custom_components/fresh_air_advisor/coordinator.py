@@ -238,6 +238,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         self._forecast_status = FORECAST_OFF
         self._forecast_fetched: datetime | None = None
         self._raining = False
+        self.hub_device_id: str | None = None  # the whole-house device, set by async_setup_entry
         self._rain_known = False  # False until the first update: no "started to rain" after a restart
         self._rain_alerted_at: datetime | None = None
         self._waits: dict[str, _WeatherWait] = {}

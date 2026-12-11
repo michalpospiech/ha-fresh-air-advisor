@@ -9,6 +9,21 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .const import CONF_AREA, DOMAIN
 from .coordinator import RoomResult, VentilationCoordinator
 
+# Home Assistant 2026.8+ links a device to its parent by the parent's device id (`via_device_id`);
+# `via_device` (identifiers) is deprecated there and goes away in 2027.8. Older versions only know
+# `via_device`.
+_VIA_DEVICE_ID = "via_device_id" in DeviceInfo.__optional_keys__
+
+
+def hub_device_info(entry_id: str, title: str) -> DeviceInfo:
+    """The whole-house device that the rooms hang under."""
+    return DeviceInfo(
+        identifiers={(DOMAIN, entry_id)},
+        name=title,
+        manufacturer="Fresh Air Advisor",
+        entry_type=DeviceEntryType.SERVICE,
+    )
+
 
 class AdvisorEntity(CoordinatorEntity[VentilationCoordinator]):
     """Entity of the whole-house device."""
@@ -20,12 +35,7 @@ class AdvisorEntity(CoordinatorEntity[VentilationCoordinator]):
         entry = coordinator.config_entry
         self._attr_translation_key = key
         self._attr_unique_id = f"{entry.entry_id}_{key}"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.entry_id)},
-            name=entry.title,
-            manufacturer="Fresh Air Advisor",
-            entry_type=DeviceEntryType.SERVICE,
-        )
+        self._attr_device_info = hub_device_info(entry.entry_id, entry.title)
 
 
 class RoomEntity(CoordinatorEntity[VentilationCoordinator]):
@@ -50,9 +60,12 @@ class RoomEntity(CoordinatorEntity[VentilationCoordinator]):
             manufacturer="Fresh Air Advisor",
             model="Room",
             suggested_area=area_name,
-            via_device=(DOMAIN, entry.entry_id),
             entry_type=DeviceEntryType.SERVICE,
         )
+        if _VIA_DEVICE_ID and coordinator.hub_device_id:
+            self._attr_device_info["via_device_id"] = coordinator.hub_device_id
+        else:
+            self._attr_device_info["via_device"] = (DOMAIN, entry.entry_id)
 
     @property
     def room(self) -> RoomResult | None:

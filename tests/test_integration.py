@@ -1191,3 +1191,17 @@ async def test_usual_departure_without_recorder(hass: HomeAssistant, entry: Mock
     hass.config_entries.async_update_entry(entry, options=entry.options | {"leave_lead_minutes": 0})
     await hass.async_block_till_done()
     assert hass.states.get("sensor.vetrani_usual_departure").attributes["status"] == "off"
+
+
+async def test_rooms_hang_under_the_house_device(
+    hass: HomeAssistant, entry: MockConfigEntry, caplog: pytest.LogCaptureFixture
+) -> None:
+    await _setup(hass, entry)
+    devices = dr.async_get(hass)
+    house = devices.async_get(entry.runtime_data.hub_device_id)
+    assert house is not None
+    assert (DOMAIN, entry.entry_id) in house.identifiers
+    rooms = [d for d in dr.async_entries_for_config_entry(devices, entry.entry_id) if d.id != house.id]
+    assert rooms
+    assert all(room.via_device_id == house.id for room in rooms)
+    assert "via_device" not in caplog.text
