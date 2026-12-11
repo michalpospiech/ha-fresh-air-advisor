@@ -17,10 +17,10 @@ Wystarczą czujniki temperatury i wilgotności, które już masz. Czujniki CO₂
 - 🚪 **Zanim wyjdziesz.** Z historii obecności uczy się, kiedy zwykle wychodzicie i wracacie, i godzinę przed wyjściem przypomina o wywietrzeniu pomieszczeń, które by tego potrzebowały, gdy nikogo nie będzie w domu.
 - 🏠 **Obecność.** Wybierasz osoby, które się liczą. Przypomnienia trafiają tylko na telefony osób w domu, a zużyte powietrze narasta tylko wtedy, gdy ktoś jest w domu. Pomieszczenie może mieć własne osoby, np. jedno piętro lub gospodarstwo domowe.
 - 🎓 **Uczy się.** Z każdego otwarcia okna uczy się, jak szybko w pomieszczeniu wymienia się powietrze i jak szybko ono stygnie. Śledzi też, jak szybko przybywa wilgoci. Na tej podstawie liczy czas wietrzenia i prognozę kolejnego wietrzenia.
-- 🪟 **Przy otwartym oknie.** Powiadomienie *Wywietrzone*, gdy okno osiągnie zalecany czas, i przypomnienie *Zamknij okno*, gdy zimą zostanie otwarte znacznie dłużej. Gdy nikogo nie ma w domu, dostają je wszystkie osoby pomieszczenia.
+- 🪟 **Przy otwartym oknie.** Powiadomienie *Wywietrzone*, gdy okno osiągnie zalecany czas, i przypomnienie *Zamknij okno*, gdy zimą zostanie otwarte znacznie dłużej. Gdy nikogo nie ma w domu, dostają je wszystkie osoby pomieszczenia. Gdy zacznie padać, przypomni, gdzie jest otwarte okno. Jako czujnik okna posłuży też okno z napędem (`cover`).
 - 📊 **Statystyki.** Czas i liczba wietrzeń dziś dla każdego pomieszczenia, z długoterminową historią w HA.
 - 🤖 **Opcjonalnie AI.** Wybierz dowolną encję [AI Task](https://www.home-assistant.io/integrations/ai_task/) (OpenAI, Google, Ollama…), a ona napisze treść powiadomienia. Decyzja i liczby zawsze pochodzą z wbudowanego modelu.
-- 📱 **Powiadomienia według Twojego wyboru** (czas wywietrzyć / wywietrzone / zamknij okno), z przyciskami *Zrobione* i *Odłóż o 1 h*, ciszą nocną, odstępem przypomnień i przełącznikiem.
+- 📱 **Powiadomienia według Twojego wyboru** (czas wywietrzyć / wywietrzone / zamknij okno / pada deszcz), z przyciskami *Zrobione* i *Odłóż o 1 h*, ciszą nocną, odstępem przypomnień i przełącznikiem.
 
 Jeśli Fresh Air Advisor ci pomaga, możesz wesprzeć jego dalszy rozwój:
 

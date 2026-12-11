@@ -55,8 +55,10 @@ def surface_relative_humidity(t_in: float, rh_in: float, t_out: float, f_rsi: fl
 def base_duration_minutes(t_out: float) -> float:
     """Rule-of-thumb shock-ventilation time (wide open window) by outdoor temperature.
 
-    Based on common recommendations derived from DIN 1946-6 practice:
-    the colder it is outside, the faster the air exchanges (stack effect).
+    The widely published recommendation by month (e.g. leaflet ES.05 of the Verband Fenster +
+    Fassade: 4-6 min in December-February ... 25-30 min in summer), mapped to typical outdoor
+    temperatures: the colder it is outside, the faster the air exchanges (stack effect).
+    See docs/en/sources.md.
     """
     table = (
         (-5.0, 4.0),
@@ -133,6 +135,8 @@ class Settings:
     comfort_max: float = 25.0
     cooling_enabled: bool = True
     need_threshold: float = 70.0
+    # outdoor air must hold at least this much less water (g/m³) for airing to dry the room
+    min_ah_diff: float = 0.5
     # learned or default time constants (minutes)
     tau_humidity: float = 6.0
     tau_temperature: float = 60.0
@@ -175,7 +179,7 @@ def evaluate(room: RoomInput, s: Settings) -> Advice:
     reasons: list[str] = []
 
     # Ventilation only dries the room when outdoor air holds clearly less water.
-    effective = ah_out < ah_in - 0.5
+    effective = ah_out < ah_in - s.min_ah_diff
 
     # 1) humidity: 0 at target, 70 at "high", 100 well above
     humidity_score = 0.0

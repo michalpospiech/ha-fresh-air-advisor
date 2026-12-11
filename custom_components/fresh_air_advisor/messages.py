@@ -94,6 +94,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "close_body": "{room}: okno je otevřené {open} min (stačilo {rec} min). Venku {t} °C.",
         "enough_title": "Vyvětráno ✅",
         "enough_body": "{room}: okno je otevřené {open} min, to stačí. Můžeš zavřít.",
+        "rain_title": "Prší, zavři okno 🌧️",
+        "rain_body": "{room}: okno je otevřené {open} min.",
         "done": "Vyvětráno",
         "snooze": "Odložit 1 h",
         "ai_language": "in Czech",
@@ -116,6 +118,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "close_body": "{room}: okno je otvorené {open} min (stačilo {rec} min). Vonku {t} °C.",
         "enough_title": "Vyvetrané ✅",
         "enough_body": "{room}: okno je otvorené {open} min, to stačí. Môžeš zatvoriť.",
+        "rain_title": "Prší, zatvor okno 🌧️",
+        "rain_body": "{room}: okno je otvorené {open} min.",
         "done": "Vyvetrané",
         "snooze": "Odložiť 1 h",
         "ai_language": "in Slovak",
@@ -138,6 +142,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "close_body": "{room}: okno jest otwarte od {open} min (wystarczyło {rec} min). Na zewnątrz {t} °C.",
         "enough_title": "Wywietrzone ✅",
         "enough_body": "{room}: okno jest otwarte od {open} min, to wystarczy. Możesz zamknąć.",
+        "rain_title": "Pada deszcz, zamknij okno 🌧️",
+        "rain_body": "{room}: okno jest otwarte od {open} min.",
         "done": "Zrobione",
         "snooze": "Odłóż o 1 h",
         "ai_language": "in Polish",
@@ -160,6 +166,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "close_body": "{room}: Das Fenster ist seit {open} min offen (empfohlen {rec} min). Draußen {t} °C.",
         "enough_title": "Genug gelüftet ✅",
         "enough_body": "{room}: Das Fenster ist seit {open} min offen, das reicht. Du kannst es schließen.",
+        "rain_title": "Es regnet, Fenster schließen 🌧️",
+        "rain_body": "{room}: Das Fenster ist seit {open} min offen.",
         "done": "Erledigt",
         "snooze": "1 h später",
         "ai_language": "in German",
@@ -182,6 +190,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "close_body": "{room}: az ablak {open} perce van nyitva (elég lett volna {rec} perc). Kint {t} °C van.",
         "enough_title": "Kiszellőztetve ✅",
         "enough_body": "{room}: az ablak {open} perce van nyitva, ez elég. Becsukhatod.",
+        "rain_title": "Esik az eső, csukd be az ablakot 🌧️",
+        "rain_body": "{room}: az ablak {open} perce van nyitva.",
         "done": "Kész",
         "snooze": "Halasztás 1 órára",
         "ai_language": "in Hungarian",
@@ -204,6 +214,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "close_body": "{room}: la finestra è aperta da {open} min (ne bastavano {rec}). Fuori {t} °C.",
         "enough_title": "Arieggiato ✅",
         "enough_body": "{room}: la finestra è aperta da {open} min, basta così. Puoi chiuderla.",
+        "rain_title": "Piove, chiudi la finestra 🌧️",
+        "rain_body": "{room}: la finestra è aperta da {open} min.",
         "done": "Fatto",
         "snooze": "Rimanda di 1 h",
         "ai_language": "in Italian",
@@ -226,6 +238,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "close_body": "{room}: window open for {open} min (recommended {rec} min). Outside {t} °C.",
         "enough_title": "Aired enough ✅",
         "enough_body": "{room}: the window has been open for {open} min, that's enough. You can close it.",
+        "rain_title": "It's raining, close the window 🌧️",
+        "rain_body": "{room}: window open for {open} min.",
         "done": "Done",
         "snooze": "Snooze 1 h",
         "ai_language": "in English",
@@ -311,6 +325,11 @@ def build_close_message(room: dict[str, Any], t_out: float | None, lang: str) ->
     return t["close_title"], t["close_body"].format(
         room=room["room"], open=room["open_minutes"], rec=room["recommended_minutes"], t=_fmt(t_out, 1)
     )
+
+
+def build_rain_message(room: dict[str, Any], lang: str) -> tuple[str, str]:
+    t = TEXTS.get(lang, TEXTS["en"])
+    return t["rain_title"], t["rain_body"].format(room=room["room"], open=room["open_minutes"])
 
 
 def build_aired_enough_message(room: dict[str, Any], t_out: float | None, lang: str) -> tuple[str, str]:

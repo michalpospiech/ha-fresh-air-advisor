@@ -17,10 +17,10 @@ Stačí čidla teploty a vlhkosti, která už máš. CO₂ čidla a okenní kont
 - 🚪 **Než odejdeš.** Z historie přítomnosti se naučí, kdy obvykle odcházíte a vracíte se, a hodinu před odchodem připomene vyvětrat místnosti, které by to potřebovaly, zatímco nikdo nebude doma.
 - 🏠 **Přítomnost.** Vybereš osoby, na kterých záleží. Výzvy chodí jen na telefony těch, kdo jsou doma, a vydýchaný vzduch se počítá jen když je někdo doma. Místnost může mít vlastní osoby, např. jedno patro nebo domácnost.
 - 🎓 **Učí se.** Z každého otevření okna se naučí, jak rychle se v dané místnosti vymění vzduch a jak rychle chladne. Sleduje i to, jak rychle přibývá vlhkost. Podle toho počítá dobu větrání a předpověď dalšího větrání.
-- 🪟 **Při otevřeném okně.** Upozornění *Vyvětráno*, když okno dosáhne doporučené doby, a připomínka *Zavři okno*, když zůstane v zimě otevřené mnohem déle. Když není nikdo doma, dostanou ji všichni z místnosti.
+- 🪟 **Při otevřeném okně.** Upozornění *Vyvětráno*, když okno dosáhne doporučené doby, a připomínka *Zavři okno*, když zůstane v zimě otevřené mnohem déle. Když není nikdo doma, dostanou ji všichni z místnosti. Když začne pršet, připomene, kde je otevřeno. Jako okenní čidlo poslouží i okno na motor (`cover`).
 - 📊 **Statistiky.** Doba a počet větrání dnes pro každou místnost, s dlouhodobou historií v HA.
 - 🤖 **Volitelně AI.** Vybereš libovolnou entitu [AI Task](https://www.home-assistant.io/integrations/ai_task/) (OpenAI, Google, Ollama…) a ta napíše text notifikace. Rozhodnutí a čísla vždy počítá vestavěný model.
-- 📱 **Notifikace podle tvého výběru** (čas vyvětrat / vyvětráno / zavři okno), s tlačítky *Vyvětráno* a *Odložit 1 h*, nočním klidem, rozestupem připomínek a vypínačem.
+- 📱 **Notifikace podle tvého výběru** (čas vyvětrat / vyvětráno / zavři okno / prší), s tlačítky *Vyvětráno* a *Odložit 1 h*, nočním klidem, rozestupem připomínek a vypínačem.
 
 Pokud ti Fresh Air Advisor pomáhá, můžeš podpořit jeho další vývoj:
 
@@ -76,4 +76,4 @@ Tipy: piš krátce, notifikace se čtou na zamčené obrazovce. Tykej, stejně j
 
 Nové verze vychází jako GitHub Releases; Marketplace (nebo HACS) je najde a HA je nabídne v *Nastavení → Aktualizace*. Testovací verze (`b`/`rc`) dostaneš jen se zapnutým přepínačem *Pre-release*. Přehled změn je v [CHANGELOG.md](CHANGELOG.md).
 
-**Podrobná dokumentace** (jak rozhoduje, učení, notifikace, všechna nastavení, entity, služby, události a řešení problémů) je v [docs/cs](docs/cs/README.md).
+**Podrobná dokumentace** (jak rozhoduje, učení, notifikace, všechna nastavení, entity, služby, události, řešení problémů a zdroje vzorců) je v [docs/cs](docs/cs/README.md).

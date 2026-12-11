@@ -17,10 +17,10 @@ Es genügen die Temperatur- und Feuchtesensoren, die du schon hast. CO₂-Sensor
 - 🚪 **Bevor du gehst.** Aus dem Anwesenheitsverlauf lernt er, wann ihr üblicherweise geht und zurückkommt, und erinnert eine Stunde vorher daran, Räume zu lüften, die es bräuchten, solange niemand zu Hause ist.
 - 🏠 **Anwesenheit.** Du wählst die Personen, auf die es ankommt. Erinnerungen gehen nur an die Telefone der Anwesenden, und verbrauchte Luft zählt nur, solange jemand zu Hause ist. Ein Raum kann eigene Personen haben, z. B. ein Stockwerk oder Haushalt.
 - 🎓 **Lernt dazu.** Aus jeder Fensteröffnung lernt er, wie schnell der Raum die Luft austauscht und abkühlt. Er verfolgt auch, wie schnell die Feuchte steigt, und berechnet danach Lüftungsdauer und nächstes Lüften.
-- 🪟 **Bei offenem Fenster.** Hinweis *Genug gelüftet*, wenn das Fenster die empfohlene Zeit erreicht, und Erinnerung *Fenster schließen*, wenn es im Winter deutlich länger offen bleibt. Ist niemand zu Hause, bekommen sie alle Personen des Raums.
+- 🪟 **Bei offenem Fenster.** Hinweis *Genug gelüftet*, wenn das Fenster die empfohlene Zeit erreicht, und Erinnerung *Fenster schließen*, wenn es im Winter deutlich länger offen bleibt. Ist niemand zu Hause, bekommen sie alle Personen des Raums. Beginnt es zu regnen, sagt er, wo ein Fenster offen ist. Motorisierte Fenster (`cover`) dienen ebenfalls als Fenstersensor.
 - 📊 **Statistik.** Lüftungsdauer und Anzahl der Lüftungen heute für jeden Raum, mit Langzeitverlauf in HA.
 - 🤖 **Optional KI.** Wähle eine beliebige [AI-Task](https://www.home-assistant.io/integrations/ai_task/)-Entität (OpenAI, Google, Ollama…), und sie schreibt den Benachrichtigungstext. Entscheidung und Zahlen kommen immer vom eingebauten Modell.
-- 📱 **Benachrichtigungen nach Wahl** (Zeit zu lüften / genug gelüftet / Fenster schließen), mit den Schaltflächen *Erledigt* und *1 h später*, Ruhezeit, Erinnerungsabstand und Schalter.
+- 📱 **Benachrichtigungen nach Wahl** (Zeit zu lüften / genug gelüftet / Fenster schließen / es regnet), mit den Schaltflächen *Erledigt* und *1 h später*, Ruhezeit, Erinnerungsabstand und Schalter.
 
 Wenn dir Fresh Air Advisor hilft, kannst du seine weitere Entwicklung unterstützen:
 

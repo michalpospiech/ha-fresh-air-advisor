@@ -17,10 +17,10 @@ Elegendők a meglévő hőmérséklet- és páratartalom-érzékelőid. A CO₂-
 - 🚪 **Mielőtt elmész.** A jelenléti előzményekből megtanulja, mikor szoktatok elmenni és hazaérni, és egy órával indulás előtt emlékeztet a helyiségek kiszellőztetésére, amelyeknek szükségük lenne rá, amíg senki sincs otthon.
 - 🏠 **Jelenlét.** Kiválasztod a fontos személyeket. Az emlékeztetők csak az otthon lévők telefonjára mennek, az elhasznált levegő pedig csak akkor gyűlik, ha valaki otthon van. Egy helyiségnek saját személyei is lehetnek, pl. egy emelet vagy háztartás.
 - 🎓 **Tanul.** Minden ablaknyitásból megtanulja, milyen gyorsan cserélődik a levegő és hűl ki a helyiség. Azt is figyeli, milyen gyorsan nő a páratartalom, és ebből számolja a szellőztetési időt és a következő szellőztetést.
-- 🪟 **Nyitott ablaknál.** *Kiszellőztetve* értesítés, amikor az ablak eléri a javasolt időt, és *Csukd be az ablakot* emlékeztető, ha télen jóval tovább nyitva marad. Ha senki sincs otthon, a helyiség minden személye megkapja.
+- 🪟 **Nyitott ablaknál.** *Kiszellőztetve* értesítés, amikor az ablak eléri a javasolt időt, és *Csukd be az ablakot* emlékeztető, ha télen jóval tovább nyitva marad. Ha senki sincs otthon, a helyiség minden személye megkapja. Ha esni kezd, szól, hol van nyitva ablak. Ablakérzékelőként a motoros ablak (`cover`) is használható.
 - 📊 **Statisztika.** Mai szellőztetési idő és szellőztetések száma minden helyiségben, hosszú távú előzményekkel a HA-ban.
 - 🤖 **Opcionális MI.** Válassz bármilyen [AI Task](https://www.home-assistant.io/integrations/ai_task/) entitást (OpenAI, Google, Ollama…), és az írja meg az értesítés szövegét. A döntés és a számok mindig a beépített modelltől származnak.
-- 📱 **Értesítések választás szerint** (ideje szellőztetni / kiszellőztetve / csukd be az ablakot), *Kész* és *Halasztás 1 órára* gombokkal, csendes időszakkal, emlékeztetési szünettel és kapcsolóval.
+- 📱 **Értesítések választás szerint** (ideje szellőztetni / kiszellőztetve / csukd be az ablakot / esik az eső), *Kész* és *Halasztás 1 órára* gombokkal, csendes időszakkal, emlékeztetési szünettel és kapcsolóval.
 
 Ha a Fresh Air Advisor segít, támogathatod a további fejlesztését:
 

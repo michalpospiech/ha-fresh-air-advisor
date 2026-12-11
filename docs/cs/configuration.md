@@ -38,9 +38,9 @@ Nepoužívej entitu, která se přes den zapíná a vypíná (třeba běh kotle)
 | Noční klid od / do | 22:00 / 07:00 | V tuto dobu nechodí výzvy k větrání. Stejný začátek i konec noční klid vypne. |
 | Odložit nenaléhavé větrání během nočního klidu | zapnuto | Během nočního klidu se místnost neoznačí k vyvětrání, pokud nejde o naléhavou potřebu, a *Další větrání* ukáže konec nočního klidu. Viz [Noční klid](how-it-works.md#noční-klid). |
 | Sbírat připomínky po dobu | 3 min (0–30) | Místnosti, které přijdou na řadu během této doby, dorazí v jedné zprávě, místnosti těsně pod prahem se přidají. 0 = poslat hned. Viz [Jedna zpráva místo mnoha](notifications.md#jedna-zpráva-místo-mnoha). |
-| Nejvíc zpráv za hodinu na příjemce | 0 (0–20) | 0 = bez omezení. *Okno je otevřené moc dlouho* se nikdy nezadrží. |
+| Nejvíc zpráv za hodinu na příjemce | 0 (0–20) | 0 = bez omezení. *Okno je otevřené moc dlouho* a *Prší* se nikdy nezadrží. |
 | Kopírovat doporučení do oznámení v Home Assistantu | zapnuto | Celé doporučení se ukáže i pod zvonkem v Home Assistantu, další ho nahradí a zmizí, když už žádná místnost nepotřebuje vyvětrat. |
-| Které notifikace posílat | všechny čtyři | *Čas vyvětrat*, *Vyvětrej, než odejdeš*, *Vyvětráno*, *Okno je otevřené moc dlouho*. Nezaškrtnuté druhy se neposílají, entity a události se ale aktualizují dál. |
+| Které notifikace posílat | všech pět | *Čas vyvětrat*, *Vyvětrej, než odejdeš*, *Vyvětráno*, *Okno je otevřené moc dlouho*, *Prší*. Nezaškrtnuté druhy se neposílají, entity a události se ale aktualizují dál. |
 | Tlačítka v notifikaci | zapnuto | Přidá do notifikací aplikace Companion tlačítka *Vyvětráno* a *Odložit 1 h*. |
 | Po klepnutí otevřít | – | Cesta v Home Assistantu, kterou otevře klepnutí na notifikaci v telefonu, např. `/dashboard-vetrani`. |
 | Jazyk notifikací | jazyk Home Assistantu | Čeština, slovenština, polština, němčina, maďarština, italština nebo angličtina. |
@@ -74,6 +74,7 @@ Generuje se jen text. Rozhodnutí a čísla jsou vždy z vestavěného modelu. K
 | Navrhovat ochlazení větráním | zapnuto | | Zapíná skóre chlazení. |
 | Nejkratší otevření, které se počítá jako větrání | 1 min | 0–15 | Kratší otevření se nepočítá jako větrání a nenuluje čas od posledního větrání. Jeho minuty se ale započítají do *Doby větrání dnes*. |
 | Poznat větrání i bez okenních čidel | zapnuto | | V místnostech bez okenních čidel pozná větrání podle rychlého poklesu teploty a vlhkosti. |
+| Venku sušeji aspoň o | 0,5 g/m³ | 0,1–3 | Větrání se počítá jako vysoušení, jen když venkovní vzduch nese aspoň o tolik méně vody (absolutní vlhkost) než vzduch v místnosti. Pod tím zůstávají skóre vlhkosti a plísně na 0. Vyšší hodnota = kvůli vlhkosti se větrá, jen když to zřetelně pomůže. Viz [Absolutní vlhkost](how-it-works.md#1-absolutní-vlhkost). |
 | Čekat na lepší počasí nejvýš | 3 h | 0–6 | Jak dlouho smí potřebné větrání počkat, když hodinová předpověď entity počasí slibuje sušší vzduch, při topení teplejší vzduch, v horku chladnější vzduch nebo konec deště. Naléhavé větrání nikdy nečeká. 0 čekání vypne. Viz [Čekání na lepší počasí](how-it-works.md#čekání-na-lepší-počasí). |
 
 ## Místnost
@@ -84,8 +85,8 @@ Generuje se jen text. Rozhodnutí a čísla jsou vždy z vestavěného modelu. K
 | Čidlo teploty | ano | |
 | Čidlo vlhkosti | ano | Relativní vlhkost. |
 | Čidlo CO₂ | ne | Nahradí odhad vydýchaného vzduchu podle času. |
-| Okenní / dveřní čidla | ne | Jen venkovní okna a dveře. Jsou potřeba pro učení, pro notifikace při otevřeném okně a pro přesné statistiky. |
-| Termostat | ne | Když je `off`, místnost se nebere jako vytápěná ani v topné sezóně. |
+| Okna a dveře | ne | Jen venkovní okna a dveře: kontakty (`binary_sensor`, otevřeno = `on`) nebo okna na motor (`cover`, otevřené ve všech stavech kromě `closed`, tedy i při otevírání a zavírání). Jsou potřeba pro učení, pro notifikace při otevřeném okně a při dešti a pro přesné statistiky. |
+| Termostaty | ne | Jedna nebo víc entit `climate`, třeba radiátor a klimatizace. Místnost je vytápěná, když je kterýkoli z nich v režimu `heat`, `auto` nebo `heat_cool` (a je topná sezóna); když jsou všechny v jiném režimu, třeba `off` nebo `cool`, není. Nedostupné termostaty se vynechají. |
 | Oblast | ne | Přiřadí zařízení místnosti do oblasti. |
 | Osoby pro tuto místnost | ne | Místnost se bere jako obydlená, jen když je doma některá z nich, a její notifikace jdou jen na jejich telefony. Prázdné = globální osoby. |
 | Větrá se přes místnosti | ne | Jen pro místnosti bez vlastních oken. Viz [Místnosti bez oken](how-it-works.md#místnosti-bez-oken). |

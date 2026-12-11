@@ -51,16 +51,16 @@
             "temperature": "Sensore di temperatura",
             "humidity": "Sensore di umidità",
             "co2": "Sensore di CO₂",
-            "windows": "Sensori di finestre / porte",
-            "climate": "Termostato",
+            "windows": "Finestre e porte",
+            "climate": "Termostati",
             "area": "Area",
             "persons": "Persone di questa stanza",
             "aired_via": "Arieggiata attraverso le stanze"
           },
           "data_description": {
             "co2": "Facoltativo - sostituisce la stima basata sul tempo dall'ultima aerazione.",
-            "windows": "Facoltativi ma consigliati - servono per l'apprendimento e per i promemoria di chiusura della finestra.",
-            "climate": "Facoltativo - quando è spento, la stanza non è considerata riscaldata.",
+            "windows": "Sensori di finestre o porte (binary_sensor) o finestre motorizzate (cover; aperte in ogni stato tranne chiuso). Facoltativi ma consigliati - servono per l'apprendimento e per i promemoria di chiusura della finestra, anche quando piove.",
+            "climate": "Facoltativo - uno o più (ad es. radiatore e condizionatore). La stanza è considerata riscaldata quando uno di essi riscalda; se sono tutti spenti, non è considerata riscaldata.",
             "area": "Facoltativa - assegna il dispositivo della stanza a un'area.",
             "persons": "Facoltativo - ad es. le persone di un piano o di un nucleo familiare. La stanza è considerata abitata solo quando una di loro è in casa, e le sue notifiche vanno solo ai loro telefoni. Vuoto = le persone globali.",
             "aired_via": "Solo per stanze senza finestre proprie, ad es. un corridoio interno. La stanza non riceve mai un proprio promemoria: quando ha bisogno di aria fresca, viene consigliata invece una di queste stanze (con l'invito a lasciare la porta aperta), e l'aerazione di queste stanze vale anche per questa."
@@ -74,16 +74,16 @@
             "temperature": "Sensore di temperatura",
             "humidity": "Sensore di umidità",
             "co2": "Sensore di CO₂",
-            "windows": "Sensori di finestre / porte",
-            "climate": "Termostato",
+            "windows": "Finestre e porte",
+            "climate": "Termostati",
             "area": "Area",
             "persons": "Persone di questa stanza",
             "aired_via": "Arieggiata attraverso le stanze"
           },
           "data_description": {
             "co2": "Facoltativo - sostituisce la stima basata sul tempo dall'ultima aerazione.",
-            "windows": "Facoltativi ma consigliati - servono per l'apprendimento e per i promemoria di chiusura della finestra.",
-            "climate": "Facoltativo - quando è spento, la stanza non è considerata riscaldata.",
+            "windows": "Sensori di finestre o porte (binary_sensor) o finestre motorizzate (cover; aperte in ogni stato tranne chiuso). Facoltativi ma consigliati - servono per l'apprendimento e per i promemoria di chiusura della finestra, anche quando piove.",
+            "climate": "Facoltativo - uno o più (ad es. radiatore e condizionatore). La stanza è considerata riscaldata quando uno di essi riscalda; se sono tutti spenti, non è considerata riscaldata.",
             "area": "Facoltativa - assegna il dispositivo della stanza a un'area.",
             "persons": "Facoltativo - ad es. le persone di un piano o di un nucleo familiare. La stanza è considerata abitata solo quando una di loro è in casa, e le sue notifiche vanno solo ai loro telefoni. Vuoto = le persone globali.",
             "aired_via": "Solo per stanze senza finestre proprie, ad es. un corridoio interno. La stanza non riceve mai un proprio promemoria: quando ha bisogno di aria fresca, viene consigliata invece una di queste stanze (con l'invito a lasciare la porta aperta), e l'aerazione di queste stanze vale anche per questa."
@@ -157,7 +157,7 @@
               "notify_services": "Notificati sempre, ad es. notify.family o un notificatore Telegram. Se non si trova alcun destinatario, viene creata una notifica persistente.",
               "quiet_start": "Nessun promemoria di aerazione durante le ore di silenzio (i promemoria di chiusura della finestra vengono comunque inviati).",
               "quiet_defer": "Durante le ore di silenzio le stanze non vengono segnalate per l'aerazione (salvo vicino al limite della muffa o molto sopra 'Umidità alta'), e 'Prossima aerazione' mostra la fine delle ore di silenzio.",
-              "notify_types": "I tipi non selezionati non vengono inviati; entità ed eventi si aggiornano comunque. 'Arieggiato' arriva quando una finestra aperta raggiunge il tempo consigliato; 'chiudi la finestra' arriva più tardi se è ancora aperta e fuori fa freddo (a tutte le persone della stanza se non c'è nessuno in casa).",
+              "notify_types": "I tipi non selezionati non vengono inviati; entità ed eventi si aggiornano comunque. 'Arieggiato' arriva quando una finestra aperta raggiunge il tempo consigliato; 'chiudi la finestra' arriva più tardi se è ancora aperta e fuori fa freddo (a tutte le persone della stanza se non c'è nessuno in casa). 'Piove' arriva quando inizia a piovere (sensore di pioggia o entità meteo) mentre una finestra è aperta.",
               "notify_batch_minutes": "Quando una stanza va arieggiata, attendi questo tempo perché le stanze che seguono poco dopo arrivino in un unico messaggio. Si aggiungono anche le stanze appena sotto la soglia. 0 = invia subito.",
               "notify_max_per_hour": "0 = nessun limite. I promemoria 'chiudi la finestra' non vengono mai trattenuti.",
               "notify_persistent": "L'elenco completo appare anche sotto la campanella di Home Assistant (il telefono può accorciare un messaggio lungo). Viene sostituito dal successivo e rimosso quando nessuna stanza va arieggiata.",
@@ -195,7 +195,8 @@
               "cooling_enabled": "Suggerisci il raffrescamento gratuito",
               "min_open_minutes": "Apertura più breve che conta come aerazione",
               "auto_detect": "Rileva l'aerazione senza sensori delle finestre",
-              "forecast_max_wait": "Attendi un tempo migliore al massimo"
+              "forecast_max_wait": "Attendi un tempo migliore al massimo",
+              "min_abs_humidity_diff": "Fuori più secco di almeno"
             },
             "data_description": {
               "rh_target": "Umidità che vuoi raggiungere arieggiando.",
@@ -209,7 +210,8 @@
               "comfort_max": "Sopra questo valore il consulente suggerisce il raffrescamento gratuito quando fuori è più fresco.",
               "min_open_minutes": "Le aperture più brevi non vengono conteggiate in 'Aerazioni oggi' e non azzerano il tempo dall'ultima aerazione (i loro minuti contano comunque in 'Tempo di aerazione oggi').",
               "auto_detect": "Riconosce l'aerazione da un rapido calo di temperatura e umidità.",
-              "forecast_max_wait": "Quante ore l'aerazione può attendere quando la previsione oraria dell'entità meteo promette aria più secca, aria più calda con il riscaldamento acceso, aria più fresca nelle giornate calde o la fine della pioggia. L'aerazione urgente non attende mai. 0 = arieggia sempre subito."
+              "forecast_max_wait": "Quante ore l'aerazione può attendere quando la previsione oraria dell'entità meteo promette aria più secca, aria più calda con il riscaldamento acceso, aria più fresca nelle giornate calde o la fine della pioggia. L'aerazione urgente non attende mai. 0 = arieggia sempre subito.",
+              "min_abs_humidity_diff": "L'aerazione conta come asciugatura solo se l'aria esterna contiene almeno questa quantità d'acqua in meno (umidità assoluta) rispetto alla stanza. Valore più alto = per l'umidità si arieggia solo quando aiuta chiaramente."
             }
           }
         }
@@ -395,7 +397,8 @@
         "recommendation": "È ora di arieggiare (quali stanze e per quanto)",
         "before_leaving": "Arieggia prima di uscire",
         "aired_enough": "Arieggiato - puoi chiudere la finestra",
-        "close_window": "Finestra aperta troppo a lungo - chiudila"
+        "close_window": "Finestra aperta troppo a lungo - chiudila",
+        "rain": "Piove - chiudi la finestra"
       }
     },
     "rain_sensor_mode": {

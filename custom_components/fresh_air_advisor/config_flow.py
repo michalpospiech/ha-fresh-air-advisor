@@ -39,6 +39,7 @@ from .const import (
     CONF_MAX_DURATION,
     CONF_MAX_DURATION_HEATING,
     CONF_MAX_TEMP_DROP,
+    CONF_MIN_AH_DIFF,
     CONF_MIN_DURATION,
     CONF_MIN_OPEN,
     CONF_NEED_THRESHOLD,
@@ -73,7 +74,7 @@ from .const import (
     SUBENTRY_ROOM,
 )
 from .messages import LANGUAGES
-from .rooms import room_labels
+from .rooms import as_list, room_labels
 
 SECTION_SOURCES = "sources"
 SECTION_PRESENCE = "presence"
@@ -204,6 +205,7 @@ def _tuning_schema() -> vol.Schema:
             vol.Required(CONF_MIN_OPEN): _number(0, 15, 0.5, "min"),
             vol.Required(CONF_AUTO_DETECT): selector.BooleanSelector(),
             vol.Required(CONF_FORECAST_WAIT): _number(0, 6, 0.5, "h"),
+            vol.Required(CONF_MIN_AH_DIFF): _number(0.1, 3, 0.1, "g/m³"),
         }
     )
 
@@ -261,7 +263,7 @@ class VentilationAdvisorConfigFlow(ConfigFlow, domain=DOMAIN):
     """Main config flow."""
 
     VERSION = 1
-    MINOR_VERSION = 2
+    MINOR_VERSION = 3
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
@@ -330,10 +332,10 @@ def _room_schema(values: dict[str, Any], other_rooms: dict[str, str]) -> vol.Sch
             vol.Required(CONF_HUMIDITY): _sensor("humidity"),
             vol.Optional(CONF_CO2): _sensor("carbon_dioxide"),
             vol.Optional(CONF_WINDOWS): selector.EntitySelector(
-                selector.EntitySelectorConfig(domain="binary_sensor", multiple=True)
+                selector.EntitySelectorConfig(domain=["binary_sensor", "cover"], multiple=True)
             ),
             vol.Optional(CONF_CLIMATE): selector.EntitySelector(
-                selector.EntitySelectorConfig(domain="climate")
+                selector.EntitySelectorConfig(domain="climate", multiple=True)
             ),
             vol.Optional(CONF_PERSONS): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="person", multiple=True)
@@ -363,7 +365,12 @@ class RoomSubentryFlow(ConfigSubentryFlow):
         if user_input is not None:
             name = user_input.pop(CONF_NAME)
             return self.async_update_and_abort(self._get_entry(), subentry, title=name, data=user_input)
-        values = {**subentry.data, CONF_NAME: subentry.title}
+        # rooms from <= 0.6 have a single thermostat
+        values = {
+            **subentry.data,
+            CONF_NAME: subentry.title,
+            CONF_CLIMATE: as_list(subentry.data.get(CONF_CLIMATE)),
+        }
         return self.async_show_form(
             step_id="reconfigure",
             data_schema=_room_schema(values, self._other_rooms(subentry.subentry_id)),

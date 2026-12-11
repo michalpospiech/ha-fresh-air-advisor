@@ -2,7 +2,7 @@
 
 🇬🇧 **English** · 🇨🇿 [Čeština](../cs/notifications.md) · [Contents](README.md)
 
-There are four kinds of notifications. Each can be turned off in *Notifications to send*; the entities and events update either way.
+There are five kinds of notifications. Each can be turned off in *Notifications to send*; the entities and events update either way.
 
 | Kind | When | Example |
 |---|---|---|
@@ -10,6 +10,7 @@ There are four kinds of notifications. Each can be turned off in *Notifications 
 | **Air out before you leave** | Shortly before the usual departure, rooms that would need airing before everyone is back (see [Before you leave](how-it-works.md#before-you-leave)) | *Bedroom: 6 min (before you leave)* |
 | **Aired enough** | An open window reaches the recommended time | *Bedroom: the window has been open for 8 min, that's enough. You can close it.* |
 | **Window open too long** | A window stays open far longer than recommended while it is cold outside | *Bedroom: window open for 14 min (recommended 8 min). Outside −2 °C.* |
+| **It's raining** | It starts to rain while a window is open | *Bedroom: window open for 25 min.* |
 
 ## Time to air out
 
@@ -28,9 +29,9 @@ Rooms without windows are never named on their own. Their need goes to a neighbo
 - **Gathering.** When the first room becomes due, the integration waits *Gather reminders for* (3 min) before sending. Rooms that become due in the meantime come in the same message. A room aired in the meantime drops out. 0 sends right away.
 - **While you're at it.** Rooms whose need is less than 15 points below the threshold (55–69 % with the default threshold of 70 %), that are occupied, closed, not snoozed and not reminded within *Minimum time between reminders*, are added on one line *While you're at it: Bathroom 4 min*. They do not get their own message a little later.
 - **The whole list.** Each recipient gets **only the rooms that concern them**: the phone of a person gets the rooms where that person is one of the room's people; extra notify services get every room. A new message to a recipient also lists the rooms reminded earlier that still need airing, so it always shows the whole current list.
-- **Replaced, not piled up.** Companion app notifications carry a tag, so a new reminder replaces the previous one on the phone. *Aired enough* and *Window open too long* share a second tag.
+- **Replaced, not piled up.** Companion app notifications carry a tag, so a new reminder replaces the previous one on the phone. *Aired enough*, *Window open too long* and *It's raining* share a second tag.
 - **Most needed first.** Rooms are listed by their need, the highest first, so the most important room stays visible when a phone cuts the message short. Tapping or long-pressing the notification shows the whole text.
-- **Optional hourly limit.** *Maximum messages per hour per recipient* caps all messages to one recipient within any 60 minutes (0 = no limit). *Window open too long* is never held back. A room whose reminder was held back stays due and goes out with the next message.
+- **Optional hourly limit.** *Maximum messages per hour per recipient* caps all messages to one recipient within any 60 minutes (0 = no limit). *Window open too long* and *It's raining* are never held back. A room whose reminder was held back stays due and goes out with the next message.
 
 ### Copy in Home Assistant
 
@@ -52,6 +53,17 @@ Only when it is at least 5 °C warmer inside than outside (an open window in sum
 - with *Aired enough* off: 2 minutes.
 
 Rooms that reach it in the same update come in one message. It goes to the room's people at home and to the extra notify services. **When none of the room's people is at home, it goes to all of them**: an open window in winter must not be forgotten. Without any recipient it becomes a persistent notification.
+
+## It's raining
+
+Sent when **it starts to rain** while windows are open, with one line for every room whose window is open. Whether it rains comes from the weather entity and the rain sensor (see [Rain now](how-it-works.md#rain-now)); without either of them this notification never comes.
+
+- Only windows that are open when the rain starts. A window opened in the rain was opened on purpose.
+- At most once an hour. A weather entity that switches between *rainy* and *cloudy* does not send it again and again.
+- Not after a restart of Home Assistant while it rains.
+- Recipients as for *Window open too long*: the room's people at home and the extra notify services; **when none of the room's people is at home, all of them**. Without any recipient it becomes a persistent notification.
+
+Rooms without window sensors cannot be included. With motorized windows (`cover`), an automation can close them on the event `fresh_air_advisor_rain` (see [Events](entities.md#events)).
 
 The open-window notifications are also sent during the quiet hours.
 

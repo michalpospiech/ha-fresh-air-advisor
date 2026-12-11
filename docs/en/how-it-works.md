@@ -2,13 +2,13 @@
 
 🇬🇧 **English** · 🇨🇿 [Čeština](../cs/how-it-works.md) · [Contents](README.md)
 
-Every 60 seconds, and right after a window sensor changes, the integration evaluates every room. This chapter follows that evaluation step by step. All values in brackets are the defaults; they can be changed in [Configuration](configuration.md).
+Every 60 seconds, and right after a window (contact or motorized window) changes, the integration evaluates every room. This chapter follows that evaluation step by step. All values in brackets are the defaults; they can be changed in [Configuration](configuration.md). Where the formulas and defaults come from is in [Sources and assumptions](sources.md).
 
 ## 1. Absolute humidity
 
 Relative humidity (RH) depends on temperature: cold air at 90 % RH holds less water than warm air at 50 % RH. Airing dries a room only when the outdoor air holds less water, so the integration compares **absolute humidity** (AH, grams of water per m³ of air). It is computed from temperature and RH with the Magnus formula (constants of Sonntag 1990, valid from −45 to 60 °C).
 
-Airing is considered **effective for humidity** when the outdoor AH is at least 0.5 g/m³ lower than the indoor AH. This is the attribute `effective_for_humidity` of the *Airing need* sensor.
+Airing is considered **effective for humidity** when the outdoor AH is at least *Minimum drier outside air* (0.5 g/m³) lower than the indoor AH. This is the attribute `effective_for_humidity` of the *Airing need* sensor.
 
 Example: 22 °C and 60 % inside is 11.6 g/m³. 0 °C and 90 % outside is 4.4 g/m³. Airing removes water, even though the outdoor RH is higher.
 
@@ -157,7 +157,7 @@ Whether it rains **now** comes from the state of the weather entity (*rainy*, *p
 
 A sensor that is unavailable or unknown is left out, and so is the weather entity. A rain sensor, especially a water leak sensor, stays wet long after the rain, so **"wet" counts only for 60 minutes** after the sensor turned on, unless the weather entity reports rain too.
 
-With a rain sensor but **without an hourly forecast**, the airing waits while it rains, at most *Wait for better weather at most* from when the need began; *Next airing* shows that latest time. The attribute `raining` of the *Outdoor absolute humidity* sensor shows the combined result.
+With a rain sensor but **without an hourly forecast**, the airing waits while it rains, at most *Wait for better weather at most* from when the need began; *Next airing* shows that latest time. The attribute `raining` of the *Outdoor absolute humidity* sensor shows the combined result. When the rain starts while a window is open, the notification [It's raining](notifications.md#its-raining) comes.
 
 ## Before you leave
 
@@ -193,7 +193,7 @@ Occupancy decides two things: the stale-air counter runs only while the room is 
 
 ## Heating season
 
-It is the heating season when the heating indicator is on (a `climate` entity in mode `heat`, `auto` or `heat_cool`), or, without an indicator, when it is colder outside than the threshold (14 °C). A room whose thermostat is `off` is not heated even in the heating season. Heating matters for the airing time (step 4.5 and 4.6), the free-cooling score and learning of the cooling time.
+It is the heating season when the heating indicator is on (a `climate` entity in mode `heat`, `auto` or `heat_cool`), or, without an indicator, when it is colder outside than the threshold (14 °C). A room with thermostats is heated only when at least one of them heats (mode `heat`, `auto` or `heat_cool`), so a radiator and an air conditioner can share a room; when all are `off` (or `cool`), it is not heated even in the heating season. Unavailable thermostats are left out. Heating matters for the airing time (step 4.5 and 4.6), the free-cooling score and learning of the cooling time.
 
 ## What counts as airing
 

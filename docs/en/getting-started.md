@@ -10,7 +10,7 @@
 
 Optional, but they make the advice better:
 
-- **Window and door contacts** (outer windows and doors only). Needed for learning, for the *aired enough* and *close the window* notifications and for exact airing statistics.
+- **Window and door contacts** or **motorized windows** (`cover`), outer windows and doors only. Needed for learning, for the *aired enough*, *close the window* and *it's raining* notifications and for exact airing statistics.
 - **CO₂ sensors.** Replace the estimate of stale air based on time.
 - **`person` entities** of the people who live there. Notifications go only to people at home and stale air accumulates only while someone is home.
 - A **heating-season indicator** (an `input_boolean`, a switch, a binary sensor or a `climate` entity).
@@ -41,7 +41,7 @@ Every other setting has a sensible default and can be changed later in the optio
 Rooms are added on the integration card with **Add room**. Each room becomes its own device with its own entities. For each room you set:
 
 - the temperature and humidity sensor (required),
-- the CO₂ sensor, window and door contacts, thermostat, area (optional),
+- the CO₂ sensor, window and door contacts or motorized windows, thermostats, area (optional),
 - **People for this room**, when the room belongs to only some of the household, for example one floor of a two-family house,
 - **Aired through rooms**, when the room has no windows of its own, for example an inner hallway (see [How it decides](how-it-works.md#rooms-without-windows)).
 

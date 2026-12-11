@@ -2,7 +2,7 @@
 
 🇬🇧 [English](../en/notifications.md) · 🇨🇿 **Čeština** · [Obsah](README.md)
 
-Notifikace jsou čtyř druhů. Každý jde vypnout v *Které notifikace posílat*, entity a události se aktualizují i tak.
+Notifikace jsou pěti druhů. Každý jde vypnout v *Které notifikace posílat*, entity a události se aktualizují i tak.
 
 | Druh | Kdy | Příklad |
 |---|---|---|
@@ -10,6 +10,7 @@ Notifikace jsou čtyř druhů. Každý jde vypnout v *Které notifikace posílat
 | **Vyvětrej, než odejdeš** | Krátce před obvyklým odchodem místnosti, které by bylo potřeba vyvětrat dřív, než se všichni vrátí (viz [Než odejdeš](how-it-works.md#než-odejdeš)) | *Ložnice: 6 min (než odejdeš)* |
 | **Vyvětráno** | Otevřené okno dosáhne doporučené doby | *Ložnice: okno je otevřené 8 min, to stačí. Můžeš zavřít.* |
 | **Okno je otevřené moc dlouho** | Okno zůstane otevřené výrazně déle, než bylo doporučeno, a venku je zima | *Ložnice: okno je otevřené 14 min (stačilo 8 min). Venku −2 °C.* |
+| **Prší** | Začne pršet a okno je otevřené | *Ložnice: okno je otevřené 25 min.* |
 
 ## Čas vyvětrat
 
@@ -28,9 +29,9 @@ Místnosti bez oken se samy nikdy nejmenují. Jejich potřeba přejde na souseda
 - **Sbírání.** Když přijde na řadu první místnost, integrace počká *Sbírat připomínky po dobu* (3 min) a teprve pak pošle zprávu. Místnosti, které mezitím přijdou na řadu, přijdou ve stejné zprávě. Místnost, která se mezitím vyvětrala, z ní vypadne. 0 = poslat hned.
 - **Když už větráš.** Místnosti, jejichž potřeba je méně než 15 bodů pod prahem (55–69 % s výchozím prahem 70 %), jsou obydlené, zavřené, nejsou odložené a nepřipomínaly se během *Minimálního rozestupu připomínek*, se přidají na jeden řádek *Když už větráš: Koupelna 4 min*. Nedostanou pak vlastní zprávu o chvíli později.
 - **Celý seznam.** Každý příjemce dostane **jen místnosti, které se ho týkají**: telefon osoby dostane místnosti, kde je tato osoba mezi osobami místnosti, další notify služby dostanou všechny místnosti. Nová zpráva příjemci obsahuje i místnosti připomenuté dřív, které pořád potřebují vyvětrat, takže vždy ukazuje celý aktuální seznam.
-- **Nahrazení místo hromadění.** Notifikace aplikace Companion mají štítek (tag), takže nová připomínka na telefonu nahradí tu předchozí. *Vyvětráno* a *Okno je otevřené moc dlouho* mají společný druhý štítek.
+- **Nahrazení místo hromadění.** Notifikace aplikace Companion mají štítek (tag), takže nová připomínka na telefonu nahradí tu předchozí. *Vyvětráno*, *Okno je otevřené moc dlouho* a *Prší* mají společný druhý štítek.
 - **Nejpotřebnější první.** Místnosti jsou seřazené podle potřeby od nejvyšší, takže nejdůležitější místnost zůstane vidět, i když telefon zprávu zkrátí. Klepnutí nebo dlouhý stisk notifikace ukáže celý text.
-- **Volitelný hodinový limit.** *Nejvíc zpráv za hodinu na příjemce* omezí všechny zprávy jednomu příjemci během libovolných 60 minut (0 = bez omezení). *Okno je otevřené moc dlouho* se nikdy nezadrží. Místnost, jejíž připomínka se zadržela, zůstává na řadě a přijde s další zprávou.
+- **Volitelný hodinový limit.** *Nejvíc zpráv za hodinu na příjemce* omezí všechny zprávy jednomu příjemci během libovolných 60 minut (0 = bez omezení). *Okno je otevřené moc dlouho* a *Prší* se nikdy nezadrží. Místnost, jejíž připomínka se zadržela, zůstává na řadě a přijde s další zprávou.
 
 ### Kopie v Home Assistantu
 
@@ -52,6 +53,17 @@ Jen když je uvnitř aspoň o 5 °C tepleji než venku (otevřené okno v létě
 - s vypnutým *Vyvětráno*: 2 minuty.
 
 Místnosti, které ji dosáhnou při stejném vyhodnocení, přijdou v jedné zprávě. Jde na osoby místnosti, které jsou doma, a do dalších notify služeb. **Když není doma nikdo z osob místnosti, jde všem**: otevřené okno v zimě se nesmí zapomenout. Bez jakéhokoli příjemce z ní bude trvalé oznámení.
+
+## Prší
+
+Přijde, když **začne pršet** a někde je otevřené okno, s jedním řádkem za každou místnost s otevřeným oknem. Jestli prší, se pozná z entity počasí a čidla deště (viz [Teď prší](how-it-works.md#teď-prší)); bez nich tahle notifikace nepřijde nikdy.
+
+- Jen okna otevřená ve chvíli, kdy začne pršet. Okno otevřené v dešti někdo otevřel schválně.
+- Nejvýš jednou za hodinu. Entita počasí, která přepíná mezi *rainy* a *cloudy*, ji neposílá pořád dokola.
+- Ne po restartu Home Assistantu během deště.
+- Příjemci jako u *Okno je otevřené moc dlouho*: lidé místnosti, kteří jsou doma, a další notify služby; **když z lidí místnosti nikdo není doma, dostanou ji všichni**. Bez jediného příjemce se z ní stane trvalá notifikace.
+
+Místnosti bez okenních čidel v ní být nemůžou. Okna na motor (`cover`) může zavřít automatizace na událost `fresh_air_advisor_rain` (viz [Události](entities.md#události)).
 
 Notifikace k otevřenému oknu chodí i během nočního klidu.
 

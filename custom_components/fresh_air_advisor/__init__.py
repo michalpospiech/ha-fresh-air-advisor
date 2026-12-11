@@ -6,15 +6,19 @@ import voluptuous as vol
 from homeassistant.const import ATTR_ENTITY_ID, Platform
 from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.typing import ConfigType
 
 from .const import (
     ATTR_MINUTES,
     ATTR_NOTIFY,
+    CONF_CLIMATE,
     CONF_NOTIFY_TYPES,
     DOMAIN,
     NOTIFY_BEFORE_LEAVING,
+    NOTIFY_CLOSE_WINDOW,
+    NOTIFY_RAIN,
     NOTIFY_RECOMMENDATION,
     SERVICE_EVALUATE,
     SERVICE_MARK_VENTILATED,
@@ -22,6 +26,7 @@ from .const import (
     SERVICE_SNOOZE,
 )
 from .coordinator import VentilationConfigEntry, VentilationCoordinator
+from .entity import hub_device_info
 
 PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
@@ -114,13 +119,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: VentilationConfigEntry) 
     await coordinator.async_setup()
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
+    # the whole-house device must exist before the rooms point to it by its id
+    coordinator.hub_device_id = (
+        dr.async_get(hass)
+        .async_get_or_create(config_entry_id=entry.entry_id, **hub_device_info(entry.entry_id, entry.title))
+        .id
+    )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     return True
 
 
 async def async_migrate_entry(hass: HomeAssistant, entry: VentilationConfigEntry) -> bool:
-    """1.1 -> 1.2: the new notification kind "Air out before you leave" is on wherever "Time to air out" is."""
+    """1.1 -> 1.2: the new notification kind "Air out before you leave" is on wherever "Time to air out" is.
+    1.2 -> 1.3: "It's raining, close the window" is on wherever "Close the window" is, and the
+    thermostat of a room is a list (a room can have several)."""
     if entry.version > 1:
         return False
     if entry.minor_version < 2:
@@ -129,6 +142,17 @@ async def async_migrate_entry(hass: HomeAssistant, entry: VentilationConfigEntry
         if isinstance(types, list) and NOTIFY_RECOMMENDATION in types and NOTIFY_BEFORE_LEAVING not in types:
             options[CONF_NOTIFY_TYPES] = [*types, NOTIFY_BEFORE_LEAVING]
         hass.config_entries.async_update_entry(entry, options=options, minor_version=2)
+    if entry.minor_version < 3:
+        options = dict(entry.options)
+        types = options.get(CONF_NOTIFY_TYPES)
+        if isinstance(types, list) and NOTIFY_CLOSE_WINDOW in types and NOTIFY_RAIN not in types:
+            options[CONF_NOTIFY_TYPES] = [*types, NOTIFY_RAIN]
+        for subentry in list(entry.subentries.values()):
+            if isinstance(climate := subentry.data.get(CONF_CLIMATE), str):
+                hass.config_entries.async_update_subentry(
+                    entry, subentry, data={**subentry.data, CONF_CLIMATE: [climate]}
+                )
+        hass.config_entries.async_update_entry(entry, options=options, minor_version=3)
     return True
 
 

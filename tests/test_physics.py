@@ -125,3 +125,14 @@ def test_messages_all_languages() -> None:
     en = keys(json.loads((base / "en.json").read_text(encoding="utf-8")))
     for lang in LANGUAGES:
         assert keys(json.loads((base / f"{lang}.json").read_text(encoding="utf-8"))) == en, lang
+
+
+def test_minimum_absolute_humidity_difference() -> None:
+    room = RoomInput(t_in=22, rh_in=68, t_out=14, rh_out=90, heating=False, occupied_minutes_since_vent=0)
+    gap = absolute_humidity(22, 68) - absolute_humidity(14, 90)  # about 2.4 g/m³
+    assert evaluate(room, Settings()).effective_for_humidity
+    assert evaluate(room, Settings(min_ah_diff=gap - 0.01)).effective_for_humidity
+    drier_not_enough = evaluate(room, Settings(min_ah_diff=gap + 0.01))
+    assert not drier_not_enough.effective_for_humidity
+    assert drier_not_enough.humidity_score == 0
+    assert "outside_too_humid" in drier_not_enough.reasons

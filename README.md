@@ -21,7 +21,7 @@ It uses only the temperature and humidity sensors you already have. CO₂ sensor
 - 🚪 **Before you leave.** It learns from the presence history when you usually leave and come back, and an hour before you go it reminds you to air rooms that would need it while nobody is home.
 - 🏠 **Presence aware.** Choose the people who count. Reminders go only to the phones of people who are at home, and stale air builds up only while someone is home. Each room can have its own people (for example, the kids' room).
 - 🎓 **Learns your home.** From every window opening it learns how fast each room exchanges air and how fast it cools down, and it learns how quickly moisture builds up. These values feed the duration calculation and the "next airing" forecast.
-- 🪟 **While the window is open.** An *aired enough* notice when the recommended time is reached, and a *close the window* reminder if it stays open much longer in the cold. If nobody is home, everyone of the room gets it.
+- 🪟 **While the window is open.** An *aired enough* notice when the recommended time is reached, and a *close the window* reminder if it stays open much longer in the cold. If nobody is home, everyone of the room gets it. When it starts to rain, it tells you which windows are open. Motorized windows (`cover`) work as window sensors too.
 - 🤖 **Optional AI.** Pick any [AI Task](https://www.home-assistant.io/integrations/ai_task/) entity (OpenAI, Google, Ollama…) and it writes the notification text. The decisions and numbers always come from the built-in model.
 - 📱 **Notifications that don't pile up.** Rooms are gathered into one message, most needed first, and a new one replaces the old one on the phone. *Done* and *Snooze 1 h* buttons, a copy under the bell in Home Assistant, tap to open your dashboard, quiet hours, an optional hourly limit and a global on/off switch.
 - 🌍 **Languages**: English, Czech, Slovak, Polish, German, Hungarian and Italian, for both the settings and the notifications.
@@ -43,6 +43,7 @@ The full documentation explains everything in detail ([česky](docs/cs/README.md
 | [Notifications](docs/en/notifications.md) | Kinds, recipients, timing, buttons, AI texts |
 | [Entities, services and events](docs/en/entities.md) | Every entity and attribute, services, events, diagnostics |
 | [Troubleshooting](docs/en/troubleshooting.md) | No notification, nothing learned, odd forecast |
+| [Sources and assumptions](docs/en/sources.md) | Standards and guidelines behind the formulas and defaults, and what is the integration's own choice |
 
 ## Screenshots
 
@@ -69,8 +70,8 @@ Then click **Add room** on the integration card for every room. Requires Home As
 | Where | What |
 |---|---|
 | Initial setup | Outdoor temperature and humidity sensors and/or a weather entity, the people, a heating-season indicator |
-| **Add room** | Temperature and humidity sensor (required); CO₂ sensor, window/door contacts, thermostat, area and room-specific people (optional) |
-| Options | Notifications (which kinds to send - time to air out / aired enough / close the window; phones of people at home, extra notify services, quiet hours, cooldown, buttons, language), AI, fine tuning |
+| **Add room** | Temperature and humidity sensor (required); CO₂ sensor, window/door contacts or motorized windows (`cover`), thermostats, area and room-specific people (optional) |
+| Options | Notifications (which kinds to send - time to air out / before you leave / aired enough / close the window / it's raining; phones of people at home, extra notify services, quiet hours, cooldown, buttons, language), AI, fine tuning |
 
 **Floors or households**: give rooms their own **People for this room** (e.g. upstairs = one family, downstairs = another).
 A room then counts as occupied only while one of its people is home, and its reminders, *Done*/*Snooze* buttons and close-window alerts go only to their phones. Extra notify services still receive every room.
@@ -80,7 +81,7 @@ Two separate instances (one per household) work too if you want different quiet 
 The room then never gets its own reminder; when it needs fresh air, the neighbour that needs it most is recommended with a note to keep the door open, and every airing of those neighbours (window sensor or *Mark as aired*) also counts for this room.
 
 **Heating season**: either an entity you choose (an `input_boolean`, a switch, or a `climate` whose `hvac_mode` isn't `off`) or outdoor temperature below a threshold (default 14 °C).
-A room with a thermostat set to `off` doesn't count as heated.
+A room can have several thermostats (e.g. a radiator and an air conditioner); it counts as heated when any of them heats, and not when all are `off`.
 
 ## Entities
 
@@ -109,6 +110,7 @@ Whole house: `binary_sensor.*_airing_recommended_somewhere`, `sensor.*_advice` (
 - Event `fresh_air_advisor_recommendation`: `{rooms: [{room, duration_min, need, reasons, …}], outdoor_temperature}`
 - Event `fresh_air_advisor_aired_enough`: `{room, open_minutes, recommended_minutes, …}` (window open for the recommended time)
 - Event `fresh_air_advisor_close_window`: `{room, open_minutes, recommended_minutes, …}`
+- Event `fresh_air_advisor_rain`: `{rooms: [{room, open_minutes}]}` (it started to rain while windows are open; e.g. close motorized windows)
 
 Events fire even for notification kinds you turned off, so you can handle them your own way.
 

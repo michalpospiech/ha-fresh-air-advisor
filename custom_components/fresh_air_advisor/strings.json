@@ -51,16 +51,16 @@
             "temperature": "Temperature sensor",
             "humidity": "Humidity sensor",
             "co2": "CO₂ sensor",
-            "windows": "Window / door sensors",
-            "climate": "Thermostat",
+            "windows": "Windows and doors",
+            "climate": "Thermostats",
             "area": "Area",
             "persons": "People for this room",
             "aired_via": "Aired through rooms"
           },
           "data_description": {
             "co2": "Optional - replaces the 'time since last airing' estimate.",
-            "windows": "Optional but recommended - needed for learning and close-window reminders.",
-            "climate": "Optional - when it is off, the room is not treated as heated.",
+            "windows": "Window or door contacts (binary sensor) or motorized windows (cover; open in every state but closed). Optional but recommended - needed for learning, close-window and rain reminders.",
+            "climate": "Optional - one or more (e.g. radiator and air conditioner). The room counts as heated when any of them heats; when all are off, it is not heated.",
             "area": "Optional - assigns the room device to an area.",
             "persons": "Optional - e.g. the people of one floor or household. The room counts as occupied only while one of them is home, and its notifications go only to their phones. Empty = the global people.",
             "aired_via": "Only for rooms without their own windows, e.g. an inner hallway. The room never gets its own airing reminder: when it needs fresh air, one of these rooms is recommended instead (with a note to keep the door open), and an airing of these rooms also counts for this room."
@@ -74,16 +74,16 @@
             "temperature": "Temperature sensor",
             "humidity": "Humidity sensor",
             "co2": "CO₂ sensor",
-            "windows": "Window / door sensors",
-            "climate": "Thermostat",
+            "windows": "Windows and doors",
+            "climate": "Thermostats",
             "area": "Area",
             "persons": "People for this room",
             "aired_via": "Aired through rooms"
           },
           "data_description": {
             "co2": "Optional - replaces the 'time since last airing' estimate.",
-            "windows": "Optional but recommended - needed for learning and close-window reminders.",
-            "climate": "Optional - when it is off, the room is not treated as heated.",
+            "windows": "Window or door contacts (binary sensor) or motorized windows (cover; open in every state but closed). Optional but recommended - needed for learning, close-window and rain reminders.",
+            "climate": "Optional - one or more (e.g. radiator and air conditioner). The room counts as heated when any of them heats; when all are off, it is not heated.",
             "area": "Optional - assigns the room device to an area.",
             "persons": "Optional - e.g. the people of one floor or household. The room counts as occupied only while one of them is home, and its notifications go only to their phones. Empty = the global people.",
             "aired_via": "Only for rooms without their own windows, e.g. an inner hallway. The room never gets its own airing reminder: when it needs fresh air, one of these rooms is recommended instead (with a note to keep the door open), and an airing of these rooms also counts for this room."
@@ -157,7 +157,7 @@
               "notify_services": "Always notified, e.g. notify.family or a Telegram notifier. If no target is found, a persistent notification is created.",
               "quiet_start": "No airing reminders during quiet hours (close-window reminders still go out).",
               "quiet_defer": "During quiet hours rooms are not marked for airing (unless close to the mould limit or far above 'High humidity'), and 'Next airing' shows the end of the quiet hours.",
-              "notify_types": "Unchecked kinds are not sent; the entities and events still update. 'Aired enough' comes when an open window reaches the recommended time; 'close the window' comes later when it is still open and cold outside (to everyone of the room if nobody is home).",
+              "notify_types": "Unchecked kinds are not sent; the entities and events still update. 'Aired enough' comes when an open window reaches the recommended time; 'close the window' comes later when it is still open and cold outside (to everyone of the room if nobody is home). 'It's raining' comes when rain starts (rain sensor or weather entity) while a window is open.",
               "notify_batch_minutes": "When a room needs airing, wait this long so rooms that follow shortly share one message. Rooms just below the threshold join it too. 0 = send right away.",
               "notify_max_per_hour": "0 = no limit. 'Close the window' reminders are never held back.",
               "notify_persistent": "The full list also appears under the bell in Home Assistant (a phone may cut a long message short). It is replaced by the next one and removed once no room needs airing.",
@@ -195,7 +195,8 @@
               "cooling_enabled": "Suggest free cooling",
               "min_open_minutes": "Shortest opening that counts as airing",
               "auto_detect": "Detect airing without window sensors",
-              "forecast_max_wait": "Wait for better weather at most"
+              "forecast_max_wait": "Wait for better weather at most",
+              "min_abs_humidity_diff": "Minimum drier outside air"
             },
             "data_description": {
               "rh_target": "Humidity you want to reach by airing.",
@@ -209,7 +210,8 @@
               "comfort_max": "Above this the advisor suggests free cooling when it is cooler outside.",
               "min_open_minutes": "Shorter window openings are not counted in 'Airings today' and do not reset the time since the last airing (their minutes still count in 'Airing time today').",
               "auto_detect": "Recognises airing from a quick drop of temperature and humidity.",
-              "forecast_max_wait": "Hours an airing may wait when the hourly forecast of the weather entity promises drier air, warmer air while heating, cooler air on a hot day or the end of rain. Urgent airing never waits. 0 = always air at once."
+              "forecast_max_wait": "Hours an airing may wait when the hourly forecast of the weather entity promises drier air, warmer air while heating, cooler air on a hot day or the end of rain. Urgent airing never waits. 0 = always air at once.",
+              "min_abs_humidity_diff": "Airing counts as drying only when the outdoor air holds at least this much less water (absolute humidity) than the room. Higher = air out for humidity only when it clearly helps."
             }
           }
         }
@@ -395,7 +397,8 @@
         "recommendation": "Time to air out (which rooms and how long)",
         "before_leaving": "Air out before you leave",
         "aired_enough": "Aired enough - you can close the window",
-        "close_window": "Window open too long - close it"
+        "close_window": "Window open too long - close it",
+        "rain": "It's raining - close the window"
       }
     },
     "rain_sensor_mode": {

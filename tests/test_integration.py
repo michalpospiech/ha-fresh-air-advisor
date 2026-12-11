@@ -1167,8 +1167,8 @@ async def test_migration_adds_before_leaving(hass: HomeAssistant) -> None:
     )
     entry.add_to_hass(hass)
     await _setup(hass, entry)
-    assert entry.minor_version == 2
-    assert entry.options["notify_types"] == ["recommendation", "close_window", "before_leaving"]
+    assert entry.minor_version == 3
+    assert entry.options["notify_types"] == ["recommendation", "close_window", "before_leaving", "rain"]
 
     other = MockConfigEntry(
         domain=DOMAIN,
@@ -1179,7 +1179,7 @@ async def test_migration_adds_before_leaving(hass: HomeAssistant) -> None:
     )
     other.add_to_hass(hass)
     assert await hass.config_entries.async_setup(other.entry_id)
-    assert other.options["notify_types"] == ["close_window"]
+    assert other.options["notify_types"] == ["close_window", "rain"]
 
 
 async def test_usual_departure_without_recorder(hass: HomeAssistant, entry: MockConfigEntry) -> None:
@@ -1191,3 +1191,17 @@ async def test_usual_departure_without_recorder(hass: HomeAssistant, entry: Mock
     hass.config_entries.async_update_entry(entry, options=entry.options | {"leave_lead_minutes": 0})
     await hass.async_block_till_done()
     assert hass.states.get("sensor.vetrani_usual_departure").attributes["status"] == "off"
+
+
+async def test_rooms_hang_under_the_house_device(
+    hass: HomeAssistant, entry: MockConfigEntry, caplog: pytest.LogCaptureFixture
+) -> None:
+    await _setup(hass, entry)
+    devices = dr.async_get(hass)
+    house = devices.async_get(entry.runtime_data.hub_device_id)
+    assert house is not None
+    assert (DOMAIN, entry.entry_id) in house.identifiers
+    rooms = [d for d in dr.async_entries_for_config_entry(devices, entry.entry_id) if d.id != house.id]
+    assert rooms
+    assert all(room.via_device_id == house.id for room in rooms)
+    assert "via_device" not in caplog.text

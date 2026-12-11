@@ -38,7 +38,14 @@ NOTIFY_RECOMMENDATION: Final = "recommendation"
 NOTIFY_AIRED_ENOUGH: Final = "aired_enough"
 NOTIFY_CLOSE_WINDOW: Final = "close_window"
 NOTIFY_BEFORE_LEAVING: Final = "before_leaving"
-NOTIFY_TYPES: Final = (NOTIFY_RECOMMENDATION, NOTIFY_BEFORE_LEAVING, NOTIFY_AIRED_ENOUGH, NOTIFY_CLOSE_WINDOW)
+NOTIFY_RAIN: Final = "rain"
+NOTIFY_TYPES: Final = (
+    NOTIFY_RECOMMENDATION,
+    NOTIFY_BEFORE_LEAVING,
+    NOTIFY_AIRED_ENOUGH,
+    NOTIFY_CLOSE_WINDOW,
+    NOTIFY_RAIN,
+)
 CONF_ACTIONABLE: Final = "actionable_notifications"
 CONF_NOTIFY_BATCH: Final = "notify_batch_minutes"
 CONF_NOTIFY_PERSISTENT: Final = "notify_persistent"
@@ -64,6 +71,7 @@ CONF_COOLING: Final = "cooling_enabled"
 CONF_AUTO_DETECT: Final = "auto_detect"
 CONF_MIN_OPEN: Final = "min_open_minutes"
 CONF_FORECAST_WAIT: Final = "forecast_max_wait"
+CONF_MIN_AH_DIFF: Final = "min_abs_humidity_diff"
 
 # ---- room subentry ----------------------------------------------------------
 CONF_ROOM_NAME: Final = "name"
@@ -104,6 +112,7 @@ DEFAULTS: Final = {
     CONF_AUTO_DETECT: True,
     CONF_MIN_OPEN: 1,
     CONF_FORECAST_WAIT: 3.0,
+    CONF_MIN_AH_DIFF: 0.5,
     CONF_RAIN_MODE: RAIN_EITHER,
 }
 
@@ -115,6 +124,9 @@ DEFERRED_QUIET_HOURS: Final = "quiet_hours"
 # a rain sensor (often a water leak sensor) stays wet long after the rain: trust "wet" only
 # this long after it turned on, unless the weather entity reports rain too
 RAIN_SENSOR_TRUST_MINUTES: Final = 60
+# "It started to rain, close the window": at most once in this time, so that a weather entity
+# switching between rainy and cloudy does not send it again and again
+RAIN_ALERT_GAP_MINUTES: Final = 60
 # usual departures (routine.py): state of the learned routine (attribute of the usual departure sensor)
 ROUTINE_OK: Final = "ok"
 ROUTINE_IRREGULAR: Final = "irregular"  # history read, but no regular departure found
@@ -167,6 +179,7 @@ AUTO_DETECT_AH_DROP: Final = 0.6
 EVENT_RECOMMENDATION: Final = f"{DOMAIN}_recommendation"
 EVENT_CLOSE_WINDOW: Final = f"{DOMAIN}_close_window"
 EVENT_AIRED_ENOUGH: Final = f"{DOMAIN}_aired_enough"
+EVENT_RAIN: Final = f"{DOMAIN}_rain"
 ACTION_DONE: Final = "VENTADV_DONE"
 ACTION_SNOOZE: Final = "VENTADV_SNOOZE"
 SNOOZE_FROM_NOTIFICATION_MIN: Final = 60

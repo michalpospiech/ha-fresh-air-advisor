@@ -17,6 +17,7 @@ This documentation describes in detail how the integration works and how to set 
 | [Notifications](notifications.md) | Kinds of notifications, who gets them and when, buttons, AI texts |
 | [Entities, services and events](entities.md) | Every entity and attribute, services, events, diagnostics |
 | [Troubleshooting](troubleshooting.md) | Typical questions: no notification, nothing learned, odd forecast |
+| [Sources and assumptions](sources.md) | Where the formulas and defaults come from: standards, guidelines, rules of thumb and the integration's own choices |
 
 ## In one paragraph
 
