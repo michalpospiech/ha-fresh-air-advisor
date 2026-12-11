@@ -17,10 +17,10 @@ Stačia senzory teploty a vlhkosti, ktoré už máš. Senzory CO₂ a okenné ko
 - 🚪 **Kým odídeš.** Z histórie prítomnosti sa naučí, kedy obvykle odchádzate a vraciate sa, a hodinu pred odchodom pripomenie vyvetrať miestnosti, ktoré by to potrebovali, kým nikto nebude doma.
 - 🏠 **Prítomnosť.** Vyberieš osoby, na ktorých záleží. Výzvy chodia len na telefóny tých, čo sú doma, a vydýchaný vzduch sa počíta len keď je niekto doma. Miestnosť môže mať vlastné osoby, napr. jedno poschodie alebo domácnosť.
 - 🎓 **Učí sa.** Z každého otvorenia okna sa naučí, ako rýchlo sa v danej miestnosti vymení vzduch a ako rýchlo chladne. Sleduje aj to, ako rýchlo pribúda vlhkosť. Podľa toho počíta dobu vetrania a predpoveď ďalšieho vetrania.
-- 🪟 **Pri otvorenom okne.** Upozornenie *Vyvetrané*, keď okno dosiahne odporúčanú dobu, a pripomienka *Zatvor okno*, keď zostane v zime otvorené oveľa dlhšie. Keď nie je nikto doma, dostanú ju všetci z miestnosti.
+- 🪟 **Pri otvorenom okne.** Upozornenie *Vyvetrané*, keď okno dosiahne odporúčanú dobu, a pripomienka *Zatvor okno*, keď zostane v zime otvorené oveľa dlhšie. Keď nie je nikto doma, dostanú ju všetci z miestnosti. Keď začne pršať, pripomenie, kde je otvorené. Ako okenný senzor poslúži aj okno na motor (`cover`).
 - 📊 **Štatistiky.** Doba a počet vetraní dnes pre každú miestnosť, s dlhodobou históriou v HA.
 - 🤖 **Voliteľne AI.** Vyberieš ľubovoľnú entitu [AI Task](https://www.home-assistant.io/integrations/ai_task/) (OpenAI, Google, Ollama…) a tá napíše text notifikácie. Rozhodnutie a čísla vždy počíta vstavaný model.
-- 📱 **Notifikácie podľa tvojho výberu** (čas vyvetrať / vyvetrané / zatvor okno), s tlačidlami *Vyvetrané* a *Odložiť 1 h*, nočným kľudom, odstupom pripomienok a vypínačom.
+- 📱 **Notifikácie podľa tvojho výberu** (čas vyvetrať / vyvetrané / zatvor okno / prší), s tlačidlami *Vyvetrané* a *Odložiť 1 h*, nočným kľudom, odstupom pripomienok a vypínačom.
 
 Ak ti Fresh Air Advisor pomáha, môžeš podporiť jeho ďalší vývoj:
 

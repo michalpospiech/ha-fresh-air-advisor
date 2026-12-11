@@ -53,6 +53,7 @@ from .const import (
     CONF_MAX_DURATION,
     CONF_MAX_DURATION_HEATING,
     CONF_MAX_TEMP_DROP,
+    CONF_MIN_AH_DIFF,
     CONF_MIN_DURATION,
     CONF_MIN_OPEN,
     CONF_NEED_THRESHOLD,
@@ -85,6 +86,7 @@ from .const import (
     DOMAIN,
     EVENT_AIRED_ENOUGH,
     EVENT_CLOSE_WINDOW,
+    EVENT_RAIN,
     EVENT_RECOMMENDATION,
     FORECAST_NO_HUMIDITY,
     FORECAST_NOT_SUPPORTED,
@@ -96,10 +98,12 @@ from .const import (
     NOTIFY_BEFORE_LEAVING,
     NOTIFY_CLOSE_WINDOW,
     NOTIFY_NEAR_POINTS,
+    NOTIFY_RAIN,
     NOTIFY_RECOMMENDATION,
     NOTIFY_TYPES,
     QUIET_URGENT_HUMIDITY_SCORE,
     QUIET_URGENT_MOULD_SCORE,
+    RAIN_ALERT_GAP_MINUTES,
     RAIN_CONFIRM,
     RAIN_SENSOR_ONLY,
     RAIN_SENSOR_TRUST_MINUTES,
@@ -120,6 +124,7 @@ from .learning import RoomRuntime
 from .messages import (
     build_aired_enough_message,
     build_close_message,
+    build_rain_message,
     build_recommendation_message,
     build_wait_text,
     normalize_language,
@@ -127,7 +132,8 @@ from .messages import (
     text,
 )
 from .physics import Advice, RoomInput, Settings, absolute_humidity, evaluate
-from .rooms import room_labels
+from .rooms import as_list, room_labels
+from .rooms import window_open as is_window_open
 from .routine import ROUTINE_DAYS, Routine, Trip, absences, home_periods, learn_routine, next_trip
 
 _LOGGER = logging.getLogger(__name__)
@@ -232,6 +238,8 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         self._forecast_status = FORECAST_OFF
         self._forecast_fetched: datetime | None = None
         self._raining = False
+        self._rain_known = False  # False until the first update: no "started to rain" after a restart
+        self._rain_alerted_at: datetime | None = None
         self._waits: dict[str, _WeatherWait] = {}
         # usual departures and returns of each group of people (sorted person entity ids)
         self._routines: dict[tuple[str, ...], Routine] = {}
@@ -503,10 +511,16 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         return t_out < float(self.opts[CONF_HEATING_OUTDOOR_THRESHOLD])
 
     def _room_heating(self, room: dict[str, Any], season: bool) -> bool:
-        climate = room.get(CONF_CLIMATE)
-        if climate and (state := self.hass.states.get(climate)) is not None:
-            if state.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN):
-                return state.state in HEATING_HVAC_MODES and season
+        """A room with thermostats is heated when any of them heats (radiator and air conditioner);
+        thermostats that are unavailable are left out, without any it follows the heating season."""
+        modes = [
+            state.state
+            for climate in as_list(room.get(CONF_CLIMATE))
+            if (state := self.hass.states.get(climate)) is not None
+            and state.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN)
+        ]
+        if modes:
+            return season and any(mode in HEATING_HVAC_MODES for mode in modes)
         return season
 
     def _quiet_now(self) -> bool:
@@ -702,6 +716,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             comfort_max=float(o[CONF_COMFORT_MAX]),
             cooling_enabled=bool(o[CONF_COOLING]),
             need_threshold=float(o[CONF_NEED_THRESHOLD]),
+            min_ah_diff=float(o[CONF_MIN_AH_DIFF]),
             tau_humidity=rt.learned.tau_humidity,
             tau_temperature=rt.learned.tau_temperature,
         )
@@ -720,7 +735,8 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
 
         t_out, rh_out = self._outdoor()
         await self._refresh_forecast(now)
-        self._raining = self._rain_now(now)
+        was_raining = self._raining if self._rain_known else None
+        self._raining, self._rain_known = self._rain_now(now), True
         occupied = self._occupied()
         season = self._heating_season(t_out)
         ah_out = absolute_humidity(t_out, rh_out) if t_out is not None and rh_out is not None else None
@@ -737,6 +753,8 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         self._carry_needs(results)
         if results:
             await self._maybe_notify(results, now, occupied, t_out)
+            if was_raining is False and self._raining:
+                await self._notify_rain(results, now)
         self._save()
 
         return AdvisorData(
@@ -770,7 +788,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         rh_in = self._float(room.get(CONF_HUMIDITY))
         co2 = self._float(room.get(CONF_CO2))
         windows = room.get(CONF_WINDOWS, [])
-        window_open = any((s := self.hass.states.get(w)) is not None and s.state == STATE_ON for w in windows)
+        window_open = any(is_window_open(self.hass.states.get(w)) for w in windows)
         ah_in = absolute_humidity(t_in, rh_in) if t_in is not None and rh_in is not None else None
         heating = self._room_heating(room, season)
         if room.get(CONF_PERSONS):
@@ -926,7 +944,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         changed = [
             s.last_changed
             for w in windows
-            if (s := self.hass.states.get(w)) is not None and s.state == STATE_ON
+            if (s := self.hass.states.get(w)) is not None and is_window_open(s)
         ]
         if not changed:
             return now
@@ -1225,6 +1243,45 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             )
         if close_orphans:
             await self._send(close_title, "\n".join(close_orphans), set(), actionable_rooms=None, window=True)
+
+    async def _notify_rain(self, results: dict[str, RoomResult], now: datetime) -> None:
+        """It started to rain: tell about the windows that are open, one message per recipient.
+
+        Only windows open when the rain starts - a window opened in the rain was opened on purpose.
+        At most once in RAIN_ALERT_GAP_MINUTES, never held back by the hourly limit.
+        """
+        if self._rain_alerted_at and now - self._rain_alerted_at < timedelta(minutes=RAIN_ALERT_GAP_MINUTES):
+            return
+        open_rooms = {sid: res for sid, res in results.items() if res.window_open}
+        if not open_rooms:
+            return
+        self._rain_alerted_at = now
+        payloads = {
+            sid: {"room": res.name, "open_minutes": round(res.window_open_minutes)}
+            for sid, res in open_rooms.items()
+        }
+        self.hass.bus.async_fire(
+            EVENT_RAIN, {"entry_id": self.config_entry.entry_id, "rooms": list(payloads.values())}
+        )
+        if not self.notifications_enabled or NOTIFY_RAIN not in self.notify_types:
+            return
+        lines: dict[str, list[str]] = {}
+        orphans: list[str] = []
+        for sid, res in open_rooms.items():
+            line = build_rain_message(payloads[sid], self.language)[1]
+            # nobody of the room's people at home -> tell all of them, the rain gets in anyway
+            targets = self.targets_for_room(self.rooms[sid], everyone=not res.occupied)
+            if not targets:
+                orphans.append(line)
+            for target in targets:
+                lines.setdefault(target, []).append(line)
+        title = text(self.language, "rain_title")
+        for target, target_lines in lines.items():
+            await self._send(
+                title, "\n".join(target_lines), {target}, actionable_rooms=None, now=now, window=True
+            )
+        if orphans:
+            await self._send(title, "\n".join(orphans), set(), actionable_rooms=None, window=True)
 
     def _room_payload(self, res: RoomResult) -> dict[str, Any]:
         a = res.advice

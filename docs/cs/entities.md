@@ -34,11 +34,11 @@ Atributy: `duration_min`, `need`, `reasons` (kódy), `reasons_text` (v jazyce no
 |---|---|
 | `recommended` | Totéž co binární senzor |
 | `window_open` | Okno místnosti je otevřené |
-| `heating` | Místnost je vytápěná (topná sezóna a termostat není vypnutý) |
+| `heating` | Místnost je vytápěná (topná sezóna, a když má místnost termostaty, aspoň jeden z nich topí) |
 | `occupied` | Aspoň jedna z osob místnosti je doma |
 | `reasons`, `reasons_text` | Proč: `humidity_high`, `mould_risk`, `co2_high`, `stale_air`, `cooling`, `air_dry_keep_short`, `outside_too_humid` |
 | `humidity_score`, `mould_score`, `air_score`, `cooling_score` | Dílčí skóre 0–100 |
-| `effective_for_humidity` | Venkovní vzduch nese aspoň o 0,5 g/m³ méně vody, takže větrání místnost vysuší |
+| `effective_for_humidity` | Venkovní vzduch nese aspoň o *Venku sušeji aspoň o* (0,5 g/m³) méně vody, takže větrání místnost vysuší |
 | `abs_humidity_outdoor` | g/m³ |
 | `occupied_minutes_since_airing` | Počítadlo vydýchaného vzduchu |
 | `snoozed_until` | Konec odložení |
@@ -105,6 +105,7 @@ Události se vyvolají, i když je daný druh notifikace nebo všechny notifikac
 | `fresh_air_advisor_recommendation` | Odchází připomínka (stejná pravidla jako notifikace, po sbírání, bez přepínače notifikací) | `entry_id`, `outdoor_temperature`, `rooms`: údaje o místnostech na řadě, nejpotřebnější první; `also_rooms`: místnosti těsně pod prahem, které se do zprávy přidaly |
 | `fresh_air_advisor_aired_enough` | Otevřené okno dosáhlo doporučené doby | `entry_id`, údaje o místnosti, `open_minutes`, `recommended_minutes` |
 | `fresh_air_advisor_close_window` | Okno zůstává otevřené moc dlouho a venku je zima | `entry_id`, údaje o místnosti, `open_minutes`, `recommended_minutes` |
+| `fresh_air_advisor_rain` | Začalo pršet a okna jsou otevřená (nejvýš jednou za hodinu, viz [Prší](notifications.md#prší)) | `entry_id`, `rooms`: `[{room, open_minutes}]` místností s otevřeným oknem |
 
 Údaje o místnosti: `room`, `duration_min`, `need`, `temperature`, `humidity`, `abs_humidity_in`, `abs_humidity_out`, `surface_rh`, `expected_temp_drop`, `expected_rh_after`, `heating`, `reasons`, `reasons_text`, `limited_by`, `via_rooms` (místnosti bez oken větrané přes tuto), `before_leaving`, `leaving_at`, `back_at`.
 

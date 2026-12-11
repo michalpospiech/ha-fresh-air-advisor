@@ -17,10 +17,10 @@ Bastano i sensori di temperatura e umidità che hai già. Sensori di CO₂ e con
 - 🚪 **Prima di uscire.** Dalla cronologia delle presenze impara quando di solito uscite e rientrate, e un'ora prima di uscire ricorda di arieggiare le stanze che ne avrebbero bisogno mentre non c'è nessuno.
 - 🏠 **Presenza.** Scegli le persone che contano. I promemoria vanno solo ai telefoni di chi è in casa, e l'aria viziata si accumula solo quando c'è qualcuno. Una stanza può avere persone proprie, ad es. un piano o un nucleo familiare.
 - 🎓 **Impara.** Da ogni apertura della finestra impara quanto velocemente la stanza ricambia l'aria e si raffredda. Segue anche quanto velocemente sale l'umidità e calcola di conseguenza la durata e la prossima aerazione.
-- 🪟 **Con la finestra aperta.** Avviso *Arieggiato* quando la finestra raggiunge il tempo consigliato e promemoria *Chiudi la finestra* se d'inverno resta aperta molto più a lungo. Se non c'è nessuno in casa, li ricevono tutte le persone della stanza.
+- 🪟 **Con la finestra aperta.** Avviso *Arieggiato* quando la finestra raggiunge il tempo consigliato e promemoria *Chiudi la finestra* se d'inverno resta aperta molto più a lungo. Se non c'è nessuno in casa, li ricevono tutte le persone della stanza. Quando inizia a piovere, avvisa dove c'è una finestra aperta. Anche le finestre motorizzate (`cover`) valgono come sensori di finestra.
 - 📊 **Statistiche.** Tempo e numero di aerazioni di oggi per ogni stanza, con lo storico a lungo termine in HA.
 - 🤖 **IA facoltativa.** Scegli qualsiasi entità [AI Task](https://www.home-assistant.io/integrations/ai_task/) (OpenAI, Google, Ollama…) e sarà lei a scrivere il testo delle notifiche. Decisioni e numeri vengono sempre dal modello integrato.
-- 📱 **Notifiche a scelta** (è ora di arieggiare / arieggiato / chiudi la finestra), con i pulsanti *Fatto* e *Rimanda di 1 h*, ore di silenzio, intervallo tra i promemoria e interruttore.
+- 📱 **Notifiche a scelta** (è ora di arieggiare / arieggiato / chiudi la finestra / piove), con i pulsanti *Fatto* e *Rimanda di 1 h*, ore di silenzio, intervallo tra i promemoria e interruttore.
 
 Se Fresh Air Advisor ti è utile, puoi sostenerne l'ulteriore sviluppo:
 

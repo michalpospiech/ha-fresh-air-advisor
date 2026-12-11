@@ -51,16 +51,16 @@
             "temperature": "Senzor teploty",
             "humidity": "Senzor vlhkosti",
             "co2": "Senzor CO₂",
-            "windows": "Okenné / dverové senzory",
-            "climate": "Termostat",
+            "windows": "Okná a dvere",
+            "climate": "Termostaty",
             "area": "Oblasť",
             "persons": "Osoby pre túto miestnosť",
             "aired_via": "Vetrá sa cez miestnosti"
           },
           "data_description": {
             "co2": "Voliteľné – nahradí odhad podľa času od posledného vetrania.",
-            "windows": "Voliteľné, ale odporúčané – potrebné na učenie a pripomienky zatvorenia okna.",
-            "climate": "Voliteľné – keď je vypnutý, miestnosť sa neberie ako vykurovaná.",
+            "windows": "Okenné či dverové senzory (binary_sensor) alebo okná na motor (cover; otvorené je vo všetkých stavoch okrem zatvorené). Voliteľné, ale odporúčané – potrebné na učenie a pripomienky zatvorenia okna aj pri daždi.",
+            "climate": "Voliteľné – jeden aj viac (napr. radiátor a klimatizácia). Miestnosť je vykurovaná, keď kúri ktorýkoľvek z nich; keď sú všetky vypnuté, neberie sa ako vykurovaná.",
             "area": "Voliteľné – priradí zariadenie miestnosti do oblasti.",
             "persons": "Voliteľné – napr. ľudia z jedného poschodia alebo domácnosti. Miestnosť sa berie ako obsadená len keď je doma niekto z nich a notifikácie k nej chodia len na ich telefóny. Prázdne = osoby z nastavení.",
             "aired_via": "Len pre miestnosti bez vlastných okien, napr. vnútornú chodbu. Miestnosť nikdy nedostane vlastnú výzvu na vetranie: keď potrebuje čerstvý vzduch, odporučí sa vyvetrať jednu z týchto miestností (s poznámkou nechať otvorené dvere) a ich vyvetranie sa započíta aj tejto miestnosti."
@@ -74,16 +74,16 @@
             "temperature": "Senzor teploty",
             "humidity": "Senzor vlhkosti",
             "co2": "Senzor CO₂",
-            "windows": "Okenné / dverové senzory",
-            "climate": "Termostat",
+            "windows": "Okná a dvere",
+            "climate": "Termostaty",
             "area": "Oblasť",
             "persons": "Osoby pre túto miestnosť",
             "aired_via": "Vetrá sa cez miestnosti"
           },
           "data_description": {
             "co2": "Voliteľné – nahradí odhad podľa času od posledného vetrania.",
-            "windows": "Voliteľné, ale odporúčané – potrebné na učenie a pripomienky zatvorenia okna.",
-            "climate": "Voliteľné – keď je vypnutý, miestnosť sa neberie ako vykurovaná.",
+            "windows": "Okenné či dverové senzory (binary_sensor) alebo okná na motor (cover; otvorené je vo všetkých stavoch okrem zatvorené). Voliteľné, ale odporúčané – potrebné na učenie a pripomienky zatvorenia okna aj pri daždi.",
+            "climate": "Voliteľné – jeden aj viac (napr. radiátor a klimatizácia). Miestnosť je vykurovaná, keď kúri ktorýkoľvek z nich; keď sú všetky vypnuté, neberie sa ako vykurovaná.",
             "area": "Voliteľné – priradí zariadenie miestnosti do oblasti.",
             "persons": "Voliteľné – napr. ľudia z jedného poschodia alebo domácnosti. Miestnosť sa berie ako obsadená len keď je doma niekto z nich a notifikácie k nej chodia len na ich telefóny. Prázdne = osoby z nastavení.",
             "aired_via": "Len pre miestnosti bez vlastných okien, napr. vnútornú chodbu. Miestnosť nikdy nedostane vlastnú výzvu na vetranie: keď potrebuje čerstvý vzduch, odporučí sa vyvetrať jednu z týchto miestností (s poznámkou nechať otvorené dvere) a ich vyvetranie sa započíta aj tejto miestnosti."
@@ -157,7 +157,7 @@
               "notify_services": "Upozornia sa vždy, napr. notify.rodina alebo Telegram. Keď sa nenájde žiadny cieľ, vytvorí sa trvalá notifikácia v HA.",
               "quiet_start": "V noci nechodia výzvy na vetranie (pripomienky zatvorenia okna chodia vždy).",
               "quiet_defer": "Počas nočného kľudu sa miestnosti neoznačia na vyvetranie (ak nejde o blízke riziko plesne alebo vlhkosť výrazne nad 'Vysoká vlhkosť') a 'Ďalšie vetranie' ukáže koniec nočného kľudu.",
-              "notify_types": "Nezaškrtnuté druhy sa neposielajú; entity a udalosti sa aktualizujú ďalej. „Vyvetrané“ príde, keď otvorené okno dosiahne odporúčanú dobu; „zatvor okno“ príde neskôr, keď je stále otvorené a vonku je zima (keď z ľudí miestnosti nikto nie je doma, dostanú ju všetci).",
+              "notify_types": "Nezaškrtnuté druhy sa neposielajú; entity a udalosti sa aktualizujú ďalej. „Vyvetrané“ príde, keď otvorené okno dosiahne odporúčanú dobu; „zatvor okno“ príde neskôr, keď je stále otvorené a vonku je zima (keď z ľudí miestnosti nikto nie je doma, dostanú ju všetci). „Prší“ príde, keď začne pršať (senzor dažďa alebo entita počasia) a niekde je otvorené okno.",
               "notify_batch_minutes": "Keď niektorá miestnosť potrebuje vyvetrať, počká sa tak dlho, aby miestnosti, ktoré prídu na rad krátko po nej, prišli v jednej správe. Pridajú sa aj miestnosti tesne pod prahom. 0 = poslať hneď.",
               "notify_max_per_hour": "0 = bez obmedzenia. Pripomienky 'zatvor okno' sa nikdy nezadržiavajú.",
               "notify_persistent": "Celý zoznam sa ukáže aj pod zvončekom v Home Assistante (telefón môže dlhú správu skrátiť). Ďalšie odporúčanie ho nahradí a zmizne, keď žiadna miestnosť nepotrebuje vyvetrať.",
@@ -195,7 +195,8 @@
               "cooling_enabled": "Navrhovať ochladenie vetraním",
               "min_open_minutes": "Najkratšie otvorenie, ktoré sa počíta ako vetranie",
               "auto_detect": "Rozpoznať vetranie aj bez okenných senzorov",
-              "forecast_max_wait": "Čakať na lepšie počasie najviac"
+              "forecast_max_wait": "Čakať na lepšie počasie najviac",
+              "min_abs_humidity_diff": "Vonku suchšie aspoň o"
             },
             "data_description": {
               "rh_target": "Vlhkosť, na ktorú sa chceš vetraním dostať.",
@@ -209,7 +210,8 @@
               "comfort_max": "Nad ňou poradca navrhne ochladenie vetraním, keď je vonku chladnejšie.",
               "min_open_minutes": "Kratšie otvorenie okna sa nezapočíta do „Počtu vetraní dnes“ a nevynuluje čas od posledného vetrania (minúty sa do „Doby vetrania dnes“ pripočítajú aj tak).",
               "auto_detect": "Rozpozná vetranie podľa rýchleho poklesu teploty a vlhkosti.",
-              "forecast_max_wait": "Koľko hodín smie vetranie počkať, keď hodinová predpoveď entity počasia sľubuje suchší vzduch, pri kúrení teplejší vzduch, v horúčave chladnejší vzduch alebo koniec dažďa. Naliehavé vetranie nikdy nečaká. 0 = vetrať vždy hneď."
+              "forecast_max_wait": "Koľko hodín smie vetranie počkať, keď hodinová predpoveď entity počasia sľubuje suchší vzduch, pri kúrení teplejší vzduch, v horúčave chladnejší vzduch alebo koniec dažďa. Naliehavé vetranie nikdy nečaká. 0 = vetrať vždy hneď.",
+              "min_abs_humidity_diff": "Vetranie sa počíta ako vysúšanie, len keď vonkajší vzduch nesie aspoň o toľko menej vody (absolútna vlhkosť) než vzduch v miestnosti. Vyššia hodnota = kvôli vlhkosti sa vetrá, len keď to zreteľne pomôže."
             }
           }
         }
@@ -395,7 +397,8 @@
         "recommendation": "Čas vyvetrať (ktoré miestnosti a ako dlho)",
         "before_leaving": "Vyvetraj, kým odídeš",
         "aired_enough": "Vyvetrané – môžeš zatvoriť okno",
-        "close_window": "Okno je otvorené príliš dlho – zatvor ho"
+        "close_window": "Okno je otvorené príliš dlho – zatvor ho",
+        "rain": "Prší – zatvor okno"
       }
     },
     "rain_sensor_mode": {

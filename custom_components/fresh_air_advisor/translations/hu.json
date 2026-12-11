@@ -51,16 +51,16 @@
             "temperature": "Hőmérséklet-érzékelő",
             "humidity": "Páratartalom-érzékelő",
             "co2": "CO₂-érzékelő",
-            "windows": "Ablak- / ajtóérzékelők",
-            "climate": "Termosztát",
+            "windows": "Ablakok és ajtók",
+            "climate": "Termosztátok",
             "area": "Terület",
             "persons": "A helyiség személyei",
             "aired_via": "Szellőztetés ezeken a helyiségeken át"
           },
           "data_description": {
             "co2": "Opcionális – a legutóbbi szellőztetés óta eltelt időn alapuló becslést váltja ki.",
-            "windows": "Opcionális, de ajánlott – a tanuláshoz és az ablakbezárási emlékeztetőkhöz szükséges.",
-            "climate": "Opcionális – ha ki van kapcsolva, a helyiség nem számít fűtöttnek.",
+            "windows": "Ablak- vagy ajtóérzékelők (binary_sensor) vagy motoros ablakok (cover; a zárt kivételével minden állapotban nyitottnak számít). Opcionális, de ajánlott – a tanuláshoz, az ablakbezárási és az esős emlékeztetőkhöz szükséges.",
+            "climate": "Opcionális – egy vagy több (pl. radiátor és klíma). A helyiség fűtöttnek számít, ha bármelyik fűt; ha mind ki van kapcsolva, nem számít fűtöttnek.",
             "area": "Opcionális – a helyiség eszközét egy területhez rendeli.",
             "persons": "Opcionális – pl. egy emelet vagy háztartás lakói. A helyiség csak akkor számít lakottnak, ha közülük valaki otthon van, és az értesítései csak az ő telefonjukra mennek. Üres = az általános beállítások személyei.",
             "aired_via": "Csak saját ablak nélküli helyiségekhez, pl. belső folyosóhoz. A helyiség soha nem kap saját emlékeztetőt: ha friss levegő kell neki, helyette e helyiségek egyikének szellőztetése javasolt (azzal, hogy maradjon nyitva az ajtó), és ezek szellőztetése ennek a helyiségnek is beszámít."
@@ -74,16 +74,16 @@
             "temperature": "Hőmérséklet-érzékelő",
             "humidity": "Páratartalom-érzékelő",
             "co2": "CO₂-érzékelő",
-            "windows": "Ablak- / ajtóérzékelők",
-            "climate": "Termosztát",
+            "windows": "Ablakok és ajtók",
+            "climate": "Termosztátok",
             "area": "Terület",
             "persons": "A helyiség személyei",
             "aired_via": "Szellőztetés ezeken a helyiségeken át"
           },
           "data_description": {
             "co2": "Opcionális – a legutóbbi szellőztetés óta eltelt időn alapuló becslést váltja ki.",
-            "windows": "Opcionális, de ajánlott – a tanuláshoz és az ablakbezárási emlékeztetőkhöz szükséges.",
-            "climate": "Opcionális – ha ki van kapcsolva, a helyiség nem számít fűtöttnek.",
+            "windows": "Ablak- vagy ajtóérzékelők (binary_sensor) vagy motoros ablakok (cover; a zárt kivételével minden állapotban nyitottnak számít). Opcionális, de ajánlott – a tanuláshoz, az ablakbezárási és az esős emlékeztetőkhöz szükséges.",
+            "climate": "Opcionális – egy vagy több (pl. radiátor és klíma). A helyiség fűtöttnek számít, ha bármelyik fűt; ha mind ki van kapcsolva, nem számít fűtöttnek.",
             "area": "Opcionális – a helyiség eszközét egy területhez rendeli.",
             "persons": "Opcionális – pl. egy emelet vagy háztartás lakói. A helyiség csak akkor számít lakottnak, ha közülük valaki otthon van, és az értesítései csak az ő telefonjukra mennek. Üres = az általános beállítások személyei.",
             "aired_via": "Csak saját ablak nélküli helyiségekhez, pl. belső folyosóhoz. A helyiség soha nem kap saját emlékeztetőt: ha friss levegő kell neki, helyette e helyiségek egyikének szellőztetése javasolt (azzal, hogy maradjon nyitva az ajtó), és ezek szellőztetése ennek a helyiségnek is beszámít."
@@ -157,7 +157,7 @@
               "notify_services": "Mindig értesülnek, pl. notify.csalad vagy egy Telegram-értesítő. Ha nincs címzett, állandó értesítés jön létre a HA-ban.",
               "quiet_start": "A csendes időszakban nincs szellőztetési emlékeztető (az ablakbezárási emlékeztetők ilyenkor is mennek).",
               "quiet_defer": "A csendes időszakban a helyiségek nem kapnak szellőztetési jelzést (kivéve penészveszély közelében vagy jóval a 'Magas páratartalom' felett), a 'Következő szellőztetés' pedig a csendes időszak végét mutatja.",
-              "notify_types": "A nem bejelölt fajták nem kerülnek kiküldésre; az entitások és események továbbra is frissülnek. A „Kiszellőztetve” akkor érkezik, amikor a nyitott ablak eléri a javasolt időt; a „Csukd be az ablakot” később, ha még mindig nyitva van és kint hideg van (ha senki sincs otthon, a helyiség minden személyének).",
+              "notify_types": "A nem bejelölt fajták nem kerülnek kiküldésre; az entitások és események továbbra is frissülnek. A „Kiszellőztetve” akkor érkezik, amikor a nyitott ablak eléri a javasolt időt; a „Csukd be az ablakot” később, ha még mindig nyitva van és kint hideg van (ha senki sincs otthon, a helyiség minden személyének). Az „Esik az eső” akkor érkezik, amikor esni kezd (esőérzékelő vagy időjárás-entitás), és valahol nyitva van egy ablak.",
               "notify_batch_minutes": "Ha egy helyiséget szellőztetni kell, ennyit vár, hogy a röviddel utána sorra kerülő helyiségek egy üzenetben jöjjenek. A küszöb alatt kevéssel lévő helyiségek is bekerülnek. 0 = azonnali küldés.",
               "notify_max_per_hour": "0 = nincs korlát. Az 'ablak bezárása' emlékeztetők soha nem maradnak vissza.",
               "notify_persistent": "A teljes lista a Home Assistant csengője alatt is megjelenik (a telefon levághatja a hosszú üzenetet). A következő javaslat lecseréli, és eltűnik, ha egyik helyiséget sem kell szellőztetni.",
@@ -195,7 +195,8 @@
               "cooling_enabled": "Szellőztetéses hűtés javaslata",
               "min_open_minutes": "Szellőztetésnek számító legrövidebb nyitás",
               "auto_detect": "Szellőztetés felismerése ablakérzékelők nélkül",
-              "forecast_max_wait": "Legfeljebb ennyit vár jobb időre"
+              "forecast_max_wait": "Legfeljebb ennyit vár jobb időre",
+              "min_abs_humidity_diff": "Kint legalább ennyivel szárazabb"
             },
             "data_description": {
               "rh_target": "A szellőztetéssel elérni kívánt páratartalom.",
@@ -209,7 +210,8 @@
               "comfort_max": "E fölött a tanácsadó szellőztetéses hűtést javasol, ha kint hűvösebb van.",
               "min_open_minutes": "A rövidebb ablaknyitások nem számítanak bele a „Mai szellőztetések” számába, és nem nullázzák a legutóbbi szellőztetés óta eltelt időt (perceik azért beleszámítanak a „Mai szellőztetési időbe”).",
               "auto_detect": "A hőmérséklet és a páratartalom gyors csökkenéséből ismeri fel a szellőztetést.",
-              "forecast_max_wait": "Hány órát várhat a szellőztetés, ha az időjárás-entitás óránkénti előrejelzése szárazabb levegőt, fűtéskor melegebb, kánikulában hűvösebb levegőt vagy az eső végét ígéri. A sürgős szellőztetés sosem vár. 0 = mindig azonnal szellőztessen."
+              "forecast_max_wait": "Hány órát várhat a szellőztetés, ha az időjárás-entitás óránkénti előrejelzése szárazabb levegőt, fűtéskor melegebb, kánikulában hűvösebb levegőt vagy az eső végét ígéri. A sürgős szellőztetés sosem vár. 0 = mindig azonnal szellőztessen.",
+              "min_abs_humidity_diff": "A szellőztetés csak akkor számít szárításnak, ha a kinti levegő legalább ennyivel kevesebb vizet tartalmaz (abszolút páratartalom), mint a helyiség levegője. Magasabb érték = a pára miatt csak akkor szellőztet, ha az egyértelműen segít."
             }
           }
         }
@@ -395,7 +397,8 @@
         "recommendation": "Ideje szellőztetni (melyik helyiséget és meddig)",
         "before_leaving": "Szellőztess, mielőtt elmész",
         "aired_enough": "Kiszellőztetve – becsukhatod az ablakot",
-        "close_window": "Túl sokáig nyitva az ablak – csukd be"
+        "close_window": "Túl sokáig nyitva az ablak – csukd be",
+        "rain": "Esik az eső – csukd be az ablakot"
       }
     },
     "rain_sensor_mode": {

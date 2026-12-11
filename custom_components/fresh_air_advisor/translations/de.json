@@ -51,16 +51,16 @@
             "temperature": "Temperatursensor",
             "humidity": "Feuchtesensor",
             "co2": "CO₂-Sensor",
-            "windows": "Fenster-/Türsensoren",
-            "climate": "Thermostat",
+            "windows": "Fenster und Türen",
+            "climate": "Thermostate",
             "area": "Bereich",
             "persons": "Personen für diesen Raum",
             "aired_via": "Gelüftet über Räume"
           },
           "data_description": {
             "co2": "Optional – ersetzt die Schätzung über die Zeit seit dem letzten Lüften.",
-            "windows": "Optional, aber empfohlen – nötig für das Lernen und die Erinnerung, das Fenster zu schließen.",
-            "climate": "Optional – ist er aus, gilt der Raum als nicht beheizt.",
+            "windows": "Fenster- oder Türkontakte (binary_sensor) oder motorisierte Fenster (cover; offen in jedem Zustand außer geschlossen). Optional, aber empfohlen – nötig für das Lernen und die Erinnerungen, das Fenster zu schließen, auch bei Regen.",
+            "climate": "Optional – einer oder mehrere (z. B. Heizkörper und Klimaanlage). Der Raum gilt als beheizt, wenn einer davon heizt; sind alle aus, gilt er als nicht beheizt.",
             "area": "Optional – ordnet das Raumgerät einem Bereich zu.",
             "persons": "Optional – z. B. die Personen eines Stockwerks oder Haushalts. Der Raum gilt nur als bewohnt, wenn eine von ihnen zu Hause ist, und Benachrichtigungen gehen nur an ihre Telefone. Leer = Personen aus den allgemeinen Einstellungen.",
             "aired_via": "Nur für Räume ohne eigene Fenster, z. B. einen innenliegenden Flur. Der Raum bekommt nie eine eigene Lüftungserinnerung: Braucht er frische Luft, wird stattdessen einer dieser Räume empfohlen (mit dem Hinweis, die Tür offen zu lassen), und das Lüften dieser Räume zählt auch für diesen Raum."
@@ -74,16 +74,16 @@
             "temperature": "Temperatursensor",
             "humidity": "Feuchtesensor",
             "co2": "CO₂-Sensor",
-            "windows": "Fenster-/Türsensoren",
-            "climate": "Thermostat",
+            "windows": "Fenster und Türen",
+            "climate": "Thermostate",
             "area": "Bereich",
             "persons": "Personen für diesen Raum",
             "aired_via": "Gelüftet über Räume"
           },
           "data_description": {
             "co2": "Optional – ersetzt die Schätzung über die Zeit seit dem letzten Lüften.",
-            "windows": "Optional, aber empfohlen – nötig für das Lernen und die Erinnerung, das Fenster zu schließen.",
-            "climate": "Optional – ist er aus, gilt der Raum als nicht beheizt.",
+            "windows": "Fenster- oder Türkontakte (binary_sensor) oder motorisierte Fenster (cover; offen in jedem Zustand außer geschlossen). Optional, aber empfohlen – nötig für das Lernen und die Erinnerungen, das Fenster zu schließen, auch bei Regen.",
+            "climate": "Optional – einer oder mehrere (z. B. Heizkörper und Klimaanlage). Der Raum gilt als beheizt, wenn einer davon heizt; sind alle aus, gilt er als nicht beheizt.",
             "area": "Optional – ordnet das Raumgerät einem Bereich zu.",
             "persons": "Optional – z. B. die Personen eines Stockwerks oder Haushalts. Der Raum gilt nur als bewohnt, wenn eine von ihnen zu Hause ist, und Benachrichtigungen gehen nur an ihre Telefone. Leer = Personen aus den allgemeinen Einstellungen.",
             "aired_via": "Nur für Räume ohne eigene Fenster, z. B. einen innenliegenden Flur. Der Raum bekommt nie eine eigene Lüftungserinnerung: Braucht er frische Luft, wird stattdessen einer dieser Räume empfohlen (mit dem Hinweis, die Tür offen zu lassen), und das Lüften dieser Räume zählt auch für diesen Raum."
@@ -157,7 +157,7 @@
               "notify_services": "Werden immer benachrichtigt, z. B. notify.familie oder ein Telegram-Notifier. Wird kein Ziel gefunden, entsteht eine dauerhafte Benachrichtigung in HA.",
               "quiet_start": "Während der Ruhezeit keine Lüftungserinnerungen (Erinnerungen zum Schließen des Fensters kommen trotzdem).",
               "quiet_defer": "In der Ruhezeit werden Räume nicht zum Lüften markiert (außer nahe der Schimmelgrenze oder deutlich über 'Hohe Luftfeuchtigkeit'), und 'Nächstes Lüften' zeigt das Ende der Ruhezeit.",
-              "notify_types": "Nicht angehakte Arten werden nicht gesendet; Entitäten und Ereignisse werden weiter aktualisiert. „Genug gelüftet“ kommt, wenn ein offenes Fenster die empfohlene Zeit erreicht; „Fenster schließen“ kommt später, wenn es noch offen und draußen kalt ist (an alle Personen des Raums, wenn niemand zu Hause ist).",
+              "notify_types": "Nicht angehakte Arten werden nicht gesendet; Entitäten und Ereignisse werden weiter aktualisiert. „Genug gelüftet“ kommt, wenn ein offenes Fenster die empfohlene Zeit erreicht; „Fenster schließen“ kommt später, wenn es noch offen und draußen kalt ist (an alle Personen des Raums, wenn niemand zu Hause ist). „Es regnet“ kommt, wenn es zu regnen beginnt (Regensensor oder Wetter-Entität), während ein Fenster offen ist.",
               "notify_batch_minutes": "Braucht ein Raum frische Luft, wird so lange gewartet, dass kurz danach fällige Räume in derselben Nachricht kommen. Räume knapp unter der Schwelle kommen dazu. 0 = sofort senden.",
               "notify_max_per_hour": "0 = kein Limit. Erinnerungen 'Fenster schließen' werden nie zurückgehalten.",
               "notify_persistent": "Die ganze Liste erscheint auch unter der Glocke in Home Assistant (ein Handy kann lange Nachrichten kürzen). Die nächste Empfehlung ersetzt sie, und sie verschwindet, sobald kein Raum mehr Lüften braucht.",
@@ -195,7 +195,8 @@
               "cooling_enabled": "Kühlung durch Lüften vorschlagen",
               "min_open_minutes": "Kürzeste Öffnung, die als Lüften zählt",
               "auto_detect": "Lüften ohne Fenstersensoren erkennen",
-              "forecast_max_wait": "Höchstens auf besseres Wetter warten"
+              "forecast_max_wait": "Höchstens auf besseres Wetter warten",
+              "min_abs_humidity_diff": "Draußen mindestens so viel trockener"
             },
             "data_description": {
               "rh_target": "Feuchte, die du durch Lüften erreichen willst.",
@@ -209,7 +210,8 @@
               "comfort_max": "Darüber schlägt der Berater Kühlung durch Lüften vor, wenn es draußen kühler ist.",
               "min_open_minutes": "Kürzere Fensteröffnungen zählen nicht zu „Lüftungen heute“ und setzen die Zeit seit dem letzten Lüften nicht zurück (ihre Minuten zählen trotzdem zu „Lüftungsdauer heute“).",
               "auto_detect": "Erkennt Lüften an einem schnellen Abfall von Temperatur und Feuchte.",
-              "forecast_max_wait": "Wie viele Stunden das Lüften warten darf, wenn die stündliche Vorhersage der Wetter-Entität trockenere Luft, beim Heizen wärmere Luft, bei Hitze kühlere Luft oder das Ende des Regens verspricht. Dringendes Lüften wartet nie. 0 = immer sofort lüften."
+              "forecast_max_wait": "Wie viele Stunden das Lüften warten darf, wenn die stündliche Vorhersage der Wetter-Entität trockenere Luft, beim Heizen wärmere Luft, bei Hitze kühlere Luft oder das Ende des Regens verspricht. Dringendes Lüften wartet nie. 0 = immer sofort lüften.",
+              "min_abs_humidity_diff": "Lüften zählt nur dann als Trocknen, wenn die Außenluft mindestens so viel weniger Wasser (absolute Feuchte) enthält als die Raumluft. Höher = wegen Feuchte wird nur gelüftet, wenn es deutlich hilft."
             }
           }
         }
@@ -395,7 +397,8 @@
         "recommendation": "Zeit zu lüften (welche Räume und wie lange)",
         "before_leaving": "Lüfte, bevor du gehst",
         "aired_enough": "Genug gelüftet – du kannst das Fenster schließen",
-        "close_window": "Fenster zu lange offen – schließ es"
+        "close_window": "Fenster zu lange offen – schließ es",
+        "rain": "Es regnet – Fenster schließen"
       }
     },
     "rain_sensor_mode": {

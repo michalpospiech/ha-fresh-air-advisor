@@ -51,16 +51,16 @@
             "temperature": "Czujnik temperatury",
             "humidity": "Czujnik wilgotności",
             "co2": "Czujnik CO₂",
-            "windows": "Czujniki okien / drzwi",
-            "climate": "Termostat",
+            "windows": "Okna i drzwi",
+            "climate": "Termostaty",
             "area": "Obszar",
             "persons": "Osoby dla tego pomieszczenia",
             "aired_via": "Wietrzone przez pomieszczenia"
           },
           "data_description": {
             "co2": "Opcjonalnie – zastępuje szacunek na podstawie czasu od ostatniego wietrzenia.",
-            "windows": "Opcjonalnie, ale zalecane – potrzebne do nauki i przypomnień o zamknięciu okna.",
-            "climate": "Opcjonalnie – gdy jest wyłączony, pomieszczenie nie jest traktowane jako ogrzewane.",
+            "windows": "Czujniki okien lub drzwi (binary_sensor) albo okna z napędem (cover; otwarte w każdym stanie oprócz zamkniętego). Opcjonalnie, ale zalecane – potrzebne do nauki i przypomnień o zamknięciu okna, także gdy pada.",
+            "climate": "Opcjonalnie – jeden lub więcej (np. grzejnik i klimatyzator). Pomieszczenie jest ogrzewane, gdy grzeje którykolwiek z nich; gdy wszystkie są wyłączone, nie jest traktowane jako ogrzewane.",
             "area": "Opcjonalnie – przypisuje urządzenie pomieszczenia do obszaru.",
             "persons": "Opcjonalnie – np. osoby z jednego piętra lub gospodarstwa domowego. Pomieszczenie jest zajęte tylko wtedy, gdy ktoś z nich jest w domu, a powiadomienia trafiają tylko na ich telefony. Puste = osoby z ustawień ogólnych.",
             "aired_via": "Tylko dla pomieszczeń bez własnych okien, np. wewnętrznego korytarza. Pomieszczenie nigdy nie dostaje własnego przypomnienia: gdy potrzebuje świeżego powietrza, zalecane jest wywietrzenie jednego z tych pomieszczeń (z uwagą, by zostawić otwarte drzwi), a ich wietrzenie liczy się także dla tego pomieszczenia."
@@ -74,16 +74,16 @@
             "temperature": "Czujnik temperatury",
             "humidity": "Czujnik wilgotności",
             "co2": "Czujnik CO₂",
-            "windows": "Czujniki okien / drzwi",
-            "climate": "Termostat",
+            "windows": "Okna i drzwi",
+            "climate": "Termostaty",
             "area": "Obszar",
             "persons": "Osoby dla tego pomieszczenia",
             "aired_via": "Wietrzone przez pomieszczenia"
           },
           "data_description": {
             "co2": "Opcjonalnie – zastępuje szacunek na podstawie czasu od ostatniego wietrzenia.",
-            "windows": "Opcjonalnie, ale zalecane – potrzebne do nauki i przypomnień o zamknięciu okna.",
-            "climate": "Opcjonalnie – gdy jest wyłączony, pomieszczenie nie jest traktowane jako ogrzewane.",
+            "windows": "Czujniki okien lub drzwi (binary_sensor) albo okna z napędem (cover; otwarte w każdym stanie oprócz zamkniętego). Opcjonalnie, ale zalecane – potrzebne do nauki i przypomnień o zamknięciu okna, także gdy pada.",
+            "climate": "Opcjonalnie – jeden lub więcej (np. grzejnik i klimatyzator). Pomieszczenie jest ogrzewane, gdy grzeje którykolwiek z nich; gdy wszystkie są wyłączone, nie jest traktowane jako ogrzewane.",
             "area": "Opcjonalnie – przypisuje urządzenie pomieszczenia do obszaru.",
             "persons": "Opcjonalnie – np. osoby z jednego piętra lub gospodarstwa domowego. Pomieszczenie jest zajęte tylko wtedy, gdy ktoś z nich jest w domu, a powiadomienia trafiają tylko na ich telefony. Puste = osoby z ustawień ogólnych.",
             "aired_via": "Tylko dla pomieszczeń bez własnych okien, np. wewnętrznego korytarza. Pomieszczenie nigdy nie dostaje własnego przypomnienia: gdy potrzebuje świeżego powietrza, zalecane jest wywietrzenie jednego z tych pomieszczeń (z uwagą, by zostawić otwarte drzwi), a ich wietrzenie liczy się także dla tego pomieszczenia."
@@ -157,7 +157,7 @@
               "notify_services": "Powiadamiane zawsze, np. notify.rodzina albo Telegram. Jeśli nie znaleziono odbiorcy, tworzone jest trwałe powiadomienie w HA.",
               "quiet_start": "W czasie ciszy nocnej nie ma przypomnień o wietrzeniu (przypomnienia o zamknięciu okna są wysyłane zawsze).",
               "quiet_defer": "W czasie ciszy nocnej pomieszczenia nie są oznaczane do wietrzenia (chyba że grozi pleśń lub wilgotność jest znacznie powyżej 'Wysoka wilgotność'), a 'Następne wietrzenie' pokazuje koniec ciszy nocnej.",
-              "notify_types": "Niezaznaczone rodzaje nie są wysyłane; encje i zdarzenia nadal się aktualizują. „Wywietrzone” przychodzi, gdy otwarte okno osiągnie zalecany czas; „zamknij okno” przychodzi później, gdy wciąż jest otwarte, a na zewnątrz jest zimno (do wszystkich osób pomieszczenia, jeśli nikogo nie ma w domu).",
+              "notify_types": "Niezaznaczone rodzaje nie są wysyłane; encje i zdarzenia nadal się aktualizują. „Wywietrzone” przychodzi, gdy otwarte okno osiągnie zalecany czas; „zamknij okno” przychodzi później, gdy wciąż jest otwarte, a na zewnątrz jest zimno (do wszystkich osób pomieszczenia, jeśli nikogo nie ma w domu). „Pada deszcz” przychodzi, gdy zaczyna padać (czujnik deszczu lub encja pogody), a gdzieś jest otwarte okno.",
               "notify_batch_minutes": "Gdy pomieszczenie wymaga wietrzenia, odczekaj tyle, aby pomieszczenia, które dojdą zaraz po nim, przyszły w jednej wiadomości. Dołączą też pomieszczenia tuż poniżej progu. 0 = wyślij od razu.",
               "notify_max_per_hour": "0 = bez limitu. Przypomnienia 'zamknij okno' nigdy nie są wstrzymywane.",
               "notify_persistent": "Pełna lista pojawi się też pod dzwonkiem w Home Assistant (telefon może skrócić długą wiadomość). Następne zalecenie ją zastąpi, a znika, gdy żadne pomieszczenie nie wymaga wietrzenia.",
@@ -195,7 +195,8 @@
               "cooling_enabled": "Proponuj chłodzenie wietrzeniem",
               "min_open_minutes": "Najkrótsze otwarcie liczone jako wietrzenie",
               "auto_detect": "Wykrywaj wietrzenie bez czujników okien",
-              "forecast_max_wait": "Czekaj na lepszą pogodę najwyżej"
+              "forecast_max_wait": "Czekaj na lepszą pogodę najwyżej",
+              "min_abs_humidity_diff": "Na zewnątrz suchsze co najmniej o"
             },
             "data_description": {
               "rh_target": "Wilgotność, którą chcesz osiągnąć wietrzeniem.",
@@ -209,7 +210,8 @@
               "comfort_max": "Powyżej tej wartości doradca zaproponuje chłodzenie wietrzeniem, gdy na zewnątrz jest chłodniej.",
               "min_open_minutes": "Krótsze otwarcia okna nie są liczone w „Liczbie wietrzeń dziś” i nie zerują czasu od ostatniego wietrzenia (ich minuty i tak wliczają się do „Czasu wietrzenia dziś”).",
               "auto_detect": "Rozpoznaje wietrzenie po szybkim spadku temperatury i wilgotności.",
-              "forecast_max_wait": "Ile godzin wietrzenie może poczekać, gdy godzinowa prognoza encji pogody obiecuje suchsze powietrze, podczas ogrzewania cieplejsze, w upale chłodniejsze albo koniec deszczu. Pilne wietrzenie nigdy nie czeka. 0 = zawsze wietrz od razu."
+              "forecast_max_wait": "Ile godzin wietrzenie może poczekać, gdy godzinowa prognoza encji pogody obiecuje suchsze powietrze, podczas ogrzewania cieplejsze, w upale chłodniejsze albo koniec deszczu. Pilne wietrzenie nigdy nie czeka. 0 = zawsze wietrz od razu.",
+              "min_abs_humidity_diff": "Wietrzenie liczy się jako osuszanie tylko wtedy, gdy powietrze na zewnątrz zawiera co najmniej o tyle mniej wody (wilgotność bezwzględna) niż powietrze w pomieszczeniu. Wyższa wartość = z powodu wilgoci wietrzy się tylko wtedy, gdy to wyraźnie pomaga."
             }
           }
         }
@@ -395,7 +397,8 @@
         "recommendation": "Czas wywietrzyć (które pomieszczenia i jak długo)",
         "before_leaving": "Wywietrz, zanim wyjdziesz",
         "aired_enough": "Wywietrzone – możesz zamknąć okno",
-        "close_window": "Okno otwarte za długo – zamknij je"
+        "close_window": "Okno otwarte za długo – zamknij je",
+        "rain": "Pada deszcz – zamknij okno"
       }
     },
     "rain_sensor_mode": {

@@ -34,11 +34,11 @@ Attributes: `duration_min`, `need`, `reasons` (codes), `reasons_text` (in the no
 |---|---|
 | `recommended` | Same as the binary sensor |
 | `window_open` | A window of the room is open |
-| `heating` | The room is heated (heating season and thermostat not off) |
+| `heating` | The room is heated (heating season, and at least one thermostat of the room heats if it has any) |
 | `occupied` | At least one of the room's people is home |
 | `reasons`, `reasons_text` | Why: `humidity_high`, `mould_risk`, `co2_high`, `stale_air`, `cooling`, `air_dry_keep_short`, `outside_too_humid` |
 | `humidity_score`, `mould_score`, `air_score`, `cooling_score` | Partial scores 0–100 |
-| `effective_for_humidity` | Outdoor air holds at least 0.5 g/m³ less water, so airing dries the room |
+| `effective_for_humidity` | Outdoor air holds at least *Minimum drier outside air* (0.5 g/m³) less water, so airing dries the room |
 | `abs_humidity_outdoor` | g/m³ |
 | `occupied_minutes_since_airing` | The stale-air counter |
 | `snoozed_until` | End of a snooze |
@@ -105,6 +105,7 @@ Events fire even when the notification kind or all notifications are turned off,
 | `fresh_air_advisor_recommendation` | A reminder goes out (same rules as the notification, after gathering, without the notification switch) | `entry_id`, `outdoor_temperature`, `rooms`: room payloads of the due rooms, most needed first; `also_rooms`: rooms just below the threshold that join the message |
 | `fresh_air_advisor_aired_enough` | An open window reached the recommended time | `entry_id`, room payload, `open_minutes`, `recommended_minutes` |
 | `fresh_air_advisor_close_window` | A window stays open too long while it is cold outside | `entry_id`, room payload, `open_minutes`, `recommended_minutes` |
+| `fresh_air_advisor_rain` | It started to rain while windows are open (at most once an hour, see [It's raining](notifications.md#its-raining)) | `entry_id`, `rooms`: `[{room, open_minutes}]` of the rooms with an open window |
 
 Room payload: `room`, `duration_min`, `need`, `temperature`, `humidity`, `abs_humidity_in`, `abs_humidity_out`, `surface_rh`, `expected_temp_drop`, `expected_rh_after`, `heating`, `reasons`, `reasons_text`, `limited_by`, `via_rooms` (rooms without windows aired through this one), `before_leaving`, `leaving_at`, `back_at`.
 

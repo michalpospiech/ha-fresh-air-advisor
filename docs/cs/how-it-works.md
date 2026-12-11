@@ -2,13 +2,13 @@
 
 🇬🇧 [English](../en/how-it-works.md) · 🇨🇿 **Čeština** · [Obsah](README.md)
 
-Každých 60 sekund a hned po změně okenního čidla integrace vyhodnotí všechny místnosti. Tato kapitola ten výpočet prochází krok za krokem. Hodnoty v závorkách jsou výchozí a dají se změnit v [Nastavení](configuration.md).
+Každých 60 sekund a hned po změně okna (kontaktu nebo okna na motor) integrace vyhodnotí všechny místnosti. Tato kapitola ten výpočet prochází krok za krokem. Hodnoty v závorkách jsou výchozí a dají se změnit v [Nastavení](configuration.md). Odkud se vzorce a výchozí hodnoty berou, je v [Zdroje a předpoklady](sources.md).
 
 ## 1. Absolutní vlhkost
 
 Relativní vlhkost (RV) závisí na teplotě: studený vzduch s 90 % RV nese méně vody než teplý vzduch s 50 % RV. Větrání místnost vysuší, jen když venkovní vzduch nese méně vody, a proto integrace porovnává **absolutní vlhkost** (AV, gramy vody v m³ vzduchu). Počítá ji z teploty a RV Magnusovým vzorcem (konstanty podle Sonntaga 1990, platné od −45 do 60 °C).
 
-Větrání se bere jako **účinné na vlhkost**, když je venkovní AV aspoň o 0,5 g/m³ nižší než vnitřní. To je atribut `effective_for_humidity` senzoru *Potřeba větrání*.
+Větrání se bere jako **účinné na vlhkost**, když je venkovní AV aspoň o *Venku sušeji aspoň o* (0,5 g/m³) nižší než vnitřní. To je atribut `effective_for_humidity` senzoru *Potřeba větrání*.
 
 Příklad: 22 °C a 60 % uvnitř je 11,6 g/m³. 0 °C a 90 % venku je 4,4 g/m³. Větrání vodu odvede, přestože je venku relativní vlhkost vyšší.
 
@@ -157,7 +157,7 @@ Jestli **teď** prší, se pozná podle stavu entity počasí (*rainy*, *pouring
 
 Čidlo, které je nedostupné nebo neznámé, se vynechá, stejně tak entita počasí. Čidlo deště, hlavně zátopové, zůstává mokré ještě dlouho po dešti, proto **„mokro“ platí jen 60 minut** od zapnutí čidla, pokud déšť nehlásí i entita počasí.
 
-S čidlem deště, ale **bez hodinové předpovědi**, větrání čeká, dokud prší, nejvýš *Čekat na lepší počasí nejvýš* od chvíle, kdy potřeba vznikla; *Další větrání* ukazuje tento nejzazší čas. Výsledek ukazuje atribut `raining` senzoru *Venkovní absolutní vlhkost*.
+S čidlem deště, ale **bez hodinové předpovědi**, větrání čeká, dokud prší, nejvýš *Čekat na lepší počasí nejvýš* od chvíle, kdy potřeba vznikla; *Další větrání* ukazuje tento nejzazší čas. Výsledek ukazuje atribut `raining` senzoru *Venkovní absolutní vlhkost*. Když začne pršet a je otevřené okno, přijde notifikace [Prší](notifications.md#prší).
 
 ## Než odejdeš
 
@@ -193,7 +193,7 @@ Obydlenost rozhoduje o dvou věcech: počítadlo vydýchaného vzduchu běží, 
 
 ## Topná sezóna
 
-Topná sezóna je, když je indikátor topení zapnutý (entita `climate` v režimu `heat`, `auto` nebo `heat_cool`), nebo bez indikátoru, když je venku chladněji než práh (14 °C). Místnost s termostatem `off` není vytápěná ani v topné sezóně. Topení ovlivňuje dobu větrání (kroky 4.5 a 4.6), skóre ochlazení a učení doby chladnutí.
+Topná sezóna je, když je indikátor topení zapnutý (entita `climate` v režimu `heat`, `auto` nebo `heat_cool`), nebo bez indikátoru, když je venku chladněji než práh (14 °C). Místnost s termostaty je vytápěná, jen když aspoň jeden z nich topí (režim `heat`, `auto` nebo `heat_cool`), takže radiátor a klimatizace můžou být v jedné místnosti; když jsou všechny `off` (nebo `cool`), není vytápěná ani v topné sezóně. Nedostupné termostaty se vynechají. Topení ovlivňuje dobu větrání (kroky 4.5 a 4.6), skóre ochlazení a učení doby chladnutí.
 
 ## Co se počítá jako větrání
 

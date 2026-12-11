@@ -17,6 +17,7 @@ Tato dokumentace podrobně popisuje, jak integrace funguje a jak ji nastavit. Kr
 | [Notifikace](notifications.md) | Druhy notifikací, kdo je dostane a kdy, tlačítka, texty od AI |
 | [Entity, služby a události](entities.md) | Všechny entity a atributy, služby, události, diagnostika |
 | [Řešení problémů](troubleshooting.md) | Časté otázky: nepřišla notifikace, nic se nenaučilo, divný odhad |
+| [Zdroje a předpoklady](sources.md) | Odkud se berou vzorce a výchozí hodnoty: normy, doporučení, pravidla a vlastní volby integrace |
 
 ## V jednom odstavci
 

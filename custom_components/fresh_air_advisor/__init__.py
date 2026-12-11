@@ -12,9 +12,12 @@ from homeassistant.helpers.typing import ConfigType
 from .const import (
     ATTR_MINUTES,
     ATTR_NOTIFY,
+    CONF_CLIMATE,
     CONF_NOTIFY_TYPES,
     DOMAIN,
     NOTIFY_BEFORE_LEAVING,
+    NOTIFY_CLOSE_WINDOW,
+    NOTIFY_RAIN,
     NOTIFY_RECOMMENDATION,
     SERVICE_EVALUATE,
     SERVICE_MARK_VENTILATED,
@@ -120,7 +123,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: VentilationConfigEntry) 
 
 
 async def async_migrate_entry(hass: HomeAssistant, entry: VentilationConfigEntry) -> bool:
-    """1.1 -> 1.2: the new notification kind "Air out before you leave" is on wherever "Time to air out" is."""
+    """1.1 -> 1.2: the new notification kind "Air out before you leave" is on wherever "Time to air out" is.
+    1.2 -> 1.3: "It's raining, close the window" is on wherever "Close the window" is, and the
+    thermostat of a room is a list (a room can have several)."""
     if entry.version > 1:
         return False
     if entry.minor_version < 2:
@@ -129,6 +134,17 @@ async def async_migrate_entry(hass: HomeAssistant, entry: VentilationConfigEntry
         if isinstance(types, list) and NOTIFY_RECOMMENDATION in types and NOTIFY_BEFORE_LEAVING not in types:
             options[CONF_NOTIFY_TYPES] = [*types, NOTIFY_BEFORE_LEAVING]
         hass.config_entries.async_update_entry(entry, options=options, minor_version=2)
+    if entry.minor_version < 3:
+        options = dict(entry.options)
+        types = options.get(CONF_NOTIFY_TYPES)
+        if isinstance(types, list) and NOTIFY_CLOSE_WINDOW in types and NOTIFY_RAIN not in types:
+            options[CONF_NOTIFY_TYPES] = [*types, NOTIFY_RAIN]
+        for subentry in list(entry.subentries.values()):
+            if isinstance(climate := subentry.data.get(CONF_CLIMATE), str):
+                hass.config_entries.async_update_subentry(
+                    entry, subentry, data={**subentry.data, CONF_CLIMATE: [climate]}
+                )
+        hass.config_entries.async_update_entry(entry, options=options, minor_version=3)
     return True
 
 

@@ -10,7 +10,7 @@
 
 Volitelné, ale rady s nimi budou lepší:
 
-- **Okenní a dveřní kontakty** (jen venkovní okna a dveře). Jsou potřeba pro učení, pro notifikace *vyvětráno* a *zavři okno* a pro přesné statistiky větrání.
+- **Okenní a dveřní kontakty** nebo **okna na motor** (`cover`), jen venkovní okna a dveře. Jsou potřeba pro učení, pro notifikace *vyvětráno*, *zavři okno* a *prší* a pro přesné statistiky větrání.
 - **Čidla CO₂.** Nahradí odhad vydýchaného vzduchu podle času.
 - **Entity `person`** lidí, kteří tu bydlí. Notifikace pak chodí jen těm, kdo jsou doma, a vydýchaný vzduch se počítá jen, když je někdo doma.
 - **Indikátor topné sezóny** (`input_boolean`, vypínač, binární senzor nebo entita `climate`).
@@ -41,7 +41,7 @@ Všechno ostatní má rozumné výchozí hodnoty a dá se později změnit v mo�
 Místnosti se přidávají na kartě integrace tlačítkem **Přidat místnost**. Každá místnost je samostatné zařízení s vlastními entitami. U každé nastavíš:
 
 - čidlo teploty a vlhkosti (povinné),
-- čidlo CO₂, okenní a dveřní kontakty, termostat, oblast (volitelné),
+- čidlo CO₂, okenní a dveřní kontakty nebo okna na motor, termostaty, oblast (volitelné),
 - **Osoby pro tuto místnost**, když místnost patří jen části domácnosti, třeba jednomu patru dvougeneračního domu,
 - **Větrá se přes místnosti**, když místnost nemá vlastní okna, třeba vnitřní chodba (viz [Jak rozhoduje](how-it-works.md#místnosti-bez-oken)).
 

@@ -38,9 +38,9 @@ Do not use an entity that switches on and off during the day (e.g. the boiler ru
 | Quiet hours start / end | 22:00 / 07:00 | No airing reminders during this time. Start = end turns quiet hours off. |
 | Postpone non-urgent airing during quiet hours | on | During quiet hours a room is not marked for airing unless it is urgent, and *Next airing* shows the end of the quiet hours. See [Quiet hours](how-it-works.md#quiet-hours). |
 | Gather reminders for | 3 min (0–30) | Rooms that become due within this time share one message; rooms just below the threshold join it. 0 = send right away. See [One message instead of many](notifications.md#one-message-instead-of-many). |
-| Maximum messages per hour per recipient | 0 (0–20) | 0 = no limit. *Window open too long* is never held back. |
+| Maximum messages per hour per recipient | 0 (0–20) | 0 = no limit. *Window open too long* and *It's raining* are never held back. |
 | Copy the advice into Home Assistant notifications | on | The full advice also appears under the bell in Home Assistant, replaced by the next one and removed once no room needs airing. |
-| Notifications to send | all four | *Time to air out*, *Air out before you leave*, *Aired enough*, *Window open too long*. Unchecked kinds are not sent, but entities and events still update. |
+| Notifications to send | all five | *Time to air out*, *Air out before you leave*, *Aired enough*, *Window open too long*, *It's raining*. Unchecked kinds are not sent, but entities and events still update. |
 | Actionable notifications | on | Adds the *Done* and *Snooze 1 h* buttons to Companion app notifications. |
 | Open on tap | – | A path of Home Assistant that tapping a phone notification opens, e.g. `/dashboard-ventilation`. |
 | Notification language | Home Assistant language | Czech, Slovak, Polish, German, Hungarian, Italian or English. |
@@ -74,6 +74,7 @@ Only the text is generated. The decision and the numbers always come from the bu
 | Suggest free cooling | on | | Turns the cooling score on or off. |
 | Shortest opening that counts as airing | 1 min | 0–15 | Shorter openings are not counted as airing and do not reset the time since the last airing. Their minutes still count in *Airing time today*. |
 | Detect airing without window sensors | on | | Recognises airing from a quick drop of temperature and humidity in rooms without window sensors. |
+| Minimum drier outside air | 0.5 g/m³ | 0.1–3 | Airing counts as drying only when the outdoor air holds at least this much less water (absolute humidity) than the room. Below it the humidity and mould scores stay at 0. Higher = air out for humidity only when it clearly helps. See [Absolute humidity](how-it-works.md#1-absolute-humidity). |
 | Wait for better weather at most | 3 h | 0–6 | How long a needed airing may wait when the hourly forecast of the weather entity promises drier air, warmer air while heating, cooler air on a hot day or the end of rain. Urgent airing never waits. 0 turns waiting off. See [Waiting for better weather](how-it-works.md#waiting-for-better-weather). |
 
 ## Room
@@ -84,8 +85,8 @@ Only the text is generated. The decision and the numbers always come from the bu
 | Temperature sensor | yes | |
 | Humidity sensor | yes | Relative humidity. |
 | CO₂ sensor | no | Replaces the stale-air estimate based on time. |
-| Window / door sensors | no | Only outer windows and doors. Needed for learning, for the open-window notifications and exact statistics. |
-| Thermostat | no | When it is `off`, the room is not treated as heated even in the heating season. |
+| Windows and doors | no | Only outer windows and doors: contacts (`binary_sensor`, open = `on`) or motorized windows (`cover`, open in every state but `closed`, so also while opening or closing). Needed for learning, for the open-window and rain notifications and exact statistics. |
+| Thermostats | no | One or more `climate` entities, e.g. a radiator and an air conditioner. The room is heated when any of them is in mode `heat`, `auto` or `heat_cool` (and it is the heating season); when all are in another mode, e.g. `off` or `cool`, it is not. Unavailable thermostats are left out. |
 | Area | no | Assigns the room device to an area. |
 | People for this room | no | The room counts as occupied only while one of them is home, and its notifications go only to their phones. Empty = the global people. |
 | Aired through rooms | no | Only for rooms without their own windows. See [Rooms without windows](how-it-works.md#rooms-without-windows). |

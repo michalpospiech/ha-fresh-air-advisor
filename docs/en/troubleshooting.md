@@ -40,7 +40,7 @@ The forecast assumes someone will be home the whole time. When the moisture rate
 
 ## It recommends airing although it is humid outside
 
-The decision uses **absolute** humidity. Cold air at 90 % RH holds much less water than warm air inside, so airing dries the room. When the outdoor air really holds more water, the reason *outside is more humid, airing won't help* is shown and the humidity does not count.
+The decision uses **absolute** humidity. Cold air at 90 % RH holds much less water than warm air inside, so airing dries the room. When the outdoor air really holds more water, the reason *outside is more humid, airing won't help* is shown and the humidity does not count. The outdoor air has to hold at least *Minimum drier outside air* (0.5 g/m³) less water; raise it when airing for a small difference does not help in your home.
 
 ## The mould risk looks high
 
@@ -85,6 +85,17 @@ Look at the *Usual departure* sensor. Its `status`:
 | `off` | *Remind before the usual departure* is 0 |
 
 With a routine, the reminder comes only when the room would need airing before you are back (see [Before you leave](how-it-works.md#before-you-leave)) and *Air out before you leave* is checked in *Notifications to send*. After setting it up, the routine is read at the next start or at 3:17 at night.
+
+## No "It's raining"
+
+The notification needs a source of rain: the weather entity or the rain sensor (attribute `raining` of the *Outdoor absolute humidity* sensor). It comes only
+
+- when the rain **starts** while the window is already open (not for a window opened in the rain, not after a restart),
+- for rooms with window contacts or motorized windows,
+- at most once an hour,
+- with *It's raining* checked in *Notifications to send*.
+
+A weather service often reports rain late. A rain sensor outside reacts within minutes (see [Rain now](how-it-works.md#rain-now)).
 
 ## Reporting a problem
 

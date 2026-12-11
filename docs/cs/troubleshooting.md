@@ -40,7 +40,7 @@ Odhad počítá s tím, že bude někdo doma celou dobu. Dokud se nenaučí temp
 
 ## Doporučuje větrat, i když je venku vlhko
 
-Rozhoduje se podle **absolutní** vlhkosti. Studený vzduch s 90 % RV nese mnohem méně vody než teplý vzduch uvnitř, takže větrání místnost vysuší. Když venkovní vzduch opravdu nese víc vody, zobrazí se důvod *venku je vlhčeji, větrání nepomůže* a vlhkost se nezapočítá.
+Rozhoduje se podle **absolutní** vlhkosti. Studený vzduch s 90 % RV nese mnohem méně vody než teplý vzduch uvnitř, takže větrání místnost vysuší. Když venkovní vzduch opravdu nese víc vody, zobrazí se důvod *venku je vlhčeji, větrání nepomůže* a vlhkost se nezapočítá. Venkovní vzduch musí nést aspoň o *Venku sušeji aspoň o* (0,5 g/m³) méně vody; zvyš tuto hodnotu, když u tebe větrání kvůli malému rozdílu nepomáhá.
 
 ## Riziko plísně vypadá vysoké
 
@@ -85,6 +85,17 @@ Podívej se na senzor *Obvyklý odchod*. Jeho `status`:
 | `off` | *Připomenout před obvyklým odchodem* je 0 |
 
 Se zvyklostmi přijde výzva jen tehdy, když by místnost potřebovala vyvětrat dřív, než se vrátíte (viz [Než odejdeš](how-it-works.md#než-odejdeš)), a v *Které notifikace posílat* je zaškrtnuté *Vyvětrej, než odejdeš*. Po nastavení se zvyklosti načtou při příštím startu nebo ve 3:17 v noci.
+
+## Nepřišlo „Prší“
+
+Notifikace potřebuje zdroj deště: entitu počasí nebo čidlo deště (atribut `raining` senzoru *Venkovní absolutní vlhkost*). Přijde jen
+
+- když déšť **začne** a okno už je otevřené (ne pro okno otevřené v dešti, ne po restartu),
+- pro místnosti s okenními kontakty nebo okny na motor,
+- nejvýš jednou za hodinu,
+- se zaškrtnutým *Prší* v *Které notifikace posílat*.
+
+Služba počasí často hlásí déšť pozdě. Čidlo deště venku zareaguje během pár minut (viz [Teď prší](how-it-works.md#teď-prší)).
 
 ## Nahlášení problému
 

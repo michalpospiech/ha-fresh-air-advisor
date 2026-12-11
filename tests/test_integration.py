@@ -1167,8 +1167,8 @@ async def test_migration_adds_before_leaving(hass: HomeAssistant) -> None:
     )
     entry.add_to_hass(hass)
     await _setup(hass, entry)
-    assert entry.minor_version == 2
-    assert entry.options["notify_types"] == ["recommendation", "close_window", "before_leaving"]
+    assert entry.minor_version == 3
+    assert entry.options["notify_types"] == ["recommendation", "close_window", "before_leaving", "rain"]
 
     other = MockConfigEntry(
         domain=DOMAIN,
@@ -1179,7 +1179,7 @@ async def test_migration_adds_before_leaving(hass: HomeAssistant) -> None:
     )
     other.add_to_hass(hass)
     assert await hass.config_entries.async_setup(other.entry_id)
-    assert other.options["notify_types"] == ["close_window"]
+    assert other.options["notify_types"] == ["close_window", "rain"]
 
 
 async def test_usual_departure_without_recorder(hass: HomeAssistant, entry: MockConfigEntry) -> None:
