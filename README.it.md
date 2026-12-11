@@ -54,7 +54,9 @@ Poi aggiungi tutte le stanze con **Aggiungi stanza** nella scheda dell'integrazi
 
 Correzioni e nuove lingue sono benvenute, la guida è nel [README in inglese](README.md#translations).
 
-Se Fresh Air Advisor ti è utile, puoi [offrirmi un caffè](https://buymeacoffee.com/poskol). ☕
+Se Fresh Air Advisor ti è utile, puoi [offrirmi una birra](https://buymeacoffee.com/poskol). 🍺
+
+<a href="https://www.buymeacoffee.com/poskol"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20beer&emoji=%F0%9F%8D%BA&slug=poskol&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a beer" height="60"></a>
 
 ## Aggiornamenti
 

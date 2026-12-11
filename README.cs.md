@@ -70,7 +70,9 @@ Tipy: piš krátce, notifikace se čtou na zamčené obrazovce. Tykej, stejně j
 
 ## Podpora
 
-Pokud ti Fresh Air Advisor pomáhá, můžeš mi [koupit kafe](https://buymeacoffee.com/poskol). ☕
+Pokud ti Fresh Air Advisor pomáhá, můžeš mi [koupit pivo](https://buymeacoffee.com/poskol). 🍺
+
+<a href="https://www.buymeacoffee.com/poskol"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20beer&emoji=%F0%9F%8D%BA&slug=poskol&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a beer" height="60"></a>
 
 ## Aktualizace
 

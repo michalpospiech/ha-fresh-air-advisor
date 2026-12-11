@@ -54,7 +54,9 @@ Następnie na karcie integracji przyciskiem **Dodaj pomieszczenie** dodaj wszyst
 
 Poprawki tłumaczeń i nowe języki są mile widziane, instrukcja jest w [angielskim README](README.md#translations).
 
-Jeśli Fresh Air Advisor ci pomaga, możesz [postawić mi kawę](https://buymeacoffee.com/poskol). ☕
+Jeśli Fresh Air Advisor ci pomaga, możesz [postawić mi piwo](https://buymeacoffee.com/poskol). 🍺
+
+<a href="https://www.buymeacoffee.com/poskol"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20beer&emoji=%F0%9F%8D%BA&slug=poskol&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a beer" height="60"></a>
 
 ## Aktualizacje
 

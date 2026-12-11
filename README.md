@@ -170,7 +170,9 @@ The tests also check that every translation has the same keys and placeholders a
 
 ## Support
 
-If Fresh Air Advisor helps you, you can [buy me a coffee](https://buymeacoffee.com/poskol). ☕
+If Fresh Air Advisor helps you, you can [buy me a beer](https://buymeacoffee.com/poskol). 🍺
+
+<a href="https://www.buymeacoffee.com/poskol"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20beer&emoji=%F0%9F%8D%BA&slug=poskol&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a beer" height="60"></a>
 
 ## License
 
