@@ -22,6 +22,10 @@ Elegendők a meglévő hőmérséklet- és páratartalom-érzékelőid. A CO₂-
 - 🤖 **Opcionális MI.** Válassz bármilyen [AI Task](https://www.home-assistant.io/integrations/ai_task/) entitást (OpenAI, Google, Ollama…), és az írja meg az értesítés szövegét. A döntés és a számok mindig a beépített modelltől származnak.
 - 📱 **Értesítések választás szerint** (ideje szellőztetni / kiszellőztetve / csukd be az ablakot), *Kész* és *Halasztás 1 órára* gombokkal, csendes időszakkal, emlékeztetési szünettel és kapcsolóval.
 
+Ha a Fresh Air Advisor segít, támogathatod a további fejlesztését:
+
+<a href="https://www.buymeacoffee.com/poskol"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20beer&emoji=%F0%9F%8D%BA&slug=poskol&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a beer" height="60"></a>
+
 ## Képernyőképek
 
 | Helyiség eszköze | Értesítések | Helyiség beállítása |
@@ -50,13 +54,9 @@ Ezután az integráció kártyáján a **Helyiség hozzáadása** gombbal add ho
 
 **Ablak nélküli helyiségek** (pl. belső folyosó): a **Szellőztetés ezeken a helyiségeken át** mezőben add meg a szomszédos helyiségeket, ahonnan a levegőt kapja. A helyiség ekkor nem kap saját emlékeztetőt; ha szellőztetni kell, a szomszédos helyiség javasolt azzal, hogy maradjon nyitva az ajtó, és a szomszédok minden szellőztetése (ablakérzékelő vagy *Kész*) neki is beszámít.
 
-## Fordítások és támogatás
+## Fordítások
 
 A fordítások javítását és új nyelveket szívesen fogadok, az útmutató az [angol README-ben](README.md#translations) található.
-
-Ha a Fresh Air Advisor segít, [meghívhatsz egy sörre](https://buymeacoffee.com/poskol). 🍺
-
-<a href="https://www.buymeacoffee.com/poskol"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20beer&emoji=%F0%9F%8D%BA&slug=poskol&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a beer" height="60"></a>
 
 ## Frissítések
 

@@ -22,6 +22,10 @@ Stačia senzory teploty a vlhkosti, ktoré už máš. Senzory CO₂ a okenné ko
 - 🤖 **Voliteľne AI.** Vyberieš ľubovoľnú entitu [AI Task](https://www.home-assistant.io/integrations/ai_task/) (OpenAI, Google, Ollama…) a tá napíše text notifikácie. Rozhodnutie a čísla vždy počíta vstavaný model.
 - 📱 **Notifikácie podľa tvojho výberu** (čas vyvetrať / vyvetrané / zatvor okno), s tlačidlami *Vyvetrané* a *Odložiť 1 h*, nočným kľudom, odstupom pripomienok a vypínačom.
 
+Ak ti Fresh Air Advisor pomáha, môžeš podporiť jeho ďalší vývoj:
+
+<a href="https://www.buymeacoffee.com/poskol"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20beer&emoji=%F0%9F%8D%BA&slug=poskol&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a beer" height="60"></a>
+
 ## Ukážky
 
 | Zariadenie miestnosti | Nastavenie notifikácií | Nastavenie miestnosti |
@@ -50,13 +54,9 @@ Potom na karte integrácie cez **Pridať miestnosť** pridaj všetky miestnosti.
 
 **Miestnosti bez okien** (napr. vnútorná chodba): vyplň **Vetrá sa cez miestnosti** susednými miestnosťami, z ktorých dostáva vzduch. Miestnosť potom nedostáva vlastné výzvy; keď potrebuje vyvetrať, odporučí sa susedná miestnosť s poznámkou nechať otvorené dvere a každé vyvetranie susedov (okenný senzor alebo *Vyvetrané*) sa započíta aj jej.
 
-## Preklady a podpora
+## Preklady
 
 Opravy prekladov aj nové jazyky sú vítané, návod je v [anglickom README](README.md#translations).
-
-Ak ti Fresh Air Advisor pomáha, môžeš mi [kúpiť pivo](https://buymeacoffee.com/poskol). 🍺
-
-<a href="https://www.buymeacoffee.com/poskol"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20beer&emoji=%F0%9F%8D%BA&slug=poskol&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a beer" height="60"></a>
 
 ## Aktualizácie
 

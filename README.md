@@ -26,6 +26,10 @@ It uses only the temperature and humidity sensors you already have. CO₂ sensor
 - 📱 **Notifications that don't pile up.** Rooms are gathered into one message, most needed first, and a new one replaces the old one on the phone. *Done* and *Snooze 1 h* buttons, a copy under the bell in Home Assistant, tap to open your dashboard, quiet hours, an optional hourly limit and a global on/off switch.
 - 🌍 **Languages**: English, Czech, Slovak, Polish, German, Hungarian and Italian, for both the settings and the notifications.
 
+If Fresh Air Advisor helps you, you can support its further development:
+
+<a href="https://www.buymeacoffee.com/poskol"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20beer&emoji=%F0%9F%8D%BA&slug=poskol&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a beer" height="60"></a>
+
 ## Documentation
 
 The full documentation explains everything in detail ([česky](docs/cs/README.md)):
@@ -167,12 +171,6 @@ The tests also check that every translation has the same keys and placeholders a
 **Pull requests** run the same checks in CI on the oldest supported (2025.9, `requirements_test_oldest.txt`) and the latest Home Assistant, plus a check that a change of the integration has a `CHANGELOG.md` entry (the maintainer can add the `skip-changelog` label) and that a new version is higher than the last release. A change of the model (`physics.py`, `learning.py`, `forecast.py`, `routine.py`) also runs **mutation tests** ([mutmut](https://github.com/boxed/mutmut)): small changes of the code that the tests must notice. Locally: `pip install mutmut && mutmut run && mutmut results`.
 
 **Releasing:** bump `version` in `custom_components/fresh_air_advisor/manifest.json` and move `[Unreleased]` in `CHANGELOG.md` to a new `## [X.Y.Z] - YYYY-MM-DD` section in the same commit. After the checks pass on `master`, CI tags `X.Y.Z` (no `v` prefix), builds `fresh_air_advisor.zip` and publishes the GitHub Release with that changelog section. A lower version than the latest tag fails the build.
-
-## Support
-
-If Fresh Air Advisor helps you, you can [buy me a beer](https://buymeacoffee.com/poskol). 🍺
-
-<a href="https://www.buymeacoffee.com/poskol"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20beer&emoji=%F0%9F%8D%BA&slug=poskol&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a beer" height="60"></a>
 
 ## License
 

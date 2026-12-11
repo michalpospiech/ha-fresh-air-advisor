@@ -22,6 +22,10 @@ Es genügen die Temperatur- und Feuchtesensoren, die du schon hast. CO₂-Sensor
 - 🤖 **Optional KI.** Wähle eine beliebige [AI-Task](https://www.home-assistant.io/integrations/ai_task/)-Entität (OpenAI, Google, Ollama…), und sie schreibt den Benachrichtigungstext. Entscheidung und Zahlen kommen immer vom eingebauten Modell.
 - 📱 **Benachrichtigungen nach Wahl** (Zeit zu lüften / genug gelüftet / Fenster schließen), mit den Schaltflächen *Erledigt* und *1 h später*, Ruhezeit, Erinnerungsabstand und Schalter.
 
+Wenn dir Fresh Air Advisor hilft, kannst du seine weitere Entwicklung unterstützen:
+
+<a href="https://www.buymeacoffee.com/poskol"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20beer&emoji=%F0%9F%8D%BA&slug=poskol&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a beer" height="60"></a>
+
 ## Screenshots
 
 | Raumgerät | Benachrichtigungen | Raum einrichten |
@@ -50,13 +54,9 @@ Danach auf der Integrationskarte mit **Raum hinzufügen** alle Räume hinzufüge
 
 **Räume ohne Fenster** (z. B. ein innenliegender Flur): Trage bei **Gelüftet über Räume** die Nachbarräume ein, aus denen er seine Luft bekommt. Der Raum bekommt dann keine eigenen Erinnerungen; braucht er frische Luft, wird der Nachbarraum mit dem Hinweis empfohlen, die Tür offen zu lassen, und jedes Lüften der Nachbarn (Fenstersensor oder *Erledigt*) zählt auch für ihn.
 
-## Übersetzungen und Unterstützung
+## Übersetzungen
 
 Korrekturen und neue Sprachen sind willkommen, die Anleitung steht im [englischen README](README.md#translations).
-
-Wenn dir Fresh Air Advisor hilft, kannst du mir [ein Bier spendieren](https://buymeacoffee.com/poskol). 🍺
-
-<a href="https://www.buymeacoffee.com/poskol"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20beer&emoji=%F0%9F%8D%BA&slug=poskol&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a beer" height="60"></a>
 
 ## Updates
 

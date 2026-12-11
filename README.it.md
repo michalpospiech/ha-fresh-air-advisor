@@ -22,6 +22,10 @@ Bastano i sensori di temperatura e umidità che hai già. Sensori di CO₂ e con
 - 🤖 **IA facoltativa.** Scegli qualsiasi entità [AI Task](https://www.home-assistant.io/integrations/ai_task/) (OpenAI, Google, Ollama…) e sarà lei a scrivere il testo delle notifiche. Decisioni e numeri vengono sempre dal modello integrato.
 - 📱 **Notifiche a scelta** (è ora di arieggiare / arieggiato / chiudi la finestra), con i pulsanti *Fatto* e *Rimanda di 1 h*, ore di silenzio, intervallo tra i promemoria e interruttore.
 
+Se Fresh Air Advisor ti è utile, puoi sostenerne l'ulteriore sviluppo:
+
+<a href="https://www.buymeacoffee.com/poskol"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20beer&emoji=%F0%9F%8D%BA&slug=poskol&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a beer" height="60"></a>
+
 ## Screenshot
 
 | Dispositivo della stanza | Notifiche | Impostazione della stanza |
@@ -50,13 +54,9 @@ Poi aggiungi tutte le stanze con **Aggiungi stanza** nella scheda dell'integrazi
 
 **Stanze senza finestre** (ad es. un corridoio interno): in **Arieggiata attraverso le stanze** indica le stanze vicine da cui riceve l'aria. La stanza non riceve più promemoria propri; quando ha bisogno di aria fresca viene consigliata la stanza vicina con l'invito a lasciare la porta aperta, e ogni aerazione delle stanze vicine (sensore della finestra o *Fatto*) vale anche per lei.
 
-## Traduzioni e supporto
+## Traduzioni
 
 Correzioni e nuove lingue sono benvenute, la guida è nel [README in inglese](README.md#translations).
-
-Se Fresh Air Advisor ti è utile, puoi [offrirmi una birra](https://buymeacoffee.com/poskol). 🍺
-
-<a href="https://www.buymeacoffee.com/poskol"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20beer&emoji=%F0%9F%8D%BA&slug=poskol&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a beer" height="60"></a>
 
 ## Aggiornamenti
 

@@ -22,6 +22,10 @@ Stačí čidla teploty a vlhkosti, která už máš. CO₂ čidla a okenní kont
 - 🤖 **Volitelně AI.** Vybereš libovolnou entitu [AI Task](https://www.home-assistant.io/integrations/ai_task/) (OpenAI, Google, Ollama…) a ta napíše text notifikace. Rozhodnutí a čísla vždy počítá vestavěný model.
 - 📱 **Notifikace podle tvého výběru** (čas vyvětrat / vyvětráno / zavři okno), s tlačítky *Vyvětráno* a *Odložit 1 h*, nočním klidem, rozestupem připomínek a vypínačem.
 
+Pokud ti Fresh Air Advisor pomáhá, můžeš podpořit jeho další vývoj:
+
+<a href="https://www.buymeacoffee.com/poskol"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20beer&emoji=%F0%9F%8D%BA&slug=poskol&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a beer" height="60"></a>
+
 ## Ukázky
 
 | Zařízení místnosti | Nastavení notifikací | Nastavení místnosti |
@@ -67,12 +71,6 @@ Integrace umí anglicky, česky, slovensky, polsky, německy, maďarsky a italsk
 4. Pošli pull request. Testy samy zkontrolují všechny jazyky v `LANGUAGES`.
 
 Tipy: piš krátce, notifikace se čtou na zamčené obrazovce. Tykej, stejně jako ostatní jazyky. Pro běžná slova (oblast, notifikace, osoby) používej výrazy, které v tvém jazyce používá sám Home Assistant.
-
-## Podpora
-
-Pokud ti Fresh Air Advisor pomáhá, můžeš mi [koupit pivo](https://buymeacoffee.com/poskol). 🍺
-
-<a href="https://www.buymeacoffee.com/poskol"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20beer&emoji=%F0%9F%8D%BA&slug=poskol&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a beer" height="60"></a>
 
 ## Aktualizace
 

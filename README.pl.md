@@ -22,6 +22,10 @@ Wystarczą czujniki temperatury i wilgotności, które już masz. Czujniki CO₂
 - 🤖 **Opcjonalnie AI.** Wybierz dowolną encję [AI Task](https://www.home-assistant.io/integrations/ai_task/) (OpenAI, Google, Ollama…), a ona napisze treść powiadomienia. Decyzja i liczby zawsze pochodzą z wbudowanego modelu.
 - 📱 **Powiadomienia według Twojego wyboru** (czas wywietrzyć / wywietrzone / zamknij okno), z przyciskami *Zrobione* i *Odłóż o 1 h*, ciszą nocną, odstępem przypomnień i przełącznikiem.
 
+Jeśli Fresh Air Advisor ci pomaga, możesz wesprzeć jego dalszy rozwój:
+
+<a href="https://www.buymeacoffee.com/poskol"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20beer&emoji=%F0%9F%8D%BA&slug=poskol&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a beer" height="60"></a>
+
 ## Zrzuty ekranu
 
 | Urządzenie pomieszczenia | Ustawienia powiadomień | Ustawienia pomieszczenia |
@@ -50,13 +54,9 @@ Następnie na karcie integracji przyciskiem **Dodaj pomieszczenie** dodaj wszyst
 
 **Pomieszczenia bez okien** (np. wewnętrzny korytarz): ustaw **Wietrzone przez pomieszczenia** na sąsiednie pomieszczenia, z których dostaje powietrze. Pomieszczenie nie dostaje wtedy własnych przypomnień; gdy potrzebuje wietrzenia, zalecane jest sąsiednie pomieszczenie z uwagą, by zostawić otwarte drzwi, a każde wietrzenie sąsiadów (czujnik okna lub *Zrobione*) liczy się także dla niego.
 
-## Tłumaczenia i wsparcie
+## Tłumaczenia
 
 Poprawki tłumaczeń i nowe języki są mile widziane, instrukcja jest w [angielskim README](README.md#translations).
-
-Jeśli Fresh Air Advisor ci pomaga, możesz [postawić mi piwo](https://buymeacoffee.com/poskol). 🍺
-
-<a href="https://www.buymeacoffee.com/poskol"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20beer&emoji=%F0%9F%8D%BA&slug=poskol&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a beer" height="60"></a>
 
 ## Aktualizacje
 
