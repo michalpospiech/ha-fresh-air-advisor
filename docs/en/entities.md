@@ -65,7 +65,7 @@ Attributes: `duration_min`, `need`, `reasons` (codes), `reasons_text` (in the no
 | Entity | Meaning |
 |---|---|
 | `sensor.<room>_absolute_humidity` | Indoor absolute humidity, g/m³ |
-| `sensor.<room>_dew_point` | °C |
+| `sensor.<room>_dew_point` | °C; Home Assistant shows it in °F with US customary units, or in the unit chosen in the entity settings |
 | `sensor.<room>_mould_risk_surface_humidity` | Relative humidity at the coldest surface, % (mould grows above about 80 %) |
 | `sensor.<room>_last_aired` | Timestamp of the last airing that counted (at least 40 % of the recommended time) |
 | `sensor.<room>_next_airing` | Timestamp forecast (see [Next airing](how-it-works.md#next-airing)) |
@@ -106,6 +106,8 @@ Events fire even when the notification kind or all notifications are turned off,
 | `fresh_air_advisor_aired_enough` | An open window reached the recommended time | `entry_id`, room payload, `open_minutes`, `recommended_minutes` |
 | `fresh_air_advisor_close_window` | A window stays open too long while it is cold outside | `entry_id`, room payload, `open_minutes`, `recommended_minutes` |
 | `fresh_air_advisor_rain` | It started to rain while windows are open (at most once an hour, see [It's raining](notifications.md#its-raining)) | `entry_id`, `rooms`: `[{room, open_minutes}]` of the rooms with an open window |
+
+Temperatures in attributes and events are always in °C, whatever the unit system.
 
 Room payload: `room`, `duration_min`, `need`, `temperature`, `humidity`, `abs_humidity_in`, `abs_humidity_out`, `surface_rh`, `expected_temp_drop`, `expected_rh_after`, `heating`, `reasons`, `reasons_text`, `limited_by`, `via_rooms` (rooms without windows aired through this one), `before_leaving`, `leaving_at`, `back_at`.
 

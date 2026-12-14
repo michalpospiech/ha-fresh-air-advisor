@@ -13,7 +13,7 @@ from homeassistant.config_entries import (
     OptionsFlow,
     SubentryFlowResult,
 )
-from homeassistant.const import CONF_NAME, Platform
+from homeassistant.const import CONF_NAME, Platform, UnitOfTemperature
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers import selector
@@ -99,6 +99,39 @@ def _number(minimum: float, maximum: float, step: float, unit: str | None = None
     return selector.NumberSelector(config)
 
 
+# options holding a temperature (stored in °C), True for a difference of temperatures
+_TEMPERATURE_OPTIONS = {
+    CONF_HEATING_OUTDOOR_THRESHOLD: False,
+    CONF_COMFORT_MAX: False,
+    CONF_MAX_TEMP_DROP: True,
+}
+
+
+def _fahrenheit(hass: HomeAssistant) -> bool:
+    return hass.config.units.temperature_unit == UnitOfTemperature.FAHRENHEIT
+
+
+def _to_display(values: dict[str, Any], fahrenheit: bool) -> dict[str, Any]:
+    """Temperatures in the form follow the unit system of Home Assistant (°F); they are stored in °C."""
+    if not fahrenheit:
+        return values
+    shown = dict(values)
+    for key, difference in _TEMPERATURE_OPTIONS.items():
+        if isinstance(value := shown.get(key), int | float):
+            shown[key] = round(value * 1.8 if difference else value * 1.8 + 32, 1)
+    return shown
+
+
+def _from_display(data: dict[str, Any], fahrenheit: bool) -> dict[str, Any]:
+    if not fahrenheit:
+        return data
+    stored = dict(data)
+    for key, difference in _TEMPERATURE_OPTIONS.items():
+        if isinstance(value := stored.get(key), int | float):
+            stored[key] = round(value / 1.8 if difference else (value - 32) / 1.8, 2)
+    return stored
+
+
 def _sources_schema() -> vol.Schema:
     return vol.Schema(
         {
@@ -121,7 +154,7 @@ def _sources_schema() -> vol.Schema:
     )
 
 
-def _presence_schema() -> vol.Schema:
+def _presence_schema(fahrenheit: bool = False) -> vol.Schema:
     return vol.Schema(
         {
             vol.Optional(CONF_PERSONS): selector.EntitySelector(
@@ -130,7 +163,9 @@ def _presence_schema() -> vol.Schema:
             vol.Optional(CONF_HEATING_ENTITY): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain=["input_boolean", "binary_sensor", "switch", "climate"])
             ),
-            vol.Required(CONF_HEATING_OUTDOOR_THRESHOLD): _number(-10, 25, 0.5, "°C"),
+            vol.Required(CONF_HEATING_OUTDOOR_THRESHOLD): _number(14, 77, 0.1, "°F")
+            if fahrenheit
+            else _number(-10, 25, 0.5, "°C"),
             vol.Required(CONF_LEAVE_LEAD): _number(0, 180, 5, "min"),
             vol.Optional(CONF_WORKDAY): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="binary_sensor")
@@ -191,7 +226,7 @@ def _ai_schema() -> vol.Schema:
     )
 
 
-def _tuning_schema() -> vol.Schema:
+def _tuning_schema(fahrenheit: bool = False) -> vol.Schema:
     return vol.Schema(
         {
             vol.Required(CONF_RH_TARGET): _number(30, 70, 1, "%"),
@@ -199,12 +234,16 @@ def _tuning_schema() -> vol.Schema:
             vol.Required(CONF_RH_LOW): _number(15, 50, 1, "%"),
             vol.Required(CONF_VENT_INTERVAL): _number(30, 1440, 10, "min"),
             vol.Required(CONF_NEED_THRESHOLD): _number(10, 100, 5, "%"),
-            vol.Required(CONF_MAX_TEMP_DROP): _number(0.2, 6, 0.1, "°C"),
+            vol.Required(CONF_MAX_TEMP_DROP): _number(0.4, 10.8, 0.1, "°F")
+            if fahrenheit
+            else _number(0.2, 6, 0.1, "°C"),
             vol.Required(CONF_MIN_DURATION): _number(1, 30, 1, "min"),
             vol.Required(CONF_MAX_DURATION): _number(3, 120, 1, "min"),
             vol.Required(CONF_MAX_DURATION_HEATING): _number(2, 60, 1, "min"),
             vol.Required(CONF_F_RSI): _number(0.4, 0.95, 0.01),
-            vol.Required(CONF_COMFORT_MAX): _number(18, 32, 0.5, "°C"),
+            vol.Required(CONF_COMFORT_MAX): _number(64, 90, 0.1, "°F")
+            if fahrenheit
+            else _number(18, 32, 0.5, "°C"),
             vol.Required(CONF_COOLING): selector.BooleanSelector(),
             vol.Required(CONF_MIN_OPEN): _number(0, 15, 0.5, "min"),
             vol.Required(CONF_AUTO_DETECT): selector.BooleanSelector(),
@@ -256,10 +295,18 @@ def _with_values(schema: vol.Schema, values: dict[str, Any]) -> vol.Schema:
 
 
 def _options_schema(hass: HomeAssistant, values: dict[str, Any]) -> vol.Schema:
+    """The options form; `values` are stored values (°C), shown in the unit system of Home Assistant."""
+    fahrenheit = _fahrenheit(hass)
+    shown = _to_display(values, fahrenheit)
     fields: dict[Any, Any] = {}
     for name, (factory, collapsed) in SECTIONS.items():
-        schema = _notify_schema(hass) if name == SECTION_NOTIFY else factory()  # type: ignore[misc]
-        fields[vol.Required(name)] = section(_with_values(schema, values), {"collapsed": collapsed})
+        if name == SECTION_NOTIFY:
+            schema = _notify_schema(hass)
+        elif name in (SECTION_PRESENCE, SECTION_TUNING):
+            schema = factory(fahrenheit)  # type: ignore[misc]
+        else:
+            schema = factory()  # type: ignore[misc]
+        fields[vol.Required(name)] = section(_with_values(schema, shown), {"collapsed": collapsed})
     return vol.Schema(fields)
 
 
@@ -273,7 +320,7 @@ class VentilationAdvisorConfigFlow(ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         if user_input is not None:
             name = user_input.pop(CONF_NAME)
-            data = _flatten(user_input)
+            data = _from_display(_flatten(user_input), _fahrenheit(self.hass))
             errors = _validate_sources(data)
             if not errors:
                 return self.async_create_entry(title=name, data={}, options={**DEFAULTS, **data})
@@ -284,7 +331,9 @@ class VentilationAdvisorConfigFlow(ConfigFlow, domain=DOMAIN):
                     CONF_NAME, default="Větrání" if self.hass.config.language == "cs" else "Ventilation"
                 ): str,
                 **_with_values(_sources_schema(), {}).schema,
-                **_with_values(_presence_schema(), {}).schema,
+                **_with_values(
+                    _presence_schema(_fahrenheit(self.hass)), _to_display(DEFAULTS, _fahrenheit(self.hass))
+                ).schema,
             }
         )
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
@@ -309,7 +358,7 @@ class VentilationOptionsFlow(OptionsFlow):
         errors: dict[str, str] = {}
         values = {**DEFAULTS, **self.config_entry.options}
         if user_input is not None:
-            data = _flatten(user_input)
+            data = _from_display(_flatten(user_input), _fahrenheit(self.hass))
             # an empty multi-select is omitted by the frontend: nothing selected = no notifications
             data.setdefault(CONF_NOTIFY_TYPES, [])
             errors = _validate_sources(data)

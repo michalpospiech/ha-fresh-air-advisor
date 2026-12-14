@@ -85,6 +85,8 @@ Se zapnutými *Tlačítky v notifikaci* mají notifikace *Čas vyvětrat* v apli
 
 Jazyk notifikací je jazyk Home Assistantu, nebo ten vybraný v *Jazyku notifikací*: čeština, slovenština, polština, němčina, maďarština, italština nebo angličtina. Pro ostatní jazyky se použije angličtina.
 
+Teploty v textech se řídí systémem jednotek Home Assistantu: °C, nebo °F s americkými jednotkami (pokles o 2 °C se napíše jako 3,6 °F). AI je dostane ve stejné jednotce.
+
 ## Texty od AI
 
 S nastavenou entitou AI Task přepíše text notifikace *Čas vyvětrat* model AI: nejvýš dvě věty a 220 znaků, v jazyce notifikací, jen s čísly z vestavěného modelu. *Doplňující pokyny pro AI* se přidají do zadání. Když AI selže nebo nic nevrátí, pošle se vestavěný text.

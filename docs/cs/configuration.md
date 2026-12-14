@@ -4,6 +4,8 @@
 
 Nastavení je na třech místech: v prvním nastavení, u každé místnosti a v možnostech integrace (*Nastavení → Zařízení a služby → Fresh Air Advisor → Nastavit*). Možnosti jsou rozdělené do sekcí, každou jde sbalit.
 
+Teploty ve formulářích se řídí systémem jednotek Home Assistantu (*Nastavení → Systém → Obecné*): s americkými jednotkami jsou ve °F. Integrace je ukládá ve °C, takže změna systému jednotek nastavení nerozbije. Hodnoty níže jsou ve °C.
+
 ## Venkovní podmínky
 
 | Nastavení | Výchozí | Význam |

@@ -123,11 +123,14 @@ from .const import (
 from .forecast import WAIT_RAIN, WAIT_REASONS, ForecastHour, Wait, is_rainy, plan
 from .learning import RoomRuntime
 from .messages import (
+    CELSIUS,
+    FAHRENHEIT,
     build_aired_enough_message,
     build_close_message,
     build_rain_message,
     build_recommendation_message,
     build_wait_text,
+    format_temperature,
     normalize_language,
     reason_text,
     text,
@@ -701,6 +704,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             self.language,
             result.deferred_ah_change,
             result.deferred_t_change,
+            self.temperature_unit,
         )
 
     def _settings(self, rt: RoomRuntime) -> Settings:
@@ -726,6 +730,13 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
     @property
     def language(self) -> str:
         return normalize_language(self.opts.get(CONF_LANGUAGE) or self.hass.config.language)
+
+    @property
+    def temperature_unit(self) -> str:
+        """°C or °F for the texts, by the unit system of Home Assistant (values stay in °C inside)."""
+        return (
+            FAHRENHEIT if self.hass.config.units.temperature_unit == UnitOfTemperature.FAHRENHEIT else CELSIUS
+        )
 
     # ----------------------------------------------------------------- update --
     async def _async_update_data(self) -> AdvisorData:
@@ -1063,7 +1074,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         everything = [self._room_payload(results[sid]) for sid in recommended]
         leaving = all(results[sid].before_leaving for sid in due)
         title, message = build_recommendation_message(
-            everything or payload, t_out, self.language, also_payload
+            everything or payload, t_out, self.language, also_payload, self.temperature_unit
         )
         previous = (self._advice_title, self._advice_text)
         self._advice_title, self._advice_text = title, message
@@ -1129,7 +1140,9 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             if key not in texts:
                 rooms = [self._room_payload(results[sid]) for sid in mine]
                 rooms_also = [self._room_payload(results[sid]) for sid in extra]
-                title, message = build_recommendation_message(rooms, t_out, self.language, rooms_also)
+                title, message = build_recommendation_message(
+                    rooms, t_out, self.language, rooms_also, self.temperature_unit
+                )
                 message = await self._ai_rewrite(message, rooms + rooms_also, t_out) or message
                 texts[key] = (title, message)
             title, message = texts[key]
@@ -1142,7 +1155,9 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         if orphans and not self.opts[CONF_NOTIFY_PERSISTENT]:
             # nobody to send it to: the persistent notification is the only place it shows
             rooms = [self._room_payload(results[sid]) for sid in orphans]
-            title, message = build_recommendation_message(rooms, t_out, self.language)
+            title, message = build_recommendation_message(
+                rooms, t_out, self.language, unit=self.temperature_unit
+            )
             await self._send(title, message, set(), actionable_rooms=None)
         reached.update(orphans)
         return reached
@@ -1223,7 +1238,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             rt.close_reminded_for = session.start
             self.hass.bus.async_fire(EVENT_CLOSE_WINDOW, {"entry_id": self.config_entry.entry_id, **payload})
             if send and NOTIFY_CLOSE_WINDOW in types:
-                line = build_close_message(payload, t_out, self.language)[1]
+                line = build_close_message(payload, t_out, self.language, self.temperature_unit)[1]
                 # nobody of the room's people at home -> tell all of them, an open
                 # window must not be forgotten
                 targets = self.targets_for_room(self.rooms[sid], everyone=True)
@@ -1309,6 +1324,23 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             "back_at": res.back_at.isoformat() if res.back_at else None,
         }
 
+    def _ai_rooms(self, rooms: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Rooms for the AI with temperatures in the unit of Home Assistant, so it does not convert them."""
+        if self.temperature_unit == CELSIUS:
+            return rooms
+        return [
+            {
+                **room,
+                "temperature": None
+                if room.get("temperature") is None
+                else round(room["temperature"] * 1.8 + 32, 1),
+                "expected_temp_drop": None
+                if room.get("expected_temp_drop") is None
+                else round(room["expected_temp_drop"] * 1.8, 1),
+            }
+            for room in rooms
+        ]
+
     async def _ai_rewrite(
         self, fallback: str, rooms: list[dict[str, Any]], t_out: float | None
     ) -> str | None:
@@ -1321,7 +1353,8 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             "(max 2 sentences, max 220 characters, no greeting, no markdown) telling the "
             "household which rooms to air out (wide-open windows) and for how many minutes. "
             "Mention the main reason briefly. Use only the numbers given. "
-            f"Outdoor temperature: {t_out} °C. Rooms (JSON): {rooms}. "
+            f"Outdoor temperature: {format_temperature(t_out, self.temperature_unit)}. "
+            f"Rooms (JSON, temperatures in {self.temperature_unit}): {self._ai_rooms(rooms)}. "
             f"Draft to improve: {fallback!r}. "
             f"{self.opts.get(CONF_AI_INSTRUCTIONS) or ''}"
         )

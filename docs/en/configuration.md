@@ -4,6 +4,8 @@
 
 Settings live in three places: the first setup, every room, and the integration's options (*Settings → Devices & services → Fresh Air Advisor → Configure*). The options are split into sections; each section can be collapsed.
 
+Temperatures in the forms follow the unit system of Home Assistant (*Settings → System → General*): with US customary units they are in °F. The integration stores them in °C, so changing the unit system keeps the settings. The values below are in °C.
+
 ## Outdoor conditions
 
 | Setting | Default | Meaning |
