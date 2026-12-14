@@ -150,7 +150,8 @@
               "notify_persistent": "Kopírovat doporučení do oznámení v Home Assistantu",
               "actionable_notifications": "Tlačítka v notifikaci",
               "notify_url": "Po klepnutí otevřít",
-              "language": "Jazyk notifikací"
+              "language": "Jazyk notifikací",
+              "notify_only_persons": "Posílat jen těmto osobám"
             },
             "data_description": {
               "notify_persons_at_home": "Pošle notifikaci do Companion aplikace vybraných osob, které jsou právě doma.",
@@ -163,7 +164,8 @@
               "notify_persistent": "Celý seznam se ukáže i pod zvonkem v Home Assistantu (telefon může dlouhou zprávu zkrátit). Další doporučení ho nahradí a zmizí, až žádná místnost nepotřebuje vyvětrat.",
               "actionable_notifications": "Přidá do notifikace v Companion aplikaci tlačítka „Vyvětráno“ a „Odložit 1 h“.",
               "notify_url": "Stránka Home Assistantu, kterou otevře klepnutí na notifikaci v telefonu, např. /dashboard-vetrani. Prázdné = výchozí chování aplikace.",
-              "language": "Výchozí je jazyk Home Assistantu."
+              "language": "Výchozí je jazyk Home Assistantu.",
+              "notify_only_persons": "Notifikace na telefon dostanou jen vybrané osoby; nic nevybráno = všichni. Ostatní se dál počítají do přítomnosti (např. děti s tabletem)."
             }
           },
           "ai": {

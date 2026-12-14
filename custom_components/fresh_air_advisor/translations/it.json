@@ -150,7 +150,8 @@
               "notify_persistent": "Copia il consiglio nelle notifiche di Home Assistant",
               "actionable_notifications": "Notifiche interattive",
               "notify_url": "Apri al tocco",
-              "language": "Lingua delle notifiche"
+              "language": "Lingua delle notifiche",
+              "notify_only_persons": "Invia solo a queste persone"
             },
             "data_description": {
               "notify_persons_at_home": "Invia all'app Companion delle persone selezionate che sono attualmente in casa.",
@@ -163,7 +164,8 @@
               "notify_persistent": "L'elenco completo appare anche sotto la campanella di Home Assistant (il telefono può accorciare un messaggio lungo). Viene sostituito dal successivo e rimosso quando nessuna stanza va arieggiata.",
               "actionable_notifications": "Aggiunge i pulsanti 'Fatto' e 'Rimanda di 1 h' alle notifiche dell'app Companion.",
               "notify_url": "Una pagina di Home Assistant che si apre toccando la notifica sul telefono, es. /dashboard-aerazione. Vuoto = comportamento predefinito dell'app.",
-              "language": "Per impostazione predefinita la lingua di Home Assistant."
+              "language": "Per impostazione predefinita la lingua di Home Assistant.",
+              "notify_only_persons": "Solo queste persone ricevono le notifiche sul telefono; nessuna scelta = tutte. Le altre contano comunque per la presenza (ad es. bambini con un tablet)."
             }
           },
           "ai": {

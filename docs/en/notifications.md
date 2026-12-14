@@ -70,6 +70,7 @@ The open-window notifications are also sent during the quiet hours.
 ## Recipients
 
 - **Phones of people at home.** For every person the integration looks at the `device_trackers` of the `person` entity. For every tracker of the Companion app (`mobile_app`) it finds the device and its notify service `notify.mobile_app_<device>`.
+- **Only chosen people.** With *Send only to these people* set, only those people's phones get notifications. The others still count for presence. When only the others are at home (e.g. the children), *Time to air out* goes to the extra notify services or becomes a notification in Home Assistant; *Window open too long* and *It's raining* go to the chosen people even when they are away.
 - **Extra notify services**, e.g. `notify.family` or Telegram. They get every room.
 - **No recipient at all** (nobody at home has a phone with the Companion app, no extra services): a notification in Home Assistant (the bell).
 

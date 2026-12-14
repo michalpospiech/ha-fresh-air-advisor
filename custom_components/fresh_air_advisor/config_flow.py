@@ -46,6 +46,7 @@ from .const import (
     CONF_NOTIFY_BATCH,
     CONF_NOTIFY_COOLDOWN,
     CONF_NOTIFY_HOURLY_LIMIT,
+    CONF_NOTIFY_ONLY_PERSONS,
     CONF_NOTIFY_PERSISTENT,
     CONF_NOTIFY_PERSONS_AT_HOME,
     CONF_NOTIFY_SERVICES,
@@ -147,6 +148,9 @@ def _notify_schema(hass: HomeAssistant) -> vol.Schema:
     return vol.Schema(
         {
             vol.Required(CONF_NOTIFY_PERSONS_AT_HOME): selector.BooleanSelector(),
+            vol.Optional(CONF_NOTIFY_ONLY_PERSONS): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="person", multiple=True)
+            ),
             vol.Optional(CONF_NOTIFY_SERVICES): selector.SelectSelector(
                 selector.SelectSelectorConfig(options=services, multiple=True, custom_value=True)
             ),

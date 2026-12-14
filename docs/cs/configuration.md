@@ -33,6 +33,7 @@ Nepoužívej entitu, která se přes den zapíná a vypíná (třeba běh kotle)
 | Nastavení | Výchozí | Význam |
 |---|---|---|
 | Upozornit telefony lidí, kteří jsou doma | zapnuto | Posílá do aplikace Companion vybraných osob, které jsou právě doma. Telefon se najde přes `device_trackers` osoby. |
+| Posílat jen těmto osobám | – | Notifikace na telefon dostanou jen tyto osoby; nic nevybráno = všichni (jako dřív). Ostatní se dál počítají do přítomnosti, třeba děti, jejichž tablet hlásí, že jsou doma. Osoba přidaná později nedostane nic, dokud ji sem nepřidáš. |
 | Další notify služby | – | Dostanou vždy všechny místnosti, např. `notify.family` nebo Telegram. |
 | Minimální rozestup připomínek pro místnost | 120 min (10–1440) | Místnost se znovu připomene až po této době. |
 | Noční klid od / do | 22:00 / 07:00 | V tuto dobu nechodí výzvy k větrání. Stejný začátek i konec noční klid vypne. |
