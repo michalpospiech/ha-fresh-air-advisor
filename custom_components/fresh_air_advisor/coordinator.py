@@ -60,6 +60,7 @@ from .const import (
     CONF_NOTIFY_BATCH,
     CONF_NOTIFY_COOLDOWN,
     CONF_NOTIFY_HOURLY_LIMIT,
+    CONF_NOTIFY_ONLY_PERSONS,
     CONF_NOTIFY_PERSISTENT,
     CONF_NOTIFY_PERSONS_AT_HOME,
     CONF_NOTIFY_SERVICES,
@@ -1240,7 +1241,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
                 line = build_close_message(payload, t_out, self.language, self.temperature_unit)[1]
                 # nobody of the room's people at home -> tell all of them, an open
                 # window must not be forgotten
-                targets = self.targets_for_room(self.rooms[sid], everyone=not res.occupied)
+                targets = self.targets_for_room(self.rooms[sid], everyone=True)
                 if not targets:
                     close_orphans.append(line)
                 for target in targets:
@@ -1283,10 +1284,10 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             return
         lines: dict[str, list[str]] = {}
         orphans: list[str] = []
-        for sid, res in open_rooms.items():
+        for sid in open_rooms:
             line = build_rain_message(payloads[sid], self.language)[1]
             # nobody of the room's people at home -> tell all of them, the rain gets in anyway
-            targets = self.targets_for_room(self.rooms[sid], everyone=not res.occupied)
+            targets = self.targets_for_room(self.rooms[sid], everyone=True)
             if not targets:
                 orphans.append(line)
             for target in targets:
@@ -1401,18 +1402,22 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         return list(room.get(CONF_PERSONS) or self.opts.get(CONF_PERSONS) or [])
 
     def targets_for_room(self, room: dict[str, Any], everyone: bool) -> set[str]:
-        """Notify services for a room: phones of its people (at home unless `everyone`) + extra services."""
+        """Notify services for a room: phones of its people at home + extra services.
+
+        Only people chosen in "Send only to these people" get it (none chosen = all of them);
+        the others still count for presence. With `everyone` (open-window notices), when none
+        of those people is at home, all of them get it - the window must not be forgotten.
+        """
         o = self.opts
         targets = {s.removeprefix("notify.") for s in o.get(CONF_NOTIFY_SERVICES, [])}
         persons = self.room_persons(room)
+        if only := o.get(CONF_NOTIFY_ONLY_PERSONS):
+            persons = [p for p in persons if p in only]
         if o[CONF_NOTIFY_PERSONS_AT_HOME] and persons:
-            if not everyone:
-                persons = [
-                    p
-                    for p in persons
-                    if (st := self.hass.states.get(p)) is not None and st.state == STATE_HOME
-                ]
-            targets |= self._person_notify_services(persons)
+            at_home = [
+                p for p in persons if (st := self.hass.states.get(p)) is not None and st.state == STATE_HOME
+            ]
+            targets |= self._person_notify_services(at_home if at_home or not everyone else persons)
         return {t for t in targets if self.hass.services.has_service("notify", t)}
 
     async def _send(

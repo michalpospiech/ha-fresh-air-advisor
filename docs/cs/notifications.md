@@ -70,6 +70,7 @@ Notifikace k otevřenému oknu chodí i během nočního klidu.
 ## Příjemci
 
 - **Telefony osob, které jsou doma.** U každé osoby se integrace podívá na `device_trackers` entity `person`. U každého trackeru aplikace Companion (`mobile_app`) najde zařízení a jeho notify službu `notify.mobile_app_<zařízení>`.
+- **Jen vybrané osoby.** S nastaveným *Posílat jen těmto osobám* chodí notifikace jen na telefony těchto osob. Ostatní se dál počítají do přítomnosti. Když jsou doma jen ostatní (třeba děti), *Čas vyvětrat* jde na další notify služby, nebo se z něj stane oznámení v Home Assistantu; *Okno je otevřené moc dlouho* a *Prší* dostanou vybrané osoby, i když nejsou doma.
 - **Další notify služby**, např. `notify.family` nebo Telegram. Dostanou všechny místnosti.
 - **Žádný příjemce** (nikdo doma nemá telefon s aplikací Companion, žádné další služby): oznámení v Home Assistantu (zvonek).
 

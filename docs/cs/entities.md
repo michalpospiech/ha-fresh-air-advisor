@@ -115,4 +115,4 @@ Příklad automatizace: [`examples/automation_tts.yaml`](../../examples/automati
 
 ## Diagnostika
 
-*Stáhnout diagnostická data* dá možnosti, nastavení každé místnosti, její stav (naučené hodnoty, posledních 20 větrání, statistiky) a aktuální vyhodnocení, plus venkovní hodnoty, stav předpovědi, příštích 12 hodin předpovědi a místnosti, které čekají na lepší počasí. Osoby, notify služby a doplňující pokyny pro AI jsou nahrazené `**REDACTED**`, protože obvykle obsahují jména; názvy místností, entity čidel a všechny hodnoty zůstávají.
+*Stáhnout diagnostická data* dá možnosti, nastavení každé místnosti, její stav (naučené hodnoty, posledních 20 větrání, statistiky) a aktuální vyhodnocení, plus venkovní hodnoty, stav předpovědi, příštích 12 hodin předpovědi a místnosti, které čekají na lepší počasí. Osoby (i *Posílat jen těmto osobám*), notify služby a doplňující pokyny pro AI jsou nahrazené `**REDACTED**`, protože obvykle obsahují jména; názvy místností, entity čidel a všechny hodnoty zůstávají.

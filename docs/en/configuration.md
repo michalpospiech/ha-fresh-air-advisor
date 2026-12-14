@@ -35,6 +35,7 @@ Do not use an entity that switches on and off during the day (e.g. the boiler ru
 | Setting | Default | Meaning |
 |---|---|---|
 | Notify phones of people at home | on | Sends to the Companion app of the selected people who are currently home. The phone is found through the person's `device_trackers`. |
+| Send only to these people | – | Only these people get notifications on their phones; none chosen = everyone (as before). The others still count for presence, e.g. children whose tablet tells that they are home. A person added later gets nothing until you add them here. |
 | Extra notify services | – | Always notified about every room, e.g. `notify.family` or a Telegram notifier. |
 | Minimum time between reminders for a room | 120 min (10–1440) | A room is reminded again only after this time. |
 | Quiet hours start / end | 22:00 / 07:00 | No airing reminders during this time. Start = end turns quiet hours off. |

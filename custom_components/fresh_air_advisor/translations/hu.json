@@ -150,7 +150,8 @@
               "notify_persistent": "Javaslat másolása a Home Assistant értesítéseibe",
               "actionable_notifications": "Gombok az értesítésben",
               "notify_url": "Koppintásra megnyitás",
-              "language": "Értesítések nyelve"
+              "language": "Értesítések nyelve",
+              "notify_only_persons": "Csak ezeknek a személyeknek"
             },
             "data_description": {
               "notify_persons_at_home": "A kiválasztott, éppen otthon lévő személyek Companion alkalmazásába küldi.",
@@ -163,7 +164,8 @@
               "notify_persistent": "A teljes lista a Home Assistant csengője alatt is megjelenik (a telefon levághatja a hosszú üzenetet). A következő javaslat lecseréli, és eltűnik, ha egyik helyiséget sem kell szellőztetni.",
               "actionable_notifications": "„Kész” és „Halasztás 1 órára” gombokat ad a Companion alkalmazás értesítéseihez.",
               "notify_url": "A Home Assistant oldala, amelyet a telefonos értesítésre koppintás megnyit, pl. /dashboard-szelloztetes. Üres = az alkalmazás alapértelmezése.",
-              "language": "Alapértelmezés szerint a Home Assistant nyelve."
+              "language": "Alapértelmezés szerint a Home Assistant nyelve.",
+              "notify_only_persons": "Csak a kiválasztott személyek kapnak értesítést a telefonjukra; ha senki sincs kiválasztva, mindenki. A többiek továbbra is számítanak a jelenlétbe (pl. gyerekek tablettel)."
             }
           },
           "ai": {

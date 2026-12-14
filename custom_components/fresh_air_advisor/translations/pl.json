@@ -150,7 +150,8 @@
               "notify_persistent": "Kopiuj zalecenie do powiadomień Home Assistant",
               "actionable_notifications": "Przyciski w powiadomieniu",
               "notify_url": "Otwórz po dotknięciu",
-              "language": "Język powiadomień"
+              "language": "Język powiadomień",
+              "notify_only_persons": "Wysyłaj tylko do tych osób"
             },
             "data_description": {
               "notify_persons_at_home": "Wysyła do aplikacji Companion wybranych osób, które są teraz w domu.",
@@ -163,7 +164,8 @@
               "notify_persistent": "Pełna lista pojawi się też pod dzwonkiem w Home Assistant (telefon może skrócić długą wiadomość). Następne zalecenie ją zastąpi, a znika, gdy żadne pomieszczenie nie wymaga wietrzenia.",
               "actionable_notifications": "Dodaje przyciski „Zrobione” i „Odłóż o 1 h” do powiadomień aplikacji Companion.",
               "notify_url": "Strona Home Assistant otwierana po dotknięciu powiadomienia w telefonie, np. /dashboard-wietrzenie. Puste = domyślne zachowanie aplikacji.",
-              "language": "Domyślnie język Home Assistanta."
+              "language": "Domyślnie język Home Assistanta.",
+              "notify_only_persons": "Powiadomienia na telefon dostaną tylko wybrane osoby; nic nie wybrano = wszyscy. Pozostałe nadal liczą się do obecności (np. dzieci z tabletem)."
             }
           },
           "ai": {

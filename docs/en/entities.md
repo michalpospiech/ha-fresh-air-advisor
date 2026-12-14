@@ -115,4 +115,4 @@ Example automation: [`examples/automation_tts.yaml`](../../examples/automation_t
 
 ## Diagnostics
 
-*Download diagnostics* gives the options, every room's configuration, its runtime state (learned values, last 20 airings, statistics) and the current evaluation, plus the outdoor values, the state of the forecast, the next 12 forecast hours and the rooms waiting for better weather. People, notify services and the instructions for the AI are replaced by `**REDACTED**`, because they usually carry names; room names, entity ids of sensors and all values stay.
+*Download diagnostics* gives the options, every room's configuration, its runtime state (learned values, last 20 airings, statistics) and the current evaluation, plus the outdoor values, the state of the forecast, the next 12 forecast hours and the rooms waiting for better weather. People (also *Send only to these people*), notify services and the instructions for the AI are replaced by `**REDACTED**`, because they usually carry names; room names, entity ids of sensors and all values stay.
