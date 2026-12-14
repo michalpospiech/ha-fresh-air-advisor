@@ -65,7 +65,7 @@ Atributy: `duration_min`, `need`, `reasons` (kódy), `reasons_text` (v jazyce no
 | Entita | Význam |
 |---|---|
 | `sensor.<místnost>_absolute_humidity` (*Absolutní vlhkost*) | Vnitřní absolutní vlhkost, g/m³ |
-| `sensor.<místnost>_dew_point` (*Rosný bod*) | °C |
+| `sensor.<místnost>_dew_point` (*Rosný bod*) | °C; s americkými jednotkami ho Home Assistant ukáže ve °F, případně v jednotce zvolené v nastavení entity |
 | `sensor.<místnost>_mould_risk_surface_humidity` (*Riziko plísně*) | Relativní vlhkost u nejchladnějšího místa, % (plíseň roste zhruba nad 80 %) |
 | `sensor.<místnost>_last_aired` (*Naposledy vyvětráno*) | Čas posledního započítaného větrání (aspoň 40 % doporučené doby) |
 | `sensor.<místnost>_next_airing` (*Další větrání*) | Odhad času (viz [Další větrání](how-it-works.md#další-větrání)) |
@@ -106,6 +106,8 @@ Události se vyvolají, i když je daný druh notifikace nebo všechny notifikac
 | `fresh_air_advisor_aired_enough` | Otevřené okno dosáhlo doporučené doby | `entry_id`, údaje o místnosti, `open_minutes`, `recommended_minutes` |
 | `fresh_air_advisor_close_window` | Okno zůstává otevřené moc dlouho a venku je zima | `entry_id`, údaje o místnosti, `open_minutes`, `recommended_minutes` |
 | `fresh_air_advisor_rain` | Začalo pršet a okna jsou otevřená (nejvýš jednou za hodinu, viz [Prší](notifications.md#prší)) | `entry_id`, `rooms`: `[{room, open_minutes}]` místností s otevřeným oknem |
+
+Teploty v atributech a událostech jsou vždy ve °C, bez ohledu na systém jednotek.
 
 Údaje o místnosti: `room`, `duration_min`, `need`, `temperature`, `humidity`, `abs_humidity_in`, `abs_humidity_out`, `surface_rh`, `expected_temp_drop`, `expected_rh_after`, `heating`, `reasons`, `reasons_text`, `limited_by`, `via_rooms` (místnosti bez oken větrané přes tuto), `before_leaving`, `leaving_at`, `back_at`.
 

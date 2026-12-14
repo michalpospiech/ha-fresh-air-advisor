@@ -24,7 +24,7 @@ It uses only the temperature and humidity sensors you already have. CO₂ sensor
 - 🪟 **While the window is open.** An *aired enough* notice when the recommended time is reached, and a *close the window* reminder if it stays open much longer in the cold. If nobody is home, everyone of the room gets it. When it starts to rain, it tells you which windows are open. Motorized windows (`cover`) work as window sensors too.
 - 🤖 **Optional AI.** Pick any [AI Task](https://www.home-assistant.io/integrations/ai_task/) entity (OpenAI, Google, Ollama…) and it writes the notification text. The decisions and numbers always come from the built-in model.
 - 📱 **Notifications that don't pile up.** Rooms are gathered into one message, most needed first, and a new one replaces the old one on the phone. *Done* and *Snooze 1 h* buttons, a copy under the bell in Home Assistant, tap to open your dashboard, quiet hours, an optional hourly limit and a global on/off switch.
-- 🌍 **Languages**: English, Czech, Slovak, Polish, German, Hungarian and Italian, for both the settings and the notifications.
+- 🌍 **Languages**: English, Czech, Slovak, Polish, German, Hungarian and Italian, for both the settings and the notifications. Temperatures in °C or °F, by your Home Assistant unit system.
 
 If Fresh Air Advisor helps you, you can support its further development:
 

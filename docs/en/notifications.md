@@ -84,6 +84,8 @@ With *Actionable notifications* on, Companion app notifications of the *Time to 
 
 The language of the notifications is the Home Assistant language, or the one chosen in *Notification language*: Czech, Slovak, Polish, German, Hungarian, Italian or English. Other languages fall back to English.
 
+Temperatures in the texts follow the unit system of Home Assistant: °C, or °F with US customary units (a drop of 2 °C is written as 3.6 °F). The AI gets them in the same unit.
+
 ## AI texts
 
 With an AI Task entity set, the text of the *Time to air out* notification is rewritten by the AI model: at most two sentences and 220 characters, in the notification language, using only the numbers of the built-in model. *Extra instructions for the AI* are added to the prompt. When the AI fails or returns nothing, the built-in text is sent.

@@ -178,7 +178,7 @@ def test_wait_texts() -> None:
     )
     assert build_wait_text("rain", "11:00", "xx") == "Waits until 11:00: raining now"
     assert build_wait_text("quiet_hours", "07:00", "cs") == "Počká do 07:00: noční klid"
-    assert build_wait_text("warmer", "14:00", "en") == "Waits until 14:00: warmer outside then (? °C)"
+    assert build_wait_text("warmer", "14:00", "en") == "Waits until 14:00: warmer outside then (?)"
     assert build_wait_text("something_else", "14:00", "en") is None
     assert build_wait_text(None, "14:00", "en") is None
 
