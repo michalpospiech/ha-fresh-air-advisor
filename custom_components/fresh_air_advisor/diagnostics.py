@@ -4,9 +4,15 @@ from __future__ import annotations
 
 from typing import Any
 
+from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 
+from .const import CONF_AI_INSTRUCTIONS, CONF_NOTIFY_SERVICES, CONF_PERSONS
 from .coordinator import VentilationConfigEntry
+
+# People's names: person entity ids, notify services named after phones and the free text for the AI.
+# The file is meant to be attached to public GitHub issues.
+TO_REDACT = {CONF_PERSONS, CONF_NOTIFY_SERVICES, CONF_AI_INSTRUCTIONS}
 
 
 async def async_get_config_entry_diagnostics(
@@ -14,7 +20,7 @@ async def async_get_config_entry_diagnostics(
 ) -> dict[str, Any]:
     coordinator = entry.runtime_data
     data = coordinator.data
-    return {
+    diagnostics = {
         "options": dict(entry.options),
         "rooms": {
             sid: {
@@ -36,3 +42,4 @@ async def async_get_config_entry_diagnostics(
         "forecast_hours": [hour.__dict__ for hour in coordinator._forecast_hours[:12]],
         "weather_waits": {sid: wait.__dict__ for sid, wait in coordinator._waits.items()},
     }
+    return async_redact_data(diagnostics, TO_REDACT)

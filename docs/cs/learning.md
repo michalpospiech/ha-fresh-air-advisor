@@ -83,4 +83,4 @@ Služba `fresh_air_advisor.reset_learning` zapomene naučené hodnoty vybraných
 
 ## Diagnostika
 
-*Stáhnout diagnostická data* u integrace nebo zařízení místnosti dá soubor JSON s nastavením, naučenými hodnotami, posledními 20 větráními s naměřenými poklesy a aktuálním vyhodnocením každé místnosti. Přilož ho, když hlásíš problém.
+*Stáhnout diagnostická data* u integrace nebo zařízení místnosti dá soubor JSON s nastavením, naučenými hodnotami, posledními 20 větráními s naměřenými poklesy a aktuálním vyhodnocením každé místnosti. Přilož ho, když hlásíš problém. Jména lidí jsou v něm skrytá (viz [Diagnostika](entities.md#diagnostika)).

@@ -309,3 +309,28 @@ async def test_minimum_difference_changes_the_advice(hass: HomeAssistant) -> Non
     reasons = hass.states.get("sensor.loznice_airing_need").attributes["reasons"]
     assert "humidity_high" not in reasons
     assert "outside_too_humid" in reasons
+
+
+# -------------------------------------------------------------------- diagnostics --
+async def test_diagnostics_hide_peoples_names(hass: HomeAssistant) -> None:
+    from custom_components.fresh_air_advisor.diagnostics import async_get_config_entry_diagnostics
+
+    entry = _room_entry(
+        hass,
+        {"persons": ["person.anna"]},
+        notify_services=["notify.mobile_app_annas_phone"],
+        ai_instructions="Address Anna and Michal by name.",
+    )
+    await _setup(hass, entry)
+    diagnostics = await async_get_config_entry_diagnostics(hass, entry)
+    text = str(diagnostics)
+    for name in ("anna", "Anna", "michal", "Michal"):
+        assert name not in text
+    assert diagnostics["options"]["persons"] == "**REDACTED**"
+    assert diagnostics["options"]["notify_services"] == "**REDACTED**"
+    assert diagnostics["options"]["ai_instructions"] == "**REDACTED**"
+    room = next(iter(diagnostics["rooms"].values()))
+    assert room["config"]["persons"] == "**REDACTED**"
+    # the rest stays for troubleshooting
+    assert room["config"]["temperature"] == "sensor.bed_t"
+    assert diagnostics["options"]["need_threshold"] == 70
