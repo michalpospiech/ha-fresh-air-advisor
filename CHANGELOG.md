@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-14
+
+### Fixed
+- **Diagnostics no longer contain people's names.** *Persons* (global and per room), *notify services* and the *instructions for the AI* are replaced by `**REDACTED**` in the downloaded diagnostics, which the troubleshooting guide asks to attach to public GitHub issues.
+
 ## [0.7.0] - 2026-12-11
 
 ### Added

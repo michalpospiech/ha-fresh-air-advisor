@@ -83,4 +83,4 @@ The service `fresh_air_advisor.reset_learning` forgets the learned values of the
 
 ## Diagnostics
 
-*Download diagnostics* on the integration or a room device gives a JSON file with the settings, the learned values, the last 20 airings with their measured drops and the current evaluation of every room. Attach it when reporting a problem.
+*Download diagnostics* on the integration or a room device gives a JSON file with the settings, the learned values, the last 20 airings with their measured drops and the current evaluation of every room. Attach it when reporting a problem. Names of people are hidden in it (see [Diagnostics](entities.md#diagnostics)).
