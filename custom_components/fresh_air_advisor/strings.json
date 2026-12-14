@@ -150,7 +150,8 @@
               "notify_persistent": "Copy the advice into Home Assistant notifications",
               "actionable_notifications": "Actionable notifications",
               "notify_url": "Open on tap",
-              "language": "Notification language"
+              "language": "Notification language",
+              "notify_only_persons": "Send only to these people"
             },
             "data_description": {
               "notify_persons_at_home": "Sends to the Companion app of the selected people who are currently home.",
@@ -163,7 +164,8 @@
               "notify_persistent": "The full list also appears under the bell in Home Assistant (a phone may cut a long message short). It is replaced by the next one and removed once no room needs airing.",
               "actionable_notifications": "Adds 'Done' and 'Snooze 1 h' buttons on Companion app notifications.",
               "notify_url": "A page of Home Assistant that tapping a phone notification opens, e.g. /dashboard-ventilation. Empty = the app's default.",
-              "language": "Defaults to the Home Assistant language."
+              "language": "Defaults to the Home Assistant language.",
+              "notify_only_persons": "Only these people get notifications on their phones; none chosen = everyone. The others still count for presence (e.g. children with a tablet)."
             }
           },
           "ai": {

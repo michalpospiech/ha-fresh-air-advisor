@@ -28,6 +28,8 @@ CONF_WORKDAY: Final = "workday_entity"
 
 CONF_NOTIFY_SERVICES: Final = "notify_services"
 CONF_NOTIFY_PERSONS_AT_HOME: Final = "notify_persons_at_home"
+# only these people get notifications on their phones (empty = all); the others still count for presence
+CONF_NOTIFY_ONLY_PERSONS: Final = "notify_only_persons"
 CONF_NOTIFY_COOLDOWN: Final = "notify_cooldown"
 CONF_QUIET_START: Final = "quiet_start"
 CONF_QUIET_END: Final = "quiet_end"

@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.8.0b1] - 2026-12-14
+
+### Added
+- **Send only to these people** in *Notifications* ([#10](https://github.com/michalpospiech/ha-fresh-air-advisor/issues/10)): only the chosen people get notifications on their phones, the others still count for presence (e.g. children whose tablet tells that they are home). None chosen = everyone, as before, so existing installations do not change. A person added later gets nothing until they are added here. *Window open too long* and *It's raining* go to the chosen people even when only the others are at home.
+
 ## [0.7.1] - 2026-12-14
 
 ### Fixed

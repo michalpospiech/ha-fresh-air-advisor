@@ -320,6 +320,7 @@ async def test_diagnostics_hide_peoples_names(hass: HomeAssistant) -> None:
         {"persons": ["person.anna"]},
         notify_services=["notify.mobile_app_annas_phone"],
         ai_instructions="Address Anna and Michal by name.",
+        notify_only_persons=["person.anna"],
     )
     await _setup(hass, entry)
     diagnostics = await async_get_config_entry_diagnostics(hass, entry)
@@ -329,6 +330,7 @@ async def test_diagnostics_hide_peoples_names(hass: HomeAssistant) -> None:
     assert diagnostics["options"]["persons"] == "**REDACTED**"
     assert diagnostics["options"]["notify_services"] == "**REDACTED**"
     assert diagnostics["options"]["ai_instructions"] == "**REDACTED**"
+    assert diagnostics["options"]["notify_only_persons"] == "**REDACTED**"
     room = next(iter(diagnostics["rooms"].values()))
     assert room["config"]["persons"] == "**REDACTED**"
     # the rest stays for troubleshooting

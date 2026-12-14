@@ -7,12 +7,12 @@ from typing import Any
 from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_AI_INSTRUCTIONS, CONF_NOTIFY_SERVICES, CONF_PERSONS
+from .const import CONF_AI_INSTRUCTIONS, CONF_NOTIFY_ONLY_PERSONS, CONF_NOTIFY_SERVICES, CONF_PERSONS
 from .coordinator import VentilationConfigEntry
 
 # People's names: person entity ids, notify services named after phones and the free text for the AI.
 # The file is meant to be attached to public GitHub issues.
-TO_REDACT = {CONF_PERSONS, CONF_NOTIFY_SERVICES, CONF_AI_INSTRUCTIONS}
+TO_REDACT = {CONF_PERSONS, CONF_NOTIFY_ONLY_PERSONS, CONF_NOTIFY_SERVICES, CONF_AI_INSTRUCTIONS}
 
 
 async def async_get_config_entry_diagnostics(

@@ -150,7 +150,8 @@
               "notify_persistent": "Empfehlung in die Home-Assistant-Benachrichtigungen kopieren",
               "actionable_notifications": "Aktionen in Benachrichtigungen",
               "notify_url": "Beim Antippen öffnen",
-              "language": "Sprache der Benachrichtigungen"
+              "language": "Sprache der Benachrichtigungen",
+              "notify_only_persons": "Nur an diese Personen senden"
             },
             "data_description": {
               "notify_persons_at_home": "Sendet an die Companion-App der ausgewählten Personen, die gerade zu Hause sind.",
@@ -163,7 +164,8 @@
               "notify_persistent": "Die ganze Liste erscheint auch unter der Glocke in Home Assistant (ein Handy kann lange Nachrichten kürzen). Die nächste Empfehlung ersetzt sie, und sie verschwindet, sobald kein Raum mehr Lüften braucht.",
               "actionable_notifications": "Fügt Benachrichtigungen der Companion-App die Schaltflächen „Erledigt“ und „1 h später“ hinzu.",
               "notify_url": "Eine Seite von Home Assistant, die das Antippen der Handy-Benachrichtigung öffnet, z. B. /dashboard-lueften. Leer = Standard der App.",
-              "language": "Standard ist die Sprache von Home Assistant."
+              "language": "Standard ist die Sprache von Home Assistant.",
+              "notify_only_persons": "Nur diese Personen bekommen Benachrichtigungen aufs Handy; keine gewählt = alle. Die anderen zählen weiter für die Anwesenheit (z. B. Kinder mit Tablet)."
             }
           },
           "ai": {
