@@ -70,12 +70,12 @@ Then click **Add room** on the integration card for every room. Requires Home As
 | Where | What |
 |---|---|
 | Initial setup | Outdoor temperature and humidity sensors and/or a weather entity, the people, a heating-season indicator |
-| **Add room** | Temperature and humidity sensor (required); CO₂ sensor, window/door contacts or motorized windows (`cover`), thermostats, area and room-specific people (optional) |
+| **Add room** | Temperature and humidity sensor (required); CO₂ sensor, window/door contacts or motorized windows (`cover`), thermostats, area, room-specific people and own quiet hours (optional) |
 | Options | Notifications (which kinds to send - time to air out / before you leave / aired enough / close the window / it's raining; phones of people at home, extra notify services, quiet hours, cooldown, buttons, language), AI, fine tuning |
 
 **Floors or households**: give rooms their own **People for this room** (e.g. upstairs = one family, downstairs = another).
 A room then counts as occupied only while one of its people is home, and its reminders, *Done*/*Snooze* buttons and close-window alerts go only to their phones. Extra notify services still receive every room.
-Two separate instances (one per household) work too if you want different quiet hours or thresholds.
+A room can also have its **own quiet hours**, e.g. a kids' room that goes to bed earlier. Two separate instances (one per household) work too if you want different thresholds.
 
 **Rooms without windows** (e.g. an inner hallway): set **Aired through rooms** to the neighbouring rooms it gets its air from.
 The room then never gets its own reminder; when it needs fresh air, the neighbour that needs it most is recommended with a note to keep the door open, and every airing of those neighbours (window sensor or *Mark as aired*) also counts for this room.
@@ -122,7 +122,7 @@ Use the events to build your own automations, for example announcing the advice 
 need = max(humidity, mould, stale air / CO₂, free cooling)      0–100
 recommend when need ≥ threshold (70) and the window is closed
            (during quiet hours only when urgent: close to the mould limit or far above "high humidity")
-notify when someone (of the room's people) is home, outside quiet hours, not snoozed and past the cooldown
+notify when someone (of the room's people) is home, outside the room's quiet hours, not snoozed and past the cooldown
 ```
 
 **Duration** starts from a rule of thumb for shock ventilation (4–5 min below 0 °C, up to 30 min in summer).

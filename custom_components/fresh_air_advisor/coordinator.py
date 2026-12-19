@@ -68,6 +68,7 @@ from .const import (
     CONF_NOTIFY_URL,
     CONF_OUTDOOR_HUMIDITY,
     CONF_OUTDOOR_TEMPERATURE,
+    CONF_OWN_QUIET,
     CONF_PERSONS,
     CONF_QUIET_DEFER,
     CONF_QUIET_END,
@@ -528,12 +529,17 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             return season and any(mode in HEATING_HVAC_MODES for mode in modes)
         return season
 
-    def _quiet_now(self) -> bool:
-        return self._quiet_at(dt_util.now())
+    def _quiet_hours(self, room: dict[str, Any] | None) -> tuple[time, time]:
+        """The quiet hours of a room: its own when set, otherwise the home's."""
+        source = room if room and room.get(CONF_OWN_QUIET) else self.opts
+        start = time.fromisoformat(str(source[CONF_QUIET_START]))
+        return start, time.fromisoformat(str(source[CONF_QUIET_END]))
 
-    def _quiet_at(self, when: datetime) -> bool:
-        start = time.fromisoformat(str(self.opts[CONF_QUIET_START]))
-        end = time.fromisoformat(str(self.opts[CONF_QUIET_END]))
+    def _room_quiet(self, sid: str, when: datetime) -> bool:
+        return self._quiet_at(when, self.rooms.get(sid))
+
+    def _quiet_at(self, when: datetime, room: dict[str, Any] | None = None) -> bool:
+        start, end = self._quiet_hours(room)
         now = dt_util.as_local(when).time()
         if start == end:
             return False
@@ -541,29 +547,29 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             return start <= now < end
         return now >= start or now < end
 
-    def _quiet_end(self) -> datetime:
+    def _quiet_end(self, room: dict[str, Any] | None = None) -> datetime:
         """The next end of the quiet hours (local time), as an aware datetime."""
-        end = time.fromisoformat(str(self.opts[CONF_QUIET_END]))
+        _, end = self._quiet_hours(room)
         local = dt_util.now()
         at = local.replace(hour=end.hour, minute=end.minute, second=0, microsecond=0)
         if at <= local:
             at += timedelta(days=1)
         return dt_util.as_utc(at)
 
-    def _defer(self, advice: Advice) -> tuple[datetime, str] | None:
+    def _defer(self, advice: Advice, room: dict[str, Any]) -> tuple[datetime, str] | None:
         """Postpone a non-urgent airing during the quiet hours - nobody gets up at night to air.
 
         Urgent means close to the mould limit or far above "high humidity"; that is still
         recommended (notifications wait for the end of the quiet hours anyway).
         """
-        if not self.opts[CONF_QUIET_DEFER] or not self._quiet_now():
+        if not self.opts[CONF_QUIET_DEFER] or not self._quiet_at(dt_util.now(), room):
             return None
         if (
             advice.mould_score >= QUIET_URGENT_MOULD_SCORE
             or advice.humidity_score >= QUIET_URGENT_HUMIDITY_SCORE
         ):
             return None
-        return self._quiet_end(), DEFERRED_QUIET_HOURS
+        return self._quiet_end(room), DEFERRED_QUIET_HOURS
 
     # ---------------------------------------------------------------- weather --
     async def _refresh_forecast(self, now: datetime) -> None:
@@ -653,7 +659,9 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             return sensor and weather
         return sensor or weather
 
-    def _weather_wait(self, sid: str, advice: Advice, heating: bool, now: datetime) -> Wait | None:
+    def _weather_wait(
+        self, sid: str, room: dict[str, Any], advice: Advice, heating: bool, now: datetime
+    ) -> Wait | None:
         """Wait with a needed airing for drier, warmer (while heating) or cooler air, or for the
         rain to stop - at most CONF_FORECAST_WAIT hours from when the need began. Urgent needs
         never wait."""
@@ -688,7 +696,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             drying=not state.released and (advice.humidity_score >= 40 or advice.mould_score >= 30),
             heating=not state.released and heating,
             cooling=not state.released and advice.cooling_score >= 30,
-            allowed=lambda when: not (quiet and self._quiet_at(when)),
+            allowed=lambda when: not (quiet and self._quiet_at(when, room)),
         )
         if wait is not None and wait.reason != WAIT_RAIN:
             state.until = wait.until
@@ -869,10 +877,10 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         result.recommended = advice.need >= threshold and not window_open
         if not result.recommended:
             self._waits.pop(sid, None)  # the need is over (or the window is open): a new episode next time
-        if result.recommended and (deferred := self._defer(advice)):
+        if result.recommended and (deferred := self._defer(advice, room)):
             result.recommended = False
             result.deferred_until, result.deferred_reason = deferred
-        elif result.recommended and (wait := self._weather_wait(sid, advice, heating, now)):
+        elif result.recommended and (wait := self._weather_wait(sid, room, advice, heating, now)):
             result.recommended = False
             result.deferred_until, result.deferred_reason = wait.until, wait.reason
             result.deferred_ah_change, result.deferred_t_change = wait.ah_change, wait.t_change
@@ -926,7 +934,11 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         """A room without own windows that needs airing is recommended through a neighbour."""
         for sid, room in self.rooms.items():
             res = results.get(sid)
-            vias = [v for v in self._aired_via(room) if v in results and results[v].advice]
+            vias = [
+                v
+                for v in self._aired_via(room)
+                if v in results and results[v].advice and not self._room_quiet(v, dt_util.now())
+            ]
             if res is None or res.advice is None or not res.recommended or not vias:
                 continue
             if any(results[v].window_open for v in vias):
@@ -1014,7 +1026,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         t_out: float | None,
     ) -> None:
         due = [sid for sid, res in results.items() if self._reminder_due(sid, res, now)]
-        if not due or self._quiet_now():
+        if not due:
             self._batch_since = None
         else:
             # wait a few minutes so that rooms becoming due one after another share one message
@@ -1030,6 +1042,8 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
     def _reminder_due(self, sid: str, res: RoomResult, now: datetime) -> bool:
         rt = self.runtime[sid]
         if not res.recommended or res.advice is None or not res.occupied or res.aired_via:
+            return False
+        if self._room_quiet(sid, now):
             return False
         if rt.snooze_until and rt.snooze_until > now:
             return False
@@ -1049,7 +1063,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             a = res.advice
             if sid in exclude or a is None or res.recommended or res.window_open or not res.occupied:
                 continue
-            if res.aired_via or res.deferred_until or a.need < floor:
+            if res.aired_via or res.deferred_until or a.need < floor or self._room_quiet(sid, now):
                 continue
             if (rt.snooze_until and rt.snooze_until > now) or (
                 rt.last_notified and now - rt.last_notified < cooldown
@@ -1070,7 +1084,10 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         payload = [self._room_payload(results[sid]) for sid in due]
         also_payload = [self._room_payload(results[sid]) for sid in also]
         # the whole picture: every room recommended now, also those reminded earlier
-        recommended = self._by_need([sid for sid, res in results.items() if res.recommended], results)
+        recommended = self._by_need(
+            [sid for sid, res in results.items() if res.recommended and not self._room_quiet(sid, now)],
+            results,
+        )
         everything = [self._room_payload(results[sid]) for sid in recommended]
         leaving = all(results[sid].before_leaving for sid in due)
         title, message = build_recommendation_message(

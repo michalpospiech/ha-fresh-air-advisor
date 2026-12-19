@@ -117,6 +117,8 @@ I během nočního klidu se vyvětrat doporučí, když je to **naléhavé**:
 
 Výzva k větrání během nočního klidu nechodí v žádném případě. Přijde po jeho konci, pokud místnost větrání stále potřebuje. S vypnutou volbou noční klid jen zadržuje notifikace, jako ve verzích před 0.6.
 
+Místnost může mít **vlastní noční klid** (nastavení místnosti → *Noční klid*), třeba dětský pokoj, kde se chodí spát v 19:00, zatímco zbytek domu má klid od 22:00. Všechno výše se pak řídí nočním klidem místnosti: místnost od 19:00 čeká a neobjeví se ve výzvách ani ve výzvě jiné místnosti (ani na řádku „Když už větráš“), ostatní místnosti chodí dál až do 22:00. Místnost bez oken se během nočního klidu sousední místnosti nevětrá přes ni. *Odložit nenaléhavé větrání během nočního klidu* zůstává jeden přepínač pro celý dům.
+
 ## Čekání na lepší počasí
 
 S **entitou počasí, která má hodinovou předpověď** (met.no, Google Weather, OpenWeatherMap a většina dalších), může místnost, která potřebuje vyvětrat, chvíli počkat na lepší podmínky místo okamžitého doporučení. Předpověď se načítá každých 30 minut přes `weather.get_forecasts`.

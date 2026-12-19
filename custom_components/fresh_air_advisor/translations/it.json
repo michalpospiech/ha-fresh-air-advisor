@@ -64,6 +64,20 @@
             "area": "Facoltativa - assegna il dispositivo della stanza a un'area.",
             "persons": "Facoltativo - ad es. le persone di un piano o di un nucleo familiare. La stanza è considerata abitata solo quando una di loro è in casa, e le sue notifiche vanno solo ai loro telefoni. Vuoto = le persone globali.",
             "aired_via": "Solo per stanze senza finestre proprie, ad es. un corridoio interno. La stanza non riceve mai un proprio promemoria: quando ha bisogno di aria fresca, viene consigliata invece una di queste stanze (con l'invito a lasciare la porta aperta), e l'aerazione di queste stanze vale anche per questa."
+          },
+          "sections": {
+            "quiet_hours": {
+              "name": "Ore di silenzio",
+              "data": {
+                "own_quiet_hours": "Ore di silenzio proprie",
+                "quiet_start": "Inizio ore di silenzio",
+                "quiet_end": "Fine ore di silenzio"
+              },
+              "data_description": {
+                "own_quiet_hours": "Ad es. la cameretta dei bambini, che vanno a letto prima. Disattivato = le ore di silenzio di tutta la casa (Opzioni → Notifiche).",
+                "quiet_start": "In queste ore questa stanza non riceve promemoria di aerazione e l'aerazione non urgente viene rimandata; le altre stanze seguono le proprie ore di silenzio. Stessi inizio e fine = nessuna ora di silenzio per questa stanza."
+              }
+            }
           }
         },
         "reconfigure": {
@@ -87,6 +101,20 @@
             "area": "Facoltativa - assegna il dispositivo della stanza a un'area.",
             "persons": "Facoltativo - ad es. le persone di un piano o di un nucleo familiare. La stanza è considerata abitata solo quando una di loro è in casa, e le sue notifiche vanno solo ai loro telefoni. Vuoto = le persone globali.",
             "aired_via": "Solo per stanze senza finestre proprie, ad es. un corridoio interno. La stanza non riceve mai un proprio promemoria: quando ha bisogno di aria fresca, viene consigliata invece una di queste stanze (con l'invito a lasciare la porta aperta), e l'aerazione di queste stanze vale anche per questa."
+          },
+          "sections": {
+            "quiet_hours": {
+              "name": "Ore di silenzio",
+              "data": {
+                "own_quiet_hours": "Ore di silenzio proprie",
+                "quiet_start": "Inizio ore di silenzio",
+                "quiet_end": "Fine ore di silenzio"
+              },
+              "data_description": {
+                "own_quiet_hours": "Ad es. la cameretta dei bambini, che vanno a letto prima. Disattivato = le ore di silenzio di tutta la casa (Opzioni → Notifiche).",
+                "quiet_start": "In queste ore questa stanza non riceve promemoria di aerazione e l'aerazione non urgente viene rimandata; le altre stanze seguono le proprie ore di silenzio. Stessi inizio e fine = nessuna ora di silenzio per questa stanza."
+              }
+            }
           }
         }
       },

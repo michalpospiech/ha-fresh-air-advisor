@@ -64,6 +64,20 @@
             "area": "Optional - assigns the room device to an area.",
             "persons": "Optional - e.g. the people of one floor or household. The room counts as occupied only while one of them is home, and its notifications go only to their phones. Empty = the global people.",
             "aired_via": "Only for rooms without their own windows, e.g. an inner hallway. The room never gets its own airing reminder: when it needs fresh air, one of these rooms is recommended instead (with a note to keep the door open), and an airing of these rooms also counts for this room."
+          },
+          "sections": {
+            "quiet_hours": {
+              "name": "Quiet hours",
+              "data": {
+                "own_quiet_hours": "Own quiet hours",
+                "quiet_start": "Quiet hours start",
+                "quiet_end": "Quiet hours end"
+              },
+              "data_description": {
+                "own_quiet_hours": "E.g. a kids' room where they go to bed earlier. Off = the quiet hours of the whole home (Options → Notifications).",
+                "quiet_start": "During these hours this room gets no airing reminder and non-urgent airing is postponed, while the other rooms follow their own. The same start and end = no quiet hours for this room."
+              }
+            }
           }
         },
         "reconfigure": {
@@ -87,6 +101,20 @@
             "area": "Optional - assigns the room device to an area.",
             "persons": "Optional - e.g. the people of one floor or household. The room counts as occupied only while one of them is home, and its notifications go only to their phones. Empty = the global people.",
             "aired_via": "Only for rooms without their own windows, e.g. an inner hallway. The room never gets its own airing reminder: when it needs fresh air, one of these rooms is recommended instead (with a note to keep the door open), and an airing of these rooms also counts for this room."
+          },
+          "sections": {
+            "quiet_hours": {
+              "name": "Quiet hours",
+              "data": {
+                "own_quiet_hours": "Own quiet hours",
+                "quiet_start": "Quiet hours start",
+                "quiet_end": "Quiet hours end"
+              },
+              "data_description": {
+                "own_quiet_hours": "E.g. a kids' room where they go to bed earlier. Off = the quiet hours of the whole home (Options → Notifications).",
+                "quiet_start": "During these hours this room gets no airing reminder and non-urgent airing is postponed, while the other rooms follow their own. The same start and end = no quiet hours for this room."
+              }
+            }
           }
         }
       },

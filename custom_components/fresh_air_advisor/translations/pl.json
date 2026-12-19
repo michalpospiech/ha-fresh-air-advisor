@@ -64,6 +64,20 @@
             "area": "Opcjonalnie – przypisuje urządzenie pomieszczenia do obszaru.",
             "persons": "Opcjonalnie – np. osoby z jednego piętra lub gospodarstwa domowego. Pomieszczenie jest zajęte tylko wtedy, gdy ktoś z nich jest w domu, a powiadomienia trafiają tylko na ich telefony. Puste = osoby z ustawień ogólnych.",
             "aired_via": "Tylko dla pomieszczeń bez własnych okien, np. wewnętrznego korytarza. Pomieszczenie nigdy nie dostaje własnego przypomnienia: gdy potrzebuje świeżego powietrza, zalecane jest wywietrzenie jednego z tych pomieszczeń (z uwagą, by zostawić otwarte drzwi), a ich wietrzenie liczy się także dla tego pomieszczenia."
+          },
+          "sections": {
+            "quiet_hours": {
+              "name": "Cisza nocna",
+              "data": {
+                "own_quiet_hours": "Własna cisza nocna",
+                "quiet_start": "Cisza nocna od",
+                "quiet_end": "Cisza nocna do"
+              },
+              "data_description": {
+                "own_quiet_hours": "Np. pokój dziecięcy, gdzie wcześniej idzie się spać. Wyłączone = cisza nocna całego domu (Opcje → Powiadomienia).",
+                "quiet_start": "W tych godzinach to pomieszczenie nie dostaje przypomnień o wietrzeniu, a niepilne wietrzenie jest odkładane; pozostałe pomieszczenia kierują się swoją ciszą nocną. Ten sam początek i koniec = brak ciszy nocnej dla tego pomieszczenia."
+              }
+            }
           }
         },
         "reconfigure": {
@@ -87,6 +101,20 @@
             "area": "Opcjonalnie – przypisuje urządzenie pomieszczenia do obszaru.",
             "persons": "Opcjonalnie – np. osoby z jednego piętra lub gospodarstwa domowego. Pomieszczenie jest zajęte tylko wtedy, gdy ktoś z nich jest w domu, a powiadomienia trafiają tylko na ich telefony. Puste = osoby z ustawień ogólnych.",
             "aired_via": "Tylko dla pomieszczeń bez własnych okien, np. wewnętrznego korytarza. Pomieszczenie nigdy nie dostaje własnego przypomnienia: gdy potrzebuje świeżego powietrza, zalecane jest wywietrzenie jednego z tych pomieszczeń (z uwagą, by zostawić otwarte drzwi), a ich wietrzenie liczy się także dla tego pomieszczenia."
+          },
+          "sections": {
+            "quiet_hours": {
+              "name": "Cisza nocna",
+              "data": {
+                "own_quiet_hours": "Własna cisza nocna",
+                "quiet_start": "Cisza nocna od",
+                "quiet_end": "Cisza nocna do"
+              },
+              "data_description": {
+                "own_quiet_hours": "Np. pokój dziecięcy, gdzie wcześniej idzie się spać. Wyłączone = cisza nocna całego domu (Opcje → Powiadomienia).",
+                "quiet_start": "W tych godzinach to pomieszczenie nie dostaje przypomnień o wietrzeniu, a niepilne wietrzenie jest odkładane; pozostałe pomieszczenia kierują się swoją ciszą nocną. Ten sam początek i koniec = brak ciszy nocnej dla tego pomieszczenia."
+              }
+            }
           }
         }
       },

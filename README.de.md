@@ -46,7 +46,7 @@ Danach auf der Integrationskarte mit **Raum hinzufügen** alle Räume hinzufüge
 
 ## Einrichtung
 
-**Stockwerke / Haushalte:** Trage bei den Räumen **Personen für diesen Raum** ein (z. B. Obergeschoss = eine Familie, Erdgeschoss = eine andere). Der Raum gilt dann nur als bewohnt, wenn eine von ihnen zu Hause ist, und Erinnerungen, die Schaltflächen *Erledigt*/*1 h später* sowie Schließ-Erinnerungen gehen nur an ihre Telefone. Zusätzliche Notify-Dienste erhalten alle Räume. Für unterschiedliche Ruhezeiten oder Schwellen pro Haushalt die Integration zweimal hinzufügen.
+**Stockwerke / Haushalte:** Trage bei den Räumen **Personen für diesen Raum** ein (z. B. Obergeschoss = eine Familie, Erdgeschoss = eine andere). Der Raum gilt dann nur als bewohnt, wenn eine von ihnen zu Hause ist, und Erinnerungen, die Schaltflächen *Erledigt*/*1 h später* sowie Schließ-Erinnerungen gehen nur an ihre Telefone. Zusätzliche Notify-Dienste erhalten alle Räume. Ein Raum kann auch eine **eigene Ruhezeit** haben, z. B. ein Kinderzimmer, in dem früher geschlafen wird. Für unterschiedliche Schwellen pro Haushalt die Integration zweimal hinzufügen.
 
 **Heizperiode:** entweder eine eigene Entität (`input_boolean`, Schalter oder `climate`, dessen Modus nicht `off` ist) oder die Außentemperatur unter einer Schwelle (Standard 14 °C). Verwende nicht die Kessel-Entität, die tagsüber an- und ausgeht. Ein Raum mit Thermostat auf `off` gilt als nicht beheizt.
 
