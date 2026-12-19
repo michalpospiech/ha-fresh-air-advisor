@@ -64,6 +64,20 @@
             "area": "Voliteľné – priradí zariadenie miestnosti do oblasti.",
             "persons": "Voliteľné – napr. ľudia z jedného poschodia alebo domácnosti. Miestnosť sa berie ako obsadená len keď je doma niekto z nich a notifikácie k nej chodia len na ich telefóny. Prázdne = osoby z nastavení.",
             "aired_via": "Len pre miestnosti bez vlastných okien, napr. vnútornú chodbu. Miestnosť nikdy nedostane vlastnú výzvu na vetranie: keď potrebuje čerstvý vzduch, odporučí sa vyvetrať jednu z týchto miestností (s poznámkou nechať otvorené dvere) a ich vyvetranie sa započíta aj tejto miestnosti."
+          },
+          "sections": {
+            "quiet_hours": {
+              "name": "Nočný kľud",
+              "data": {
+                "own_quiet_hours": "Vlastný nočný kľud",
+                "quiet_start": "Nočný kľud od",
+                "quiet_end": "Nočný kľud do"
+              },
+              "data_description": {
+                "own_quiet_hours": "Napr. detská izba, kde sa chodí spať skôr. Vypnuté = nočný kľud celého domu (Možnosti → Notifikácie).",
+                "quiet_start": "V tomto čase nechodia výzvy na vetranie tejto miestnosti a nenaliehavé vetranie sa odloží; ostatné miestnosti sa riadia svojím nočným kľudom. Rovnaký začiatok a koniec = miestnosť nočný kľud nemá."
+              }
+            }
           }
         },
         "reconfigure": {
@@ -87,6 +101,20 @@
             "area": "Voliteľné – priradí zariadenie miestnosti do oblasti.",
             "persons": "Voliteľné – napr. ľudia z jedného poschodia alebo domácnosti. Miestnosť sa berie ako obsadená len keď je doma niekto z nich a notifikácie k nej chodia len na ich telefóny. Prázdne = osoby z nastavení.",
             "aired_via": "Len pre miestnosti bez vlastných okien, napr. vnútornú chodbu. Miestnosť nikdy nedostane vlastnú výzvu na vetranie: keď potrebuje čerstvý vzduch, odporučí sa vyvetrať jednu z týchto miestností (s poznámkou nechať otvorené dvere) a ich vyvetranie sa započíta aj tejto miestnosti."
+          },
+          "sections": {
+            "quiet_hours": {
+              "name": "Nočný kľud",
+              "data": {
+                "own_quiet_hours": "Vlastný nočný kľud",
+                "quiet_start": "Nočný kľud od",
+                "quiet_end": "Nočný kľud do"
+              },
+              "data_description": {
+                "own_quiet_hours": "Napr. detská izba, kde sa chodí spať skôr. Vypnuté = nočný kľud celého domu (Možnosti → Notifikácie).",
+                "quiet_start": "V tomto čase nechodia výzvy na vetranie tejto miestnosti a nenaliehavé vetranie sa odloží; ostatné miestnosti sa riadia svojím nočným kľudom. Rovnaký začiatok a koniec = miestnosť nočný kľud nemá."
+              }
+            }
           }
         }
       },

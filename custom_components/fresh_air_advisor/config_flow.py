@@ -54,6 +54,7 @@ from .const import (
     CONF_NOTIFY_URL,
     CONF_OUTDOOR_HUMIDITY,
     CONF_OUTDOOR_TEMPERATURE,
+    CONF_OWN_QUIET,
     CONF_PERSONS,
     CONF_QUIET_DEFER,
     CONF_QUIET_END,
@@ -82,6 +83,7 @@ SECTION_PRESENCE = "presence"
 SECTION_NOTIFY = "notifications"
 SECTION_AI = "ai"
 SECTION_TUNING = "tuning"
+SECTION_ROOM_QUIET = "quiet_hours"
 
 
 def _sensor(device_class: str) -> selector.EntitySelector:
@@ -397,7 +399,38 @@ def _room_schema(values: dict[str, Any], other_rooms: dict[str, str]) -> vol.Sch
             vol.Optional(CONF_AIRED_VIA): via,
         }
     )
-    return _with_values(base, values)
+    quiet = vol.Schema(
+        {
+            vol.Required(CONF_OWN_QUIET): selector.BooleanSelector(),
+            vol.Required(CONF_QUIET_START): selector.TimeSelector(),
+            vol.Required(CONF_QUIET_END): selector.TimeSelector(),
+        }
+    )
+    fields = dict(_with_values(base, values).schema)
+    fields[vol.Optional(SECTION_ROOM_QUIET)] = section(
+        _with_values(quiet, values), {"collapsed": not values.get(CONF_OWN_QUIET)}
+    )
+    return vol.Schema(fields)
+
+
+def _room_values(entry: ConfigEntry, data: dict[str, Any]) -> dict[str, Any]:
+    """Values shown in the room form; without own quiet hours the home's are offered."""
+    home = {**DEFAULTS, **entry.data, **entry.options}
+    return {
+        CONF_OWN_QUIET: False,
+        CONF_QUIET_START: home[CONF_QUIET_START],
+        CONF_QUIET_END: home[CONF_QUIET_END],
+        **data,
+    }
+
+
+def _room_data(user_input: dict[str, Any]) -> dict[str, Any]:
+    """Flatten the room form; the quiet hours are kept only when the room has its own."""
+    data = {k: v for k, v in user_input.items() if k != SECTION_ROOM_QUIET}
+    quiet = user_input.get(SECTION_ROOM_QUIET) or {}
+    if quiet.get(CONF_OWN_QUIET):
+        data.update(quiet)
+    return data
 
 
 class RoomSubentryFlow(ConfigSubentryFlow):
@@ -410,20 +443,28 @@ class RoomSubentryFlow(ConfigSubentryFlow):
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
         if user_input is not None:
             name = user_input.pop(CONF_NAME)
-            return self.async_create_entry(title=name, data=user_input)
-        return self.async_show_form(step_id="user", data_schema=_room_schema({}, self._other_rooms()))
+            return self.async_create_entry(title=name, data=_room_data(user_input))
+        return self.async_show_form(
+            step_id="user",
+            data_schema=_room_schema(_room_values(self._get_entry(), {}), self._other_rooms()),
+        )
 
     async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
         subentry = self._get_reconfigure_subentry()
         if user_input is not None:
             name = user_input.pop(CONF_NAME)
-            return self.async_update_and_abort(self._get_entry(), subentry, title=name, data=user_input)
+            return self.async_update_and_abort(
+                self._get_entry(), subentry, title=name, data=_room_data(user_input)
+            )
         # rooms from <= 0.6 have a single thermostat
-        values = {
-            **subentry.data,
-            CONF_NAME: subentry.title,
-            CONF_CLIMATE: as_list(subentry.data.get(CONF_CLIMATE)),
-        }
+        values = _room_values(
+            self._get_entry(),
+            {
+                **subentry.data,
+                CONF_NAME: subentry.title,
+                CONF_CLIMATE: as_list(subentry.data.get(CONF_CLIMATE)),
+            },
+        )
         return self.async_show_form(
             step_id="reconfigure",
             data_schema=_room_schema(values, self._other_rooms(subentry.subentry_id)),

@@ -38,7 +38,7 @@ Nepoužívej entitu, která se přes den zapíná a vypíná (třeba běh kotle)
 | Posílat jen těmto osobám | – | Notifikace na telefon dostanou jen tyto osoby; nic nevybráno = všichni (jako dřív). Ostatní se dál počítají do přítomnosti, třeba děti, jejichž tablet hlásí, že jsou doma. Osoba přidaná později nedostane nic, dokud ji sem nepřidáš. |
 | Další notify služby | – | Dostanou vždy všechny místnosti, např. `notify.family` nebo Telegram. |
 | Minimální rozestup připomínek pro místnost | 120 min (10–1440) | Místnost se znovu připomene až po této době. |
-| Noční klid od / do | 22:00 / 07:00 | V tuto dobu nechodí výzvy k větrání. Stejný začátek i konec noční klid vypne. |
+| Noční klid od / do | 22:00 / 07:00 | V tuto dobu nechodí výzvy k větrání. Stejný začátek i konec noční klid vypne. Místnost může mít vlastní (viz [Místnost](#místnost)). |
 | Odložit nenaléhavé větrání během nočního klidu | zapnuto | Během nočního klidu se místnost neoznačí k vyvětrání, pokud nejde o naléhavou potřebu, a *Další větrání* ukáže konec nočního klidu. Viz [Noční klid](how-it-works.md#noční-klid). |
 | Sbírat připomínky po dobu | 3 min (0–30) | Místnosti, které přijdou na řadu během této doby, dorazí v jedné zprávě, místnosti těsně pod prahem se přidají. 0 = poslat hned. Viz [Jedna zpráva místo mnoha](notifications.md#jedna-zpráva-místo-mnoha). |
 | Nejvíc zpráv za hodinu na příjemce | 0 (0–20) | 0 = bez omezení. *Okno je otevřené moc dlouho* a *Prší* se nikdy nezadrží. |
@@ -93,10 +93,11 @@ Generuje se jen text. Rozhodnutí a čísla jsou vždy z vestavěného modelu. K
 | Oblast | ne | Přiřadí zařízení místnosti do oblasti. |
 | Osoby pro tuto místnost | ne | Místnost se bere jako obydlená, jen když je doma některá z nich, a její notifikace jdou jen na jejich telefony. Prázdné = globální osoby. |
 | Větrá se přes místnosti | ne | Jen pro místnosti bez vlastních oken. Viz [Místnosti bez oken](how-it-works.md#místnosti-bez-oken). |
+| Noční klid → Vlastní noční klid, od / do | ne | Jiný noční klid pro tuto místnost, třeba dětský pokoj, kde se chodí spát dřív. Vypnuto = noční klid celého domu. Stejný začátek i konec = místnost noční klid nemá. Viz [Noční klid](how-it-works.md#noční-klid). |
 
 ## Víc domácností
 
 Pro dům se dvěma domácnostmi (třeba každá v jiném patře) jsou dvě možnosti:
 
-- **Jedna instance** s *Osobami pro tuto místnost* u každé místnosti. Každá domácnost dostává jen své místnosti. Noční klid a prahy jsou společné.
-- **Dvě instance** integrace, pro každou domácnost jedna, každá s vlastními osobami, nočním klidem a prahy.
+- **Jedna instance** s *Osobami pro tuto místnost* u každé místnosti. Každá domácnost dostává jen své místnosti. Prahy jsou společné, noční klid jde nastavit u každé místnosti.
+- **Dvě instance** integrace, pro každou domácnost jedna, každá s vlastními osobami a prahy.

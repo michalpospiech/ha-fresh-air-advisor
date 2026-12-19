@@ -46,7 +46,7 @@ Poi aggiungi tutte le stanze con **Aggiungi stanza** nella scheda dell'integrazi
 
 ## Configurazione
 
-**Piani / nuclei familiari:** imposta **Persone di questa stanza** nelle stanze (ad es. piano di sopra = una famiglia, piano terra = un'altra). La stanza è considerata abitata solo quando una di loro è in casa, e i promemoria, i pulsanti *Fatto*/*Rimanda di 1 h* e i promemoria di chiusura vanno solo ai loro telefoni. I servizi di notifica aggiuntivi ricevono tutte le stanze. Per ore di silenzio o soglie diverse per nucleo familiare, aggiungi l'integrazione due volte.
+**Piani / nuclei familiari:** imposta **Persone di questa stanza** nelle stanze (ad es. piano di sopra = una famiglia, piano terra = un'altra). La stanza è considerata abitata solo quando una di loro è in casa, e i promemoria, i pulsanti *Fatto*/*Rimanda di 1 h* e i promemoria di chiusura vanno solo ai loro telefoni. I servizi di notifica aggiuntivi ricevono tutte le stanze. Una stanza può avere anche **ore di silenzio proprie**, ad es. la cameretta dei bambini, che vanno a letto prima. Per soglie diverse per nucleo familiare, aggiungi l'integrazione due volte.
 
 **Stagione di riscaldamento:** un'entità a scelta (`input_boolean`, interruttore o `climate` la cui modalità non è `off`) oppure la temperatura esterna sotto una soglia (predefinita 14 °C). Non usare l'entità della caldaia che si accende e si spegne durante il giorno. Una stanza con il termostato su `off` non è considerata riscaldata.
 

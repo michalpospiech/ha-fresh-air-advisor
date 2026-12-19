@@ -20,7 +20,7 @@ A room is included when all of these hold:
 - at least one of the room's people is home,
 - it is not snoozed,
 - the last reminder for the room is older than *Minimum time between reminders* (120 min),
-- it is not the quiet hours.
+- it is not the room's quiet hours (its own, or the home's).
 
 Rooms without windows are never named on their own. Their need goes to a neighbour, whose line ends with *+ keep the door open: Hallway*.
 

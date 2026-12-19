@@ -8,7 +8,7 @@ Go through the conditions in [Notifications](notifications.md#time-to-air-out):
 
 1. Is *Airing recommended* on? If not, the need is below the threshold, a window is open, or it is postponed by the quiet hours or waits for better weather (attributes `deferred_until` and `deferred_text` on *Airing need*).
 2. Is anyone of the room's people at home? (attribute `occupied` on *Airing need*)
-3. Is it the quiet hours (22:00–07:00 by default)?
+3. Is it the quiet hours (22:00–07:00 by default, or the room's own)?
 4. Was the room reminded less than 120 minutes ago, or is it snoozed (`snoozed_until`)?
 5. Reminders are gathered for 3 minutes before they go out, and *Maximum messages per hour per recipient* may hold one back.
 6. Is the *Notifications* switch on and *Time to air out* checked in *Notifications to send*?

@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.8.0b3] - 2026-12-19
+
+### Added
+- **Quiet hours per room** ([#15](https://github.com/michalpospiech/ha-fresh-air-advisor/issues/15)): a room can have its own quiet hours (room settings → *Quiet hours*), e.g. a kids' room that goes to bed earlier than the rest of the home. During them the room waits with non-urgent airing, is left out of airing reminders (also of other rooms' reminders) and the weather plan skips them, while the other rooms follow the home's quiet hours. Until now the quiet hours held back reminders for all rooms at once. Without own quiet hours nothing changes.
+
 ### Changed
 - Fresh Air Advisor is in the default Marketplace catalog (and the HACS default list): find it by searching in *Settings → Marketplace*, no need to add the repository by link.
 

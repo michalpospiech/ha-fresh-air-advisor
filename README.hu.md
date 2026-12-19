@@ -46,7 +46,7 @@ Ezután az integráció kártyáján a **Helyiség hozzáadása** gombbal add ho
 
 ## Beállítás
 
-**Emeletek / háztartások:** a helyiségeknél töltsd ki **A helyiség személyei** mezőt (pl. emelet = egyik család, földszint = másik). A helyiség ekkor csak akkor számít lakottnak, ha közülük valaki otthon van, és az emlékeztetők, a *Kész*/*Halasztás* gombok és az ablakbezárási emlékeztetők csak az ő telefonjukra mennek. A további notify szolgáltatások minden helyiséget megkapnak. Ha háztartásonként eltérő csendes időszakot vagy küszöböket szeretnél, add hozzá az integrációt kétszer.
+**Emeletek / háztartások:** a helyiségeknél töltsd ki **A helyiség személyei** mezőt (pl. emelet = egyik család, földszint = másik). A helyiség ekkor csak akkor számít lakottnak, ha közülük valaki otthon van, és az emlékeztetők, a *Kész*/*Halasztás* gombok és az ablakbezárási emlékeztetők csak az ő telefonjukra mennek. A további notify szolgáltatások minden helyiséget megkapnak. Egy helyiségnek **saját csendes időszaka** is lehet, pl. gyerekszoba, ahol korábban fekszenek le. Ha háztartásonként eltérő küszöböket szeretnél, add hozzá az integrációt kétszer.
 
 **Fűtési szezon:** vagy egy saját entitás (`input_boolean`, kapcsoló vagy `climate`, amelynek módja nem `off`), vagy a küszöb alatti kültéri hőmérséklet (alapértelmezés 14 °C). Ne a kazán napközben ki-be kapcsoló entitását használd. Az `off` állású termosztáttal rendelkező helyiség nem számít fűtöttnek.
 

@@ -38,7 +38,7 @@ Do not use an entity that switches on and off during the day (e.g. the boiler ru
 | Send only to these people | – | Only these people get notifications on their phones; none chosen = everyone (as before). The others still count for presence, e.g. children whose tablet tells that they are home. A person added later gets nothing until you add them here. |
 | Extra notify services | – | Always notified about every room, e.g. `notify.family` or a Telegram notifier. |
 | Minimum time between reminders for a room | 120 min (10–1440) | A room is reminded again only after this time. |
-| Quiet hours start / end | 22:00 / 07:00 | No airing reminders during this time. Start = end turns quiet hours off. |
+| Quiet hours start / end | 22:00 / 07:00 | No airing reminders during this time. Start = end turns quiet hours off. A room can have its own (see [Room](#room)). |
 | Postpone non-urgent airing during quiet hours | on | During quiet hours a room is not marked for airing unless it is urgent, and *Next airing* shows the end of the quiet hours. See [Quiet hours](how-it-works.md#quiet-hours). |
 | Gather reminders for | 3 min (0–30) | Rooms that become due within this time share one message; rooms just below the threshold join it. 0 = send right away. See [One message instead of many](notifications.md#one-message-instead-of-many). |
 | Maximum messages per hour per recipient | 0 (0–20) | 0 = no limit. *Window open too long* and *It's raining* are never held back. |
@@ -93,10 +93,11 @@ Only the text is generated. The decision and the numbers always come from the bu
 | Area | no | Assigns the room device to an area. |
 | People for this room | no | The room counts as occupied only while one of them is home, and its notifications go only to their phones. Empty = the global people. |
 | Aired through rooms | no | Only for rooms without their own windows. See [Rooms without windows](how-it-works.md#rooms-without-windows). |
+| Quiet hours → Own quiet hours, start / end | no | Different quiet hours for this room, e.g. a kids' room that goes to bed earlier. Off = the quiet hours of the whole home. Start = end means no quiet hours for this room. See [Quiet hours](how-it-works.md#quiet-hours). |
 
 ## Several households
 
 For a house with two households (e.g. one per floor) there are two options:
 
-- **One instance** with *People for this room* set on each room. Each household gets only its own rooms. Quiet hours and thresholds are shared.
-- **Two instances** of the integration, one per household, each with its own people, quiet hours and thresholds.
+- **One instance** with *People for this room* set on each room. Each household gets only its own rooms. Thresholds are shared; quiet hours can be set per room.
+- **Two instances** of the integration, one per household, each with its own people and thresholds.

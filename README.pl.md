@@ -46,7 +46,7 @@ Następnie na karcie integracji przyciskiem **Dodaj pomieszczenie** dodaj wszyst
 
 ## Konfiguracja
 
-**Piętra / gospodarstwa domowe:** w pomieszczeniach wypełnij **Osoby dla tego pomieszczenia** (np. piętro = jedna rodzina, parter = druga). Pomieszczenie jest wtedy zajęte tylko, gdy ktoś z nich jest w domu, a przypomnienia, przyciski *Zrobione*/*Odłóż* i przypomnienia o zamknięciu okna trafiają tylko na ich telefony. Dodatkowe usługi notify dostają wszystkie pomieszczenia. Jeśli chcesz dla każdego gospodarstwa inną ciszę nocną lub progi, dodaj integrację dwa razy.
+**Piętra / gospodarstwa domowe:** w pomieszczeniach wypełnij **Osoby dla tego pomieszczenia** (np. piętro = jedna rodzina, parter = druga). Pomieszczenie jest wtedy zajęte tylko, gdy ktoś z nich jest w domu, a przypomnienia, przyciski *Zrobione*/*Odłóż* i przypomnienia o zamknięciu okna trafiają tylko na ich telefony. Dodatkowe usługi notify dostają wszystkie pomieszczenia. Pomieszczenie może mieć też **własną ciszę nocną**, np. pokój dziecięcy, gdzie wcześniej idzie się spać. Jeśli chcesz dla każdego gospodarstwa inne progi, dodaj integrację dwa razy.
 
 **Sezon grzewczy:** albo własna encja (`input_boolean`, przełącznik lub `climate`, którego tryb nie jest `off`), albo temperatura zewnętrzna poniżej progu (domyślnie 14 °C). Nie używaj encji kotła, która w ciągu dnia się włącza i wyłącza. Pomieszczenie z termostatem ustawionym na `off` nie jest traktowane jako ogrzewane.
 

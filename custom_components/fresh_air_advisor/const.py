@@ -34,6 +34,8 @@ CONF_NOTIFY_COOLDOWN: Final = "notify_cooldown"
 CONF_QUIET_START: Final = "quiet_start"
 CONF_QUIET_END: Final = "quiet_end"
 CONF_QUIET_DEFER: Final = "quiet_defer"
+# a room with its own quiet hours (CONF_QUIET_START/END in the room data) instead of the home's
+CONF_OWN_QUIET: Final = "own_quiet_hours"
 CONF_CLOSE_REMINDER: Final = "close_reminder"  # legacy (<= 0.3), replaced by CONF_NOTIFY_TYPES
 CONF_NOTIFY_TYPES: Final = "notify_types"
 NOTIFY_RECOMMENDATION: Final = "recommendation"

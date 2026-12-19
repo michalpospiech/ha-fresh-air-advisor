@@ -117,6 +117,8 @@ Airing is still recommended during the quiet hours when it is **urgent**:
 
 No airing reminder is sent during the quiet hours either way; it comes when the quiet hours end, if the room still needs it. With the option off, the quiet hours only hold back notifications, as in versions before 0.6.
 
+A room can have its **own quiet hours** (room settings → *Quiet hours*), e.g. a kids' room that goes to bed at 19:00 while the rest of the home is quiet from 22:00. Everything above then follows the room's own hours: the room waits from 19:00 and is not named in reminders, nor in another room's reminder (the *While you're at it* line included), while the other rooms are reminded until 22:00. A room without windows is not aired through a neighbour during that neighbour's quiet hours. *Postpone non-urgent airing during quiet hours* stays one switch for the whole home.
+
 ## Waiting for better weather
 
 With a **weather entity that has an hourly forecast** (met.no, Google Weather, OpenWeatherMap and most others), a room that needs airing may wait a little for better conditions instead of being recommended at once. The forecast is read every 30 minutes with `weather.get_forecasts`.

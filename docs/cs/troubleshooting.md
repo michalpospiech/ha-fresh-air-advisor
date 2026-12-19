@@ -8,7 +8,7 @@ Projdi podmínky z kapitoly [Notifikace](notifications.md#čas-vyvětrat):
 
 1. Je zapnuté *Doporučeno větrat*? Pokud ne, potřeba je pod prahem, je otevřené okno, nebo doporučení odkládá noční klid či čekání na lepší počasí (atributy `deferred_until` a `deferred_text` u *Potřeby větrání*).
 2. Je doma někdo z osob místnosti? (atribut `occupied` u *Potřeby větrání*)
-3. Není noční klid (výchozí 22:00–07:00)?
+3. Není noční klid (výchozí 22:00–07:00, nebo vlastní noční klid místnosti)?
 4. Nepřipomínala se místnost před méně než 120 minutami, nebo není odložená (`snoozed_until`)?
 5. Připomínky se před odesláním 3 minuty sbírají a *Nejvíc zpráv za hodinu na příjemce* může některou zadržet.
 6. Je zapnutý přepínač *Notifikace* a zaškrtnutý *Čas vyvětrat* v *Které notifikace posílat*?

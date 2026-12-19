@@ -46,7 +46,7 @@ Potom na karte integrácie cez **Pridať miestnosť** pridaj všetky miestnosti.
 
 ## Nastavenie
 
-**Poschodia / domácnosti:** pri miestnostiach vyplň **Osoby pre túto miestnosť** (napr. poschodie = jedna rodina, prízemie = druhá). Miestnosť sa potom berie ako obsadená len keď je doma niekto z nich a výzvy, tlačidlá *Vyvetrané*/*Odložiť* aj pripomienky zatvorenia okna chodia len na ich telefóny. Ďalšie notify služby dostávajú všetky miestnosti. Ak chceš pre každú domácnosť iný nočný kľud alebo prahy, pridaj integráciu dvakrát.
+**Poschodia / domácnosti:** pri miestnostiach vyplň **Osoby pre túto miestnosť** (napr. poschodie = jedna rodina, prízemie = druhá). Miestnosť sa potom berie ako obsadená len keď je doma niekto z nich a výzvy, tlačidlá *Vyvetrané*/*Odložiť* aj pripomienky zatvorenia okna chodia len na ich telefóny. Ďalšie notify služby dostávajú všetky miestnosti. Miestnosť môže mať aj **vlastný nočný kľud**, napríklad detská izba, kde sa chodí spať skôr. Ak chceš pre každú domácnosť iné prahy, pridaj integráciu dvakrát.
 
 **Vykurovacia sezóna:** buď vlastná entita (`input_boolean`, spínač alebo `climate`, ktorého režim nie je `off`), alebo vonkajšia teplota pod prahom (predvolene 14 °C). Entitu kotla, ktorá sa počas dňa zapína a vypína, nepoužívaj. Miestnosť s termostatom vypnutým na `off` sa neberie ako vykurovaná.
 
