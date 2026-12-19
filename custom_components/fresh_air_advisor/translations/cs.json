@@ -77,6 +77,23 @@
                 "own_quiet_hours": "Např. dětský pokoj, kde se chodí spát dřív. Vypnuto = noční klid celého domu (Možnosti → Notifikace).",
                 "quiet_start": "V tuto dobu nechodí výzvy k větrání této místnosti a nenaléhavé větrání se odloží; ostatní místnosti se řídí svým nočním klidem. Stejný začátek a konec = místnost noční klid nemá."
               }
+            },
+            "devices": {
+              "name": "Ovládání zařízení",
+              "data": {
+                "fan": "Ventilátor nebo spínač",
+                "open_windows": "Otevírat okna na motor",
+                "dehumidifier": "Odvlhčovač",
+                "devices_when_away": "Ventilátor a odvlhčovač i když nikdo není doma",
+                "devices_in_quiet_hours": "Ventilátor a odvlhčovač i v nočním klidu"
+              },
+              "data_description": {
+                "fan": "Když místnost potřebuje vyvětrat, zapne se na doporučenou dobu místo výzvy (např. ventilátor v garáži, sklepě nebo koupelně). Během běhu se místnost bere jako větraná.",
+                "open_windows": "Otevře okna na motor (cover) této místnosti na doporučenou dobu a pak je zavře. Jen když je doma někdo z osob místnosti, mimo noční klid, když neprší a moc nefouká. Zavře je hned, když začne pršet, zvedne se vítr nebo všichni odejdou.",
+                "dehumidifier": "Zapne se, když je vlhkost aspoň na 'Vysoké vlhkosti' a větrání by nepomohlo (venku není sušeji); vypne se na 'Cílové vlhkosti'.",
+                "devices_when_away": "Např. garáž nebo sklep. Vypnuto = jen když je doma někdo z osob místnosti.",
+                "devices_in_quiet_hours": "Vypnuto = počkají na konec nočního klidu místnosti. Okna na motor se v nočním klidu neotevírají nikdy."
+              }
             }
           }
         },
@@ -114,12 +131,32 @@
                 "own_quiet_hours": "Např. dětský pokoj, kde se chodí spát dřív. Vypnuto = noční klid celého domu (Možnosti → Notifikace).",
                 "quiet_start": "V tuto dobu nechodí výzvy k větrání této místnosti a nenaléhavé větrání se odloží; ostatní místnosti se řídí svým nočním klidem. Stejný začátek a konec = místnost noční klid nemá."
               }
+            },
+            "devices": {
+              "name": "Ovládání zařízení",
+              "data": {
+                "fan": "Ventilátor nebo spínač",
+                "open_windows": "Otevírat okna na motor",
+                "dehumidifier": "Odvlhčovač",
+                "devices_when_away": "Ventilátor a odvlhčovač i když nikdo není doma",
+                "devices_in_quiet_hours": "Ventilátor a odvlhčovač i v nočním klidu"
+              },
+              "data_description": {
+                "fan": "Když místnost potřebuje vyvětrat, zapne se na doporučenou dobu místo výzvy (např. ventilátor v garáži, sklepě nebo koupelně). Během běhu se místnost bere jako větraná.",
+                "open_windows": "Otevře okna na motor (cover) této místnosti na doporučenou dobu a pak je zavře. Jen když je doma někdo z osob místnosti, mimo noční klid, když neprší a moc nefouká. Zavře je hned, když začne pršet, zvedne se vítr nebo všichni odejdou.",
+                "dehumidifier": "Zapne se, když je vlhkost aspoň na 'Vysoké vlhkosti' a větrání by nepomohlo (venku není sušeji); vypne se na 'Cílové vlhkosti'.",
+                "devices_when_away": "Např. garáž nebo sklep. Vypnuto = jen když je doma někdo z osob místnosti.",
+                "devices_in_quiet_hours": "Vypnuto = počkají na konec nočního klidu místnosti. Okna na motor se v nočním klidu neotevírají nikdy."
+              }
             }
           }
         }
       },
       "abort": {
         "reconfigure_successful": "Místnost upravena."
+      },
+      "error": {
+        "no_motorized_windows": "'Otevírat okna na motor' potřebuje mezi 'Okny a dveřmi' okno na motor (cover)."
       }
     }
   },
@@ -226,7 +263,8 @@
               "min_open_minutes": "Nejkratší otevření, které se počítá jako větrání",
               "auto_detect": "Poznat větrání i bez okenních čidel",
               "forecast_max_wait": "Čekat na lepší počasí nejvýš",
-              "min_abs_humidity_diff": "Venku sušeji aspoň o"
+              "min_abs_humidity_diff": "Venku sušeji aspoň o",
+              "max_wind_for_windows": "Okna na motor nechat zavřená nad větrem"
             },
             "data_description": {
               "rh_target": "Vlhkost, na kterou chceš větráním dostat.",
@@ -241,7 +279,8 @@
               "min_open_minutes": "Kratší otevření okna se nezapočítá do „Počtu větrání dnes“ a nevynuluje čas od posledního větrání (minuty se do „Doby větrání dnes“ přičtou i tak).",
               "auto_detect": "Pozná větrání podle rychlého poklesu teploty a vlhkosti.",
               "forecast_max_wait": "Kolik hodin smí větrání počkat, když hodinová předpověď entity počasí slibuje sušší vzduch, při topení teplejší vzduch, v horku chladnější vzduch nebo konec deště. Naléhavé větrání nikdy nečeká. 0 = větrat vždy hned.",
-              "min_abs_humidity_diff": "Větrání se počítá jako vysoušení, jen když venkovní vzduch nese aspoň o tolik méně vody (absolutní vlhkost) než vzduch v místnosti. Vyšší hodnota = kvůli vlhkosti se větrá, jen když to zřetelně pomůže."
+              "min_abs_humidity_diff": "Větrání se počítá jako vysoušení, jen když venkovní vzduch nese aspoň o tolik méně vody (absolutní vlhkost) než vzduch v místnosti. Vyšší hodnota = kvůli vlhkosti se větrá, jen když to zřetelně pomůže.",
+              "max_wind_for_windows": "Rychlost větru (nárazy, pokud jsou známé) z entity počasí. 0 = vítr nehlídat."
             }
           }
         }
@@ -368,6 +407,9 @@
     "switch": {
       "notifications": {
         "name": "Notifikace"
+      },
+      "automatic_control": {
+        "name": "Automatické ovládání"
       }
     }
   },

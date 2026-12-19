@@ -211,6 +211,8 @@ class RoomSensor(RoomEntity, SensorEntity):
                 "leaving_at": room.leaving_at,
                 "back_at": room.back_at,
                 "occupied_minutes_since_airing": round(rt.occupied_minutes) if rt else None,
+                "device": room.device,
+                "device_until": room.device_until,
             }
             if a:
                 attrs |= {

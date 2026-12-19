@@ -15,6 +15,7 @@ Vlastní zařízení integrace (jmenuje se jako instance, např. *Větrání*).
 | `sensor.<název>_outdoor_absolute_humidity` (*Venkovní absolutní vlhkost*) | g/m³ | `outdoor_temperature`, `outdoor_humidity`, `someone_home`, `heating_season`, `forecast` (hodinová předpověď: `ok`, `no_humidity`, `not_supported`, `unavailable`, `off`, viz [Řešení problémů](troubleshooting.md#větrání-čeká-na-lepší-počasí)), `raining` (teď prší: entita počasí a/nebo čidlo deště, viz [Teď prší](how-it-works.md#teď-prší)) |
 | `sensor.<název>_usual_departure` (*Obvyklý odchod*) | Příští obvyklý odchod (čas), bez zvyklostí neznámý | `status`: `ok`, `irregular` (pravidelný odchod se nenašel), `no_people`, `no_history` (bez recorderu), `off`; `workday_departure`, `workday_return`, `workday_days` (např. *8/8*: dny blízko obvyklého času / dny toho druhu), totéž s `other_` pro ostatní dny. Viz [Než odejdeš](how-it-works.md#než-odejdeš) |
 | `switch.<název>_notifications` (*Notifikace*) | Notifikace zapnuté/vypnuté | – |
+| `switch.<název>_automatic_control` (*Automatické ovládání*) | Automatické ovládání zařízení místností zapnuté/vypnuté; vypnutí zastaví zařízení, která integrace spustila. Jen když má některá místnost zařízení (viz [Ovládání zařízení](how-it-works.md#ovládání-zařízení)) | – |
 
 ## Každá místnost
 
@@ -33,7 +34,7 @@ Atributy: `duration_min`, `need`, `reasons` (kódy), `reasons_text` (v jazyce no
 | Atribut | Význam |
 |---|---|
 | `recommended` | Totéž co binární senzor |
-| `window_open` | Okno místnosti je otevřené |
+| `window_open` | Okno místnosti je otevřené, nebo běží její ventilátor |
 | `heating` | Místnost je vytápěná (topná sezóna, a když má místnost termostaty, aspoň jeden z nich topí) |
 | `occupied` | Aspoň jedna z osob místnosti je doma |
 | `reasons`, `reasons_text` | Proč: `humidity_high`, `mould_risk`, `co2_high`, `stale_air`, `cooling`, `air_dry_keep_short`, `outside_too_humid` |
@@ -41,6 +42,7 @@ Atributy: `duration_min`, `need`, `reasons` (kódy), `reasons_text` (v jazyce no
 | `effective_for_humidity` | Venkovní vzduch nese aspoň o *Venku sušeji aspoň o* (0,5 g/m³) méně vody, takže větrání místnost vysuší |
 | `abs_humidity_outdoor` | g/m³ |
 | `occupied_minutes_since_airing` | Počítadlo vydýchaného vzduchu |
+| `device`, `device_until` | Zařízení, které v místnosti právě spustila integrace (`windows`, `fan` nebo `dehumidifier`), a jeho plánovaný konec (u odvlhčovače žádný) |
 | `snoozed_until` | Konec odložení |
 | `deferred_until`, `deferred_reason` | Větrání je potřeba, ale je odložené do této doby: `quiet_hours` = noční klid, nebo čekání na lepší počasí (`drier`, `warmer`, `cooler`, `rain`, viz [Čekání na lepší počasí](how-it-works.md#čekání-na-lepší-počasí)) |
 | `deferred_text` | Totéž slovy, např. *Počká do 14:00: venku bude sušeji (−1.7 g/m³)* |
@@ -106,6 +108,7 @@ Události se vyvolají, i když je daný druh notifikace nebo všechny notifikac
 | `fresh_air_advisor_aired_enough` | Otevřené okno dosáhlo doporučené doby | `entry_id`, údaje o místnosti, `open_minutes`, `recommended_minutes` |
 | `fresh_air_advisor_close_window` | Okno zůstává otevřené moc dlouho a venku je zima | `entry_id`, údaje o místnosti, `open_minutes`, `recommended_minutes` |
 | `fresh_air_advisor_rain` | Začalo pršet a okna jsou otevřená (nejvýš jednou za hodinu, viz [Prší](notifications.md#prší)) | `entry_id`, `rooms`: `[{room, open_minutes}]` místností s otevřeným oknem |
+| `fresh_air_advisor_device` | Integrace sepnula zařízení místnosti (viz [Ovládání zařízení](how-it-works.md#ovládání-zařízení)), nebo zjistila, že ho někdo ručně vypnul či zavřel | `entry_id`, `room`, `device` (`fan`, `windows`, `dehumidifier`), `entity_ids`, `action` (`on` = zapnuto nebo otevřeno, `off`), `reason` (on: `needed`, `humid`; off: `done`, `dry`, `rain`, `wind`, `away`, `quiet_hours`, `airing` (otevřelo se okno nebo spustil ventilátor), `airing_helps`, `disabled`, `manual`), `minutes` (on: plánovaná doba, u odvlhčovače žádná; off: jak dlouho běželo) |
 
 Teploty v atributech a událostech jsou vždy ve °C, bez ohledu na systém jednotek.
 

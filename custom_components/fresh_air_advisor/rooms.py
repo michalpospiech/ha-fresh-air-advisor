@@ -9,7 +9,7 @@ from homeassistant.const import STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import area_registry as ar
 
-from .const import CONF_AREA, SUBENTRY_ROOM
+from .const import CONF_AREA, CONF_WINDOWS, SUBENTRY_ROOM
 
 
 def room_labels(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, str]:
@@ -57,3 +57,8 @@ def as_list(value: Any) -> list[str]:
     if isinstance(value, str):
         return [value]
     return list(value)
+
+
+def covers(room: dict[str, Any]) -> list[str]:
+    """Motorized windows of a room: the covers among its windows and doors."""
+    return [w for w in as_list(room.get(CONF_WINDOWS)) if w.startswith("cover.")]

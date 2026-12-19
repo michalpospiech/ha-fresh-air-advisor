@@ -77,6 +77,23 @@
                 "own_quiet_hours": "Z. B. ein Kinderzimmer, in dem früher geschlafen wird. Aus = Ruhezeit des ganzen Hauses (Optionen → Benachrichtigungen).",
                 "quiet_start": "In dieser Zeit gibt es für diesen Raum keine Lüftungserinnerung und nicht dringendes Lüften wird verschoben; die anderen Räume folgen ihrer eigenen Ruhezeit. Gleicher Beginn und gleiches Ende = keine Ruhezeit für diesen Raum."
               }
+            },
+            "devices": {
+              "name": "Gerätesteuerung",
+              "data": {
+                "fan": "Lüfter oder Schalter",
+                "open_windows": "Motorfenster öffnen",
+                "dehumidifier": "Luftentfeuchter",
+                "devices_when_away": "Lüfter und Luftentfeuchter auch, wenn niemand zu Hause ist",
+                "devices_in_quiet_hours": "Lüfter und Luftentfeuchter auch in der Ruhezeit"
+              },
+              "data_description": {
+                "fan": "Läuft für die empfohlene Lüftungsdauer, wenn der Raum gelüftet werden muss, statt einer Erinnerung (z. B. Lüfter in Garage, Keller oder Bad). Während er läuft, gilt der Raum als gelüftet.",
+                "open_windows": "Öffnet die Motorfenster (cover) dieses Raums für die empfohlene Dauer und schließt sie wieder. Nur wenn jemand der Personen des Raums zu Hause ist, außerhalb der Ruhezeit, wenn es nicht regnet und nicht zu windig ist. Sofort geschlossen, wenn es zu regnen beginnt, der Wind auffrischt oder alle gehen.",
+                "dehumidifier": "Wird eingeschaltet, wenn die Luftfeuchtigkeit mindestens 'Hohe Luftfeuchtigkeit' erreicht und Lüften nicht hilft (draußen ist es nicht trockener); aus bei 'Zielfeuchte'.",
+                "devices_when_away": "Z. B. Garage oder Keller. Aus = nur wenn jemand der Personen des Raums zu Hause ist.",
+                "devices_in_quiet_hours": "Aus = sie warten auf das Ende der Ruhezeit des Raums. Motorfenster öffnen sich in der Ruhezeit nie."
+              }
             }
           }
         },
@@ -114,12 +131,32 @@
                 "own_quiet_hours": "Z. B. ein Kinderzimmer, in dem früher geschlafen wird. Aus = Ruhezeit des ganzen Hauses (Optionen → Benachrichtigungen).",
                 "quiet_start": "In dieser Zeit gibt es für diesen Raum keine Lüftungserinnerung und nicht dringendes Lüften wird verschoben; die anderen Räume folgen ihrer eigenen Ruhezeit. Gleicher Beginn und gleiches Ende = keine Ruhezeit für diesen Raum."
               }
+            },
+            "devices": {
+              "name": "Gerätesteuerung",
+              "data": {
+                "fan": "Lüfter oder Schalter",
+                "open_windows": "Motorfenster öffnen",
+                "dehumidifier": "Luftentfeuchter",
+                "devices_when_away": "Lüfter und Luftentfeuchter auch, wenn niemand zu Hause ist",
+                "devices_in_quiet_hours": "Lüfter und Luftentfeuchter auch in der Ruhezeit"
+              },
+              "data_description": {
+                "fan": "Läuft für die empfohlene Lüftungsdauer, wenn der Raum gelüftet werden muss, statt einer Erinnerung (z. B. Lüfter in Garage, Keller oder Bad). Während er läuft, gilt der Raum als gelüftet.",
+                "open_windows": "Öffnet die Motorfenster (cover) dieses Raums für die empfohlene Dauer und schließt sie wieder. Nur wenn jemand der Personen des Raums zu Hause ist, außerhalb der Ruhezeit, wenn es nicht regnet und nicht zu windig ist. Sofort geschlossen, wenn es zu regnen beginnt, der Wind auffrischt oder alle gehen.",
+                "dehumidifier": "Wird eingeschaltet, wenn die Luftfeuchtigkeit mindestens 'Hohe Luftfeuchtigkeit' erreicht und Lüften nicht hilft (draußen ist es nicht trockener); aus bei 'Zielfeuchte'.",
+                "devices_when_away": "Z. B. Garage oder Keller. Aus = nur wenn jemand der Personen des Raums zu Hause ist.",
+                "devices_in_quiet_hours": "Aus = sie warten auf das Ende der Ruhezeit des Raums. Motorfenster öffnen sich in der Ruhezeit nie."
+              }
             }
           }
         }
       },
       "abort": {
         "reconfigure_successful": "Raum aktualisiert."
+      },
+      "error": {
+        "no_motorized_windows": "'Motorfenster öffnen' braucht ein Motorfenster (cover) unter 'Fenster und Türen'."
       }
     }
   },
@@ -226,7 +263,8 @@
               "min_open_minutes": "Kürzeste Öffnung, die als Lüften zählt",
               "auto_detect": "Lüften ohne Fenstersensoren erkennen",
               "forecast_max_wait": "Höchstens auf besseres Wetter warten",
-              "min_abs_humidity_diff": "Draußen mindestens so viel trockener"
+              "min_abs_humidity_diff": "Draußen mindestens so viel trockener",
+              "max_wind_for_windows": "Motorfenster geschlossen lassen über Wind"
             },
             "data_description": {
               "rh_target": "Feuchte, die du durch Lüften erreichen willst.",
@@ -241,7 +279,8 @@
               "min_open_minutes": "Kürzere Fensteröffnungen zählen nicht zu „Lüftungen heute“ und setzen die Zeit seit dem letzten Lüften nicht zurück (ihre Minuten zählen trotzdem zu „Lüftungsdauer heute“).",
               "auto_detect": "Erkennt Lüften an einem schnellen Abfall von Temperatur und Feuchte.",
               "forecast_max_wait": "Wie viele Stunden das Lüften warten darf, wenn die stündliche Vorhersage der Wetter-Entität trockenere Luft, beim Heizen wärmere Luft, bei Hitze kühlere Luft oder das Ende des Regens verspricht. Dringendes Lüften wartet nie. 0 = immer sofort lüften.",
-              "min_abs_humidity_diff": "Lüften zählt nur dann als Trocknen, wenn die Außenluft mindestens so viel weniger Wasser (absolute Feuchte) enthält als die Raumluft. Höher = wegen Feuchte wird nur gelüftet, wenn es deutlich hilft."
+              "min_abs_humidity_diff": "Lüften zählt nur dann als Trocknen, wenn die Außenluft mindestens so viel weniger Wasser (absolute Feuchte) enthält als die Raumluft. Höher = wegen Feuchte wird nur gelüftet, wenn es deutlich hilft.",
+              "max_wind_for_windows": "Windgeschwindigkeit (Böen, wenn bekannt) der Wetter-Entität. 0 = Wind ignorieren."
             }
           }
         }
@@ -368,6 +407,9 @@
     "switch": {
       "notifications": {
         "name": "Benachrichtigungen"
+      },
+      "automatic_control": {
+        "name": "Automatische Steuerung"
       }
     }
   },

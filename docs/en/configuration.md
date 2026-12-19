@@ -78,6 +78,7 @@ Only the text is generated. The decision and the numbers always come from the bu
 | Shortest opening that counts as airing | 1 min | 0–15 | Shorter openings are not counted as airing and do not reset the time since the last airing. Their minutes still count in *Airing time today*. |
 | Detect airing without window sensors | on | | Recognises airing from a quick drop of temperature and humidity in rooms without window sensors. |
 | Minimum drier outside air | 0.5 g/m³ | 0.1–3 | Airing counts as drying only when the outdoor air holds at least this much less water (absolute humidity) than the room. Below it the humidity and mould scores stay at 0. Higher = air out for humidity only when it clearly helps. See [Absolute humidity](how-it-works.md#1-absolute-humidity). |
+| Keep motorized windows closed above wind | 30 km/h | 0–150 | Motorized windows opened by the integration stay closed (and are closed) when the wind of the weather entity is stronger, the gusts when it reports them. 0 = ignore the wind. See [Device control](how-it-works.md#device-control). |
 | Wait for better weather at most | 3 h | 0–6 | How long a needed airing may wait when the hourly forecast of the weather entity promises drier air, warmer air while heating, cooler air on a hot day or the end of rain. Urgent airing never waits. 0 turns waiting off. See [Waiting for better weather](how-it-works.md#waiting-for-better-weather). |
 
 ## Room
@@ -94,6 +95,11 @@ Only the text is generated. The decision and the numbers always come from the bu
 | People for this room | no | The room counts as occupied only while one of them is home, and its notifications go only to their phones. Empty = the global people. |
 | Aired through rooms | no | Only for rooms without their own windows. See [Rooms without windows](how-it-works.md#rooms-without-windows). |
 | Quiet hours → Own quiet hours, start / end | no | Different quiet hours for this room, e.g. a kids' room that goes to bed earlier. Off = the quiet hours of the whole home. Start = end means no quiet hours for this room. See [Quiet hours](how-it-works.md#quiet-hours). |
+| Device control → Fan or switch | no | A `fan`, `switch` or `input_boolean` run for the recommended airing time when the room needs airing, instead of a reminder. See [Device control](how-it-works.md#device-control). |
+| Device control → Open motorized windows | no | Opens the motorized windows (`cover`) among *Windows and doors* for the recommended time and closes them again; only while someone of the room's people is home, outside quiet hours, without rain and strong wind. Needs a `cover` among the windows. |
+| Device control → Dehumidifier | no | A `humidifier`, `switch` or `input_boolean` switched on at *High humidity* when airing would not help, off at *Target humidity*. |
+| Device control → Run the fan and dehumidifier with nobody home | no (off) | Off = only while someone of the room's people is home. On e.g. for a garage or cellar. |
+| Device control → Run the fan and dehumidifier in quiet hours | no (off) | Off = they wait for the end of the room's quiet hours. Motorized windows never open in quiet hours. |
 
 ## Several households
 

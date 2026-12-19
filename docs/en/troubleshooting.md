@@ -97,6 +97,15 @@ The notification needs a source of rain: the weather entity or the rain sensor (
 
 A weather service often reports rain late. A rain sensor outside reacts within minutes (see [Rain now](how-it-works.md#rain-now)).
 
+## The fan or the windows did not start
+
+Look at the event `fresh_air_advisor_device` in *Developer tools → Events* and at the attribute `device` of *Airing need*. Then check:
+
+1. Is *Automatic control* on, and is the room recommended (*Airing recommended*)?
+2. Is someone of the room's people home and is it outside the room's quiet hours? The fan and the dehumidifier have switches for both; motorized windows never open without someone home, in quiet hours, in rain or above the wind limit, and never in a room without people set.
+3. Is the device available and off? A device that is already on is left alone.
+4. Was it switched off or closed by hand (`reason: manual`)? Then it waits until the need is over and you get the usual reminder.
+
 ## Reporting a problem
 
 Open an issue on [GitHub](https://github.com/michalpospiech/ha-fresh-air-advisor/issues) with the diagnostics file (*Download diagnostics* on the integration) and a description of what you expected.

@@ -97,6 +97,15 @@ Notifikace potřebuje zdroj deště: entitu počasí nebo čidlo deště (atribu
 
 Služba počasí často hlásí déšť pozdě. Čidlo deště venku zareaguje během pár minut (viz [Teď prší](how-it-works.md#teď-prší)).
 
+## Ventilátor nebo okna se nespustila
+
+Podívej se na událost `fresh_air_advisor_device` v *Vývojářské nástroje → Události* a na atribut `device` u *Potřeby větrání*. Pak zkontroluj:
+
+1. Je zapnuté *Automatické ovládání* a je místnost doporučená (*Doporučeno větrat*)?
+2. Je doma někdo z osob místnosti a není noční klid místnosti? Ventilátor a odvlhčovač mají na obojí přepínače; okna na motor se nikdy neotevřou, když není nikdo doma, v nočním klidu, v dešti nebo nad limitem větru, ani v místnosti bez nastavených osob.
+3. Je zařízení dostupné a vypnuté? Zařízení, které už běží, nechá integrace být.
+4. Vypnul nebo zavřel ho někdo ručně (`reason: manual`)? Pak počká, dokud potřeba nepomine, a přijde obvyklá výzva.
+
 ## Nahlášení problému
 
 Založ issue na [GitHubu](https://github.com/michalpospiech/ha-fresh-air-advisor/issues) se souborem diagnostiky (*Stáhnout diagnostická data* u integrace) a popisem, co jsi čekal.

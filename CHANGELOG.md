@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- **Device control** ([#14](https://github.com/michalpospiech/ha-fresh-air-advisor/issues/14)), opt-in per room (room settings → *Device control*): a **fan or switch** runs for the recommended airing time instead of a reminder; **motorized windows** (covers among *Windows and doors*) open for the recommended time and close again, only while someone of the room's people is home, outside quiet hours, without rain and when the wind is not above *Keep motorized windows closed above wind* (new in *Fine tuning*, 30 km/h), and close at once when it starts to rain, the wind rises or everyone leaves; a **dehumidifier** runs from *High humidity* to *Target humidity* while airing would not help. Two switches per room let the fan and the dehumidifier run with nobody home and in quiet hours. A running fan counts as airing like an open window. Devices switched off or closed by hand stay off until the need is over, and the room gets the usual reminder. A new switch *Automatic control* turns it all off and stops what the integration started; every switching fires the event `fresh_air_advisor_device`. Runs are kept over a restart.
+
 ## [0.8.0b3] - 2026-12-19
 
 ### Added
