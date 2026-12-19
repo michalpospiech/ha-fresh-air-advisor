@@ -76,6 +76,8 @@ CONF_AUTO_DETECT: Final = "auto_detect"
 CONF_MIN_OPEN: Final = "min_open_minutes"
 CONF_FORECAST_WAIT: Final = "forecast_max_wait"
 CONF_MIN_AH_DIFF: Final = "min_abs_humidity_diff"
+# motorized windows stay closed above this wind speed (km/h, from the weather entity); 0 = ignore the wind
+CONF_MAX_WIND: Final = "max_wind_for_windows"
 
 # ---- room subentry ----------------------------------------------------------
 CONF_ROOM_NAME: Final = "name"
@@ -86,6 +88,16 @@ CONF_WINDOWS: Final = "windows"
 CONF_CLIMATE: Final = "climate"
 CONF_AREA: Final = "area"
 CONF_AIRED_VIA: Final = "aired_via"
+# device control (#14): a fan or switch run for the recommended time, a dehumidifier while airing
+# would not help, the room's motorized windows (covers among CONF_WINDOWS) opened and closed
+CONF_FAN: Final = "fan"
+CONF_DEHUMIDIFIER: Final = "dehumidifier"
+CONF_OPEN_WINDOWS: Final = "open_windows"
+CONF_DEVICES_AWAY: Final = "devices_when_away"  # fan and dehumidifier also with nobody home
+CONF_DEVICES_QUIET: Final = "devices_in_quiet_hours"  # fan and dehumidifier also in quiet hours
+DEVICE_FAN: Final = "fan"
+DEVICE_WINDOWS: Final = "windows"
+DEVICE_DEHUMIDIFIER: Final = "dehumidifier"
 
 DEFAULTS: Final = {
     CONF_HEATING_OUTDOOR_THRESHOLD: 14.0,
@@ -117,6 +129,7 @@ DEFAULTS: Final = {
     CONF_MIN_OPEN: 1,
     CONF_FORECAST_WAIT: 3.0,
     CONF_MIN_AH_DIFF: 0.5,
+    CONF_MAX_WIND: 30,
     CONF_RAIN_MODE: RAIN_EITHER,
 }
 
@@ -184,6 +197,7 @@ EVENT_RECOMMENDATION: Final = f"{DOMAIN}_recommendation"
 EVENT_CLOSE_WINDOW: Final = f"{DOMAIN}_close_window"
 EVENT_AIRED_ENOUGH: Final = f"{DOMAIN}_aired_enough"
 EVENT_RAIN: Final = f"{DOMAIN}_rain"
+EVENT_DEVICE: Final = f"{DOMAIN}_device"
 ACTION_DONE: Final = "VENTADV_DONE"
 ACTION_SNOOZE: Final = "VENTADV_SNOOZE"
 SNOOZE_FROM_NOTIFICATION_MIN: Final = 60

@@ -20,7 +20,8 @@ Místnost se do notifikace zařadí, když platí všechno z toho:
 - aspoň jedna z osob místnosti je doma,
 - není odložená,
 - poslední připomínka místnosti je starší než *Minimální rozestup připomínek* (120 min),
-- není noční klid místnosti (její vlastní, nebo celého domu).
+- není noční klid místnosti (její vlastní, nebo celého domu),
+- místo výzvy ji nevyvětrá zařízení místnosti (ventilátor nebo okna na motor, viz [Ovládání zařízení](how-it-works.md#ovládání-zařízení)).
 
 Místnosti bez oken se samy nikdy nejmenují. Jejich potřeba přejde na souseda, jehož řádek končí *+ nech otevřené dveře: Chodba*.
 

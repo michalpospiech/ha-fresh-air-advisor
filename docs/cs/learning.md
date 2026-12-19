@@ -10,6 +10,8 @@ Každá místnost je jiná: malá místnost s velkým oknem se vyvětrá za dvě
 | Doba chladnutí τₜ | 60 min | Jak dlouho větrat, aby místnost moc nevychladla | Okenní čidla, venku zima |
 | Tempo přibývání vlhkosti | – | Odhad *Dalšího větrání* | Jen čidla místnosti |
 
+Ventilátor místnosti nastavený v *Ovládání zařízení* se počítá jako okenní čidlo: místnost se učí i z jeho běhů (viz [Ovládání zařízení](how-it-works.md#ovládání-zařízení)). V místnosti s okny i ventilátorem se naučené hodnoty smíchají z obou.
+
 ## Model
 
 Po otevření okna se vnitřní hodnota (absolutní vlhkost nebo teplota) blíží venkovní exponenciálně:

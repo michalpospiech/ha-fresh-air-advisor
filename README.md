@@ -22,6 +22,7 @@ It uses only the temperature and humidity sensors you already have. CO₂ sensor
 - 🏠 **Presence aware.** Choose the people who count. Reminders go only to the phones of people who are at home, and stale air builds up only while someone is home. Each room can have its own people (for example, the kids' room). You can also choose who gets notifications at all, e.g. only the parents while the children's tablets still count for presence.
 - 🎓 **Learns your home.** From every window opening it learns how fast each room exchanges air and how fast it cools down, and it learns how quickly moisture builds up. These values feed the duration calculation and the "next airing" forecast.
 - 🪟 **While the window is open.** An *aired enough* notice when the recommended time is reached, and a *close the window* reminder if it stays open much longer in the cold. If nobody is home, everyone of the room gets it. When it starts to rain, it tells you which windows are open. Motorized windows (`cover`) work as window sensors too.
+- 🌀 **Runs your devices, if you want.** Per room: a fan or switch runs for the recommended time instead of a reminder, motorized windows open and close again (only with someone home, outside quiet hours, without rain and strong wind), and a dehumidifier runs when it is humid and airing would not help. One switch turns it all off.
 - 🤖 **Optional AI.** Pick any [AI Task](https://www.home-assistant.io/integrations/ai_task/) entity (OpenAI, Google, Ollama…) and it writes the notification text. The decisions and numbers always come from the built-in model.
 - 📱 **Notifications that don't pile up.** Rooms are gathered into one message, most needed first, and a new one replaces the old one on the phone. *Done* and *Snooze 1 h* buttons, a copy under the bell in Home Assistant, tap to open your dashboard, quiet hours, an optional hourly limit and a global on/off switch.
 - 🌍 **Languages**: English, Czech, Slovak, Polish, German, Hungarian and Italian, for both the settings and the notifications. Temperatures in °C or °F, by your Home Assistant unit system.
@@ -70,7 +71,7 @@ Then click **Add room** on the integration card for every room. Requires Home As
 | Where | What |
 |---|---|
 | Initial setup | Outdoor temperature and humidity sensors and/or a weather entity, the people, a heating-season indicator |
-| **Add room** | Temperature and humidity sensor (required); CO₂ sensor, window/door contacts or motorized windows (`cover`), thermostats, area, room-specific people and own quiet hours (optional) |
+| **Add room** | Temperature and humidity sensor (required); CO₂ sensor, window/door contacts or motorized windows (`cover`), thermostats, area, room-specific people, own quiet hours and device control: fan, motorized windows, dehumidifier (optional) |
 | Options | Notifications (which kinds to send - time to air out / before you leave / aired enough / close the window / it's raining; phones of people at home, extra notify services, quiet hours, cooldown, buttons, language), AI, fine tuning |
 
 **Floors or households**: give rooms their own **People for this room** (e.g. upstairs = one family, downstairs = another).

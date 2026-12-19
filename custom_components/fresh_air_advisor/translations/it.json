@@ -77,6 +77,23 @@
                 "own_quiet_hours": "Ad es. la cameretta dei bambini, che vanno a letto prima. Disattivato = le ore di silenzio di tutta la casa (Opzioni → Notifiche).",
                 "quiet_start": "In queste ore questa stanza non riceve promemoria di aerazione e l'aerazione non urgente viene rimandata; le altre stanze seguono le proprie ore di silenzio. Stessi inizio e fine = nessuna ora di silenzio per questa stanza."
               }
+            },
+            "devices": {
+              "name": "Controllo dispositivi",
+              "data": {
+                "fan": "Ventilatore o interruttore",
+                "open_windows": "Apri le finestre motorizzate",
+                "dehumidifier": "Deumidificatore",
+                "devices_when_away": "Ventilatore e deumidificatore anche senza nessuno in casa",
+                "devices_in_quiet_hours": "Ventilatore e deumidificatore anche nelle ore di silenzio"
+              },
+              "data_description": {
+                "fan": "Quando la stanza va aerata, si accende per il tempo consigliato invece di un promemoria (ad es. ventilatore di garage, cantina o bagno). Mentre funziona, la stanza conta come aerata.",
+                "open_windows": "Apre le finestre motorizzate (cover) di questa stanza per il tempo consigliato e poi le richiude. Solo quando una delle persone della stanza è in casa, fuori dalle ore di silenzio, quando non piove e non c'è troppo vento. Chiuse subito quando inizia a piovere, si alza il vento o escono tutti.",
+                "dehumidifier": "Si accende quando l'umidità raggiunge almeno 'Umidità alta' e aerare non aiuterebbe (fuori non è più secco); si spegne a 'Umidità obiettivo'.",
+                "devices_when_away": "Ad es. garage o cantina. Disattivato = solo quando una delle persone della stanza è in casa.",
+                "devices_in_quiet_hours": "Disattivato = aspettano la fine delle ore di silenzio della stanza. Le finestre motorizzate non si aprono mai nelle ore di silenzio."
+              }
             }
           }
         },
@@ -114,12 +131,32 @@
                 "own_quiet_hours": "Ad es. la cameretta dei bambini, che vanno a letto prima. Disattivato = le ore di silenzio di tutta la casa (Opzioni → Notifiche).",
                 "quiet_start": "In queste ore questa stanza non riceve promemoria di aerazione e l'aerazione non urgente viene rimandata; le altre stanze seguono le proprie ore di silenzio. Stessi inizio e fine = nessuna ora di silenzio per questa stanza."
               }
+            },
+            "devices": {
+              "name": "Controllo dispositivi",
+              "data": {
+                "fan": "Ventilatore o interruttore",
+                "open_windows": "Apri le finestre motorizzate",
+                "dehumidifier": "Deumidificatore",
+                "devices_when_away": "Ventilatore e deumidificatore anche senza nessuno in casa",
+                "devices_in_quiet_hours": "Ventilatore e deumidificatore anche nelle ore di silenzio"
+              },
+              "data_description": {
+                "fan": "Quando la stanza va aerata, si accende per il tempo consigliato invece di un promemoria (ad es. ventilatore di garage, cantina o bagno). Mentre funziona, la stanza conta come aerata.",
+                "open_windows": "Apre le finestre motorizzate (cover) di questa stanza per il tempo consigliato e poi le richiude. Solo quando una delle persone della stanza è in casa, fuori dalle ore di silenzio, quando non piove e non c'è troppo vento. Chiuse subito quando inizia a piovere, si alza il vento o escono tutti.",
+                "dehumidifier": "Si accende quando l'umidità raggiunge almeno 'Umidità alta' e aerare non aiuterebbe (fuori non è più secco); si spegne a 'Umidità obiettivo'.",
+                "devices_when_away": "Ad es. garage o cantina. Disattivato = solo quando una delle persone della stanza è in casa.",
+                "devices_in_quiet_hours": "Disattivato = aspettano la fine delle ore di silenzio della stanza. Le finestre motorizzate non si aprono mai nelle ore di silenzio."
+              }
             }
           }
         }
       },
       "abort": {
         "reconfigure_successful": "Stanza aggiornata."
+      },
+      "error": {
+        "no_motorized_windows": "'Apri le finestre motorizzate' richiede una finestra motorizzata (cover) tra 'Finestre e porte'."
       }
     }
   },
@@ -226,7 +263,8 @@
               "min_open_minutes": "Apertura più breve che conta come aerazione",
               "auto_detect": "Rileva l'aerazione senza sensori delle finestre",
               "forecast_max_wait": "Attendi un tempo migliore al massimo",
-              "min_abs_humidity_diff": "Fuori più secco di almeno"
+              "min_abs_humidity_diff": "Fuori più secco di almeno",
+              "max_wind_for_windows": "Tieni chiuse le finestre motorizzate oltre il vento"
             },
             "data_description": {
               "rh_target": "Umidità che vuoi raggiungere arieggiando.",
@@ -241,7 +279,8 @@
               "min_open_minutes": "Le aperture più brevi non vengono conteggiate in 'Aerazioni oggi' e non azzerano il tempo dall'ultima aerazione (i loro minuti contano comunque in 'Tempo di aerazione oggi').",
               "auto_detect": "Riconosce l'aerazione da un rapido calo di temperatura e umidità.",
               "forecast_max_wait": "Quante ore l'aerazione può attendere quando la previsione oraria dell'entità meteo promette aria più secca, aria più calda con il riscaldamento acceso, aria più fresca nelle giornate calde o la fine della pioggia. L'aerazione urgente non attende mai. 0 = arieggia sempre subito.",
-              "min_abs_humidity_diff": "L'aerazione conta come asciugatura solo se l'aria esterna contiene almeno questa quantità d'acqua in meno (umidità assoluta) rispetto alla stanza. Valore più alto = per l'umidità si arieggia solo quando aiuta chiaramente."
+              "min_abs_humidity_diff": "L'aerazione conta come asciugatura solo se l'aria esterna contiene almeno questa quantità d'acqua in meno (umidità assoluta) rispetto alla stanza. Valore più alto = per l'umidità si arieggia solo quando aiuta chiaramente.",
+              "max_wind_for_windows": "Velocità del vento (le raffiche, se note) dell'entità meteo. 0 = ignora il vento."
             }
           }
         }
@@ -368,6 +407,9 @@
     "switch": {
       "notifications": {
         "name": "Notifiche"
+      },
+      "automatic_control": {
+        "name": "Controllo automatico"
       }
     }
   },

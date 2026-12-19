@@ -77,6 +77,23 @@
                 "own_quiet_hours": "E.g. a kids' room where they go to bed earlier. Off = the quiet hours of the whole home (Options → Notifications).",
                 "quiet_start": "During these hours this room gets no airing reminder and non-urgent airing is postponed, while the other rooms follow their own. The same start and end = no quiet hours for this room."
               }
+            },
+            "devices": {
+              "name": "Device control",
+              "data": {
+                "fan": "Fan or switch",
+                "open_windows": "Open motorized windows",
+                "dehumidifier": "Dehumidifier",
+                "devices_when_away": "Run the fan and dehumidifier with nobody home",
+                "devices_in_quiet_hours": "Run the fan and dehumidifier in quiet hours"
+              },
+              "data_description": {
+                "fan": "Runs for the recommended airing time when the room needs airing, instead of a reminder (e.g. a garage, cellar or bathroom fan). While it runs, the room counts as aired.",
+                "open_windows": "Opens the motorized windows (cover) of this room for the recommended time and closes them again. Only while someone of the room's people is home, outside quiet hours, when it does not rain and is not too windy. Closed at once when it starts to rain, the wind rises or everyone leaves.",
+                "dehumidifier": "Switched on when humidity is at least 'High humidity' and airing would not help (the air outside is not drier); off at 'Target humidity'.",
+                "devices_when_away": "E.g. a garage or cellar. Off = only while someone of the room's people is home.",
+                "devices_in_quiet_hours": "Off = they wait for the end of the room's quiet hours. Motorized windows never open in quiet hours."
+              }
             }
           }
         },
@@ -114,12 +131,32 @@
                 "own_quiet_hours": "E.g. a kids' room where they go to bed earlier. Off = the quiet hours of the whole home (Options → Notifications).",
                 "quiet_start": "During these hours this room gets no airing reminder and non-urgent airing is postponed, while the other rooms follow their own. The same start and end = no quiet hours for this room."
               }
+            },
+            "devices": {
+              "name": "Device control",
+              "data": {
+                "fan": "Fan or switch",
+                "open_windows": "Open motorized windows",
+                "dehumidifier": "Dehumidifier",
+                "devices_when_away": "Run the fan and dehumidifier with nobody home",
+                "devices_in_quiet_hours": "Run the fan and dehumidifier in quiet hours"
+              },
+              "data_description": {
+                "fan": "Runs for the recommended airing time when the room needs airing, instead of a reminder (e.g. a garage, cellar or bathroom fan). While it runs, the room counts as aired.",
+                "open_windows": "Opens the motorized windows (cover) of this room for the recommended time and closes them again. Only while someone of the room's people is home, outside quiet hours, when it does not rain and is not too windy. Closed at once when it starts to rain, the wind rises or everyone leaves.",
+                "dehumidifier": "Switched on when humidity is at least 'High humidity' and airing would not help (the air outside is not drier); off at 'Target humidity'.",
+                "devices_when_away": "E.g. a garage or cellar. Off = only while someone of the room's people is home.",
+                "devices_in_quiet_hours": "Off = they wait for the end of the room's quiet hours. Motorized windows never open in quiet hours."
+              }
             }
           }
         }
       },
       "abort": {
         "reconfigure_successful": "Room updated."
+      },
+      "error": {
+        "no_motorized_windows": "'Open motorized windows' needs a motorized window (cover) among 'Windows and doors'."
       }
     }
   },
@@ -226,7 +263,8 @@
               "min_open_minutes": "Shortest opening that counts as airing",
               "auto_detect": "Detect airing without window sensors",
               "forecast_max_wait": "Wait for better weather at most",
-              "min_abs_humidity_diff": "Minimum drier outside air"
+              "min_abs_humidity_diff": "Minimum drier outside air",
+              "max_wind_for_windows": "Keep motorized windows closed above wind"
             },
             "data_description": {
               "rh_target": "Humidity you want to reach by airing.",
@@ -241,7 +279,8 @@
               "min_open_minutes": "Shorter window openings are not counted in 'Airings today' and do not reset the time since the last airing (their minutes still count in 'Airing time today').",
               "auto_detect": "Recognises airing from a quick drop of temperature and humidity.",
               "forecast_max_wait": "Hours an airing may wait when the hourly forecast of the weather entity promises drier air, warmer air while heating, cooler air on a hot day or the end of rain. Urgent airing never waits. 0 = always air at once.",
-              "min_abs_humidity_diff": "Airing counts as drying only when the outdoor air holds at least this much less water (absolute humidity) than the room. Higher = air out for humidity only when it clearly helps."
+              "min_abs_humidity_diff": "Airing counts as drying only when the outdoor air holds at least this much less water (absolute humidity) than the room. Higher = air out for humidity only when it clearly helps.",
+              "max_wind_for_windows": "Wind speed (gusts when known) of the weather entity. 0 = ignore the wind."
             }
           }
         }
@@ -368,6 +407,9 @@
     "switch": {
       "notifications": {
         "name": "Notifications"
+      },
+      "automatic_control": {
+        "name": "Automatic control"
       }
     }
   },

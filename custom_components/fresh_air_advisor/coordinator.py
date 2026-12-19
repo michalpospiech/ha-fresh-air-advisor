@@ -43,7 +43,9 @@ from .const import (
     CONF_CO2,
     CONF_COMFORT_MAX,
     CONF_COOLING,
+    CONF_DEHUMIDIFIER,
     CONF_F_RSI,
+    CONF_FAN,
     CONF_FORECAST_WAIT,
     CONF_HEATING_ENTITY,
     CONF_HEATING_OUTDOOR_THRESHOLD,
@@ -121,6 +123,7 @@ from .const import (
     UPDATE_INTERVAL_SECONDS,
     WAIT_URGENT_AIR_SCORE,
 )
+from .control import DeviceControl
 from .forecast import WAIT_RAIN, WAIT_REASONS, ForecastHour, Wait, is_rainy, plan
 from .learning import RoomRuntime
 from .messages import (
@@ -178,6 +181,11 @@ class RoomResult:
     before_leaving: bool = False
     leaving_at: datetime | None = None
     back_at: datetime | None = None
+    # outer windows and doors open (window_open also counts a running fan of the room)
+    windows_open: bool = False
+    # device control: the device the integration runs in this room now, and until when
+    device: str | None = None
+    device_until: datetime | None = None
 
 
 @dataclass
@@ -250,6 +258,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         # usual departures and returns of each group of people (sorted person entity ids)
         self._routines: dict[tuple[str, ...], Routine] = {}
         self.routine_status = ROUTINE_NO_HISTORY
+        self.control = DeviceControl(self)
 
     # ------------------------------------------------------------------ setup --
     @property
@@ -278,11 +287,13 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
     async def async_setup(self) -> None:
         stored = await self._store.async_load() or {}
         self.notifications_enabled = stored.get("notifications_enabled", True)
+        self.control.load(stored)
         rooms_data = stored.get("rooms", {})
         for sid in self.rooms:
             self.runtime[sid] = RoomRuntime.from_dict(rooms_data.get(sid))
 
-        windows = [w for room in self.rooms.values() for w in room.get(CONF_WINDOWS, [])]
+        windows = [w for room in self.rooms.values() for w in self._airing_entities(room)]
+        windows += [room[CONF_DEHUMIDIFIER] for room in self.rooms.values() if room.get(CONF_DEHUMIDIFIER)]
         if windows:
             self.config_entry.async_on_unload(
                 async_track_state_change_event(self.hass, windows, self._window_changed)
@@ -453,6 +464,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         return {
             "notifications_enabled": self.notifications_enabled,
             "rooms": {sid: rt.as_dict() for sid, rt in self.runtime.items()},
+            **self.control.as_dict(),
         }
 
     async def async_shutdown(self) -> None:
@@ -772,6 +784,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
 
         self._propagate_airings(now)
         self._carry_needs(results)
+        await self.control.async_update(results, now)
         if results:
             await self._maybe_notify(results, now, occupied, t_out)
             if was_raining is False and self._raining:
@@ -808,8 +821,9 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         t_in = self._temperature(room.get(CONF_TEMPERATURE))
         rh_in = self._float(room.get(CONF_HUMIDITY))
         co2 = self._float(room.get(CONF_CO2))
-        windows = room.get(CONF_WINDOWS, [])
+        windows = self._airing_entities(room)  # a running fan airs the room like an open window
         window_open = any(is_window_open(self.hass.states.get(w)) for w in windows)
+        windows_open = any(is_window_open(self.hass.states.get(w)) for w in room.get(CONF_WINDOWS, []))
         ah_in = absolute_humidity(t_in, rh_in) if t_in is not None and rh_in is not None else None
         heating = self._room_heating(room, season)
         if room.get(CONF_PERSONS):
@@ -848,6 +862,7 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             name=self.room_label(sid),
             available=None not in (t_in, rh_in, t_out, rh_out),
             window_open=window_open,
+            windows_open=windows_open,
             heating=heating,
             occupied=occupied,
             t_in=t_in,
@@ -907,6 +922,15 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         result.next_ventilation = self._stable_next(sid, forecast, now, due=result.recommended)
         result.aired_via = [self.room_label(v) for v in self._aired_via(room)]
         return result
+
+    @staticmethod
+    def _airing_entities(room: dict[str, Any]) -> list[str]:
+        """Windows and doors of a room, and its fan: while any of them is open or on, it is aired."""
+        return [*room.get(CONF_WINDOWS, []), *([room[CONF_FAN]] if room.get(CONF_FAN) else [])]
+
+    @property
+    def raining(self) -> bool:
+        return self._raining
 
     def _window_closed(self, sid: str, rt: RoomRuntime, now: datetime) -> None:
         session = rt.session
@@ -1227,8 +1251,10 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         for sid, res in results.items():
             rt = self.runtime[sid]
             session = rt.session
-            if not res.window_open or session is None or res.advice is None:
+            if not res.windows_open or session is None or res.advice is None:
                 continue
+            if self.control.handles_windows(sid, now):
+                continue  # opened by the integration, which closes them itself
             recommended = self._last_duration.get(sid, res.advice.duration)
             payload = self._room_payload(res) | {
                 "open_minutes": round(res.window_open_minutes),
@@ -1286,7 +1312,12 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         """
         if self._rain_alerted_at and now - self._rain_alerted_at < timedelta(minutes=RAIN_ALERT_GAP_MINUTES):
             return
-        open_rooms = {sid: res for sid, res in results.items() if res.window_open}
+        # windows that the integration opened or just closed are not reported
+        open_rooms = {
+            sid: res
+            for sid, res in results.items()
+            if res.windows_open and not self.control.handles_windows(sid, now)
+        }
         if not open_rooms:
             return
         self._rain_alerted_at = now
@@ -1536,6 +1567,11 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
                     last_airing_minutes=old.last_airing_minutes,
                 )
         self._save()
+
+    async def async_set_control(self, enabled: bool) -> None:
+        await self.control.async_set_enabled(enabled, dt_util.utcnow())
+        self._save()
+        self.async_update_listeners()
 
     def set_notifications(self, enabled: bool) -> None:
         self.notifications_enabled = enabled

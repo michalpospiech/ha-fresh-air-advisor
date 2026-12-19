@@ -78,6 +78,7 @@ Generuje se jen text. Rozhodnutí a čísla jsou vždy z vestavěného modelu. K
 | Nejkratší otevření, které se počítá jako větrání | 1 min | 0–15 | Kratší otevření se nepočítá jako větrání a nenuluje čas od posledního větrání. Jeho minuty se ale započítají do *Doby větrání dnes*. |
 | Poznat větrání i bez okenních čidel | zapnuto | | V místnostech bez okenních čidel pozná větrání podle rychlého poklesu teploty a vlhkosti. |
 | Venku sušeji aspoň o | 0,5 g/m³ | 0,1–3 | Větrání se počítá jako vysoušení, jen když venkovní vzduch nese aspoň o tolik méně vody (absolutní vlhkost) než vzduch v místnosti. Pod tím zůstávají skóre vlhkosti a plísně na 0. Vyšší hodnota = kvůli vlhkosti se větrá, jen když to zřetelně pomůže. Viz [Absolutní vlhkost](how-it-works.md#1-absolutní-vlhkost). |
+| Okna na motor nechat zavřená nad větrem | 30 km/h | 0–150 | Okna na motor, která otevírá integrace, zůstanou zavřená (a zavřou se), když je vítr z entity počasí silnější, nárazy, pokud je hlásí. 0 = vítr nehlídat. Viz [Ovládání zařízení](how-it-works.md#ovládání-zařízení). |
 | Čekat na lepší počasí nejvýš | 3 h | 0–6 | Jak dlouho smí potřebné větrání počkat, když hodinová předpověď entity počasí slibuje sušší vzduch, při topení teplejší vzduch, v horku chladnější vzduch nebo konec deště. Naléhavé větrání nikdy nečeká. 0 čekání vypne. Viz [Čekání na lepší počasí](how-it-works.md#čekání-na-lepší-počasí). |
 
 ## Místnost
@@ -94,6 +95,11 @@ Generuje se jen text. Rozhodnutí a čísla jsou vždy z vestavěného modelu. K
 | Osoby pro tuto místnost | ne | Místnost se bere jako obydlená, jen když je doma některá z nich, a její notifikace jdou jen na jejich telefony. Prázdné = globální osoby. |
 | Větrá se přes místnosti | ne | Jen pro místnosti bez vlastních oken. Viz [Místnosti bez oken](how-it-works.md#místnosti-bez-oken). |
 | Noční klid → Vlastní noční klid, od / do | ne | Jiný noční klid pro tuto místnost, třeba dětský pokoj, kde se chodí spát dřív. Vypnuto = noční klid celého domu. Stejný začátek i konec = místnost noční klid nemá. Viz [Noční klid](how-it-works.md#noční-klid). |
+| Ovládání zařízení → Ventilátor nebo spínač | ne | `fan`, `switch` nebo `input_boolean`, který se zapne na doporučenou dobu větrání, když místnost potřebuje vyvětrat, místo výzvy. Viz [Ovládání zařízení](how-it-works.md#ovládání-zařízení). |
+| Ovládání zařízení → Otevírat okna na motor | ne | Otevře okna na motor (`cover`) mezi *Okny a dveřmi* na doporučenou dobu a pak je zavře; jen když je doma někdo z osob místnosti, mimo noční klid, když neprší a silně nefouká. Mezi okny musí být `cover`. |
+| Ovládání zařízení → Odvlhčovač | ne | `humidifier`, `switch` nebo `input_boolean`, který se zapne na *Vysoké vlhkosti*, když by větrání nepomohlo, a vypne na *Cílové vlhkosti*. |
+| Ovládání zařízení → Ventilátor a odvlhčovač i když nikdo není doma | ne (vypnuto) | Vypnuto = jen když je doma někdo z osob místnosti. Zapni třeba pro garáž nebo sklep. |
+| Ovládání zařízení → Ventilátor a odvlhčovač i v nočním klidu | ne (vypnuto) | Vypnuto = počkají na konec nočního klidu místnosti. Okna na motor se v nočním klidu neotevírají nikdy. |
 
 ## Víc domácností
 

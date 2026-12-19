@@ -201,6 +201,7 @@ It is the heating season when the heating indicator is on (a `climate` entity in
 
 - **Window sensor:** the window was open for at least *Shortest opening that counts as airing* (1 min). The stale-air counter drops by the share of the recommended time the window was open, multiplied by 1.25; from 80 % of the recommended time on, it is reset completely. From 40 % of the recommended time on, the airing is recorded as *Last aired*.
 - **Mark as aired** (button, service, *Done* in a notification): a full airing. In rooms without window sensors it is counted in the statistics with the recommended time.
+- **Fan** of the room (see [Device control](#device-control)): while it is on, like an open window.
 - **Detected airing** in rooms without window sensors (see [Learning](learning.md#airing-detection-without-window-sensors)): a full airing with the recommended time.
 
 ## Rooms without windows
@@ -214,6 +215,56 @@ A room without its own windows (e.g. an inner hallway) cannot be aired directly.
 - The room gets the sensor *Aired through*, the neighbours get *Also airs*.
 
 The time constants of such a room are not learned (it has no window sensors); its learning status is *Not learning*.
+
+## Device control
+
+A room can let the integration switch its devices instead of only advising (room settings → *Device control*, off by default):
+
+- **Fan or switch** (`fan`, `switch` or `input_boolean`), e.g. a fan in a garage, cellar or bathroom,
+- **Open motorized windows**: the motorized windows (`cover`) among the room's *Windows and doors*,
+- **Dehumidifier** (`humidifier`, `switch` or `input_boolean`).
+
+The whole home gets the switch **Automatic control** (only when a room has a device). Switched off, the integration starts nothing and at once switches off or closes everything it started. Every switching fires the event `fresh_air_advisor_device` (see [Events](entities.md#events)).
+
+### Fan
+
+The fan is switched on when all of these hold:
+
+- the room is recommended for airing (after the quiet hours and waiting for better weather, see above),
+- it is not snoozed,
+- at least one of the room's people is home, or *Run the fan and dehumidifier with nobody home* is on,
+- it is not the room's quiet hours, or *Run the fan and dehumidifier in quiet hours* is on; then the fan also runs when airing is postponed only by the quiet hours,
+- the fan is off and available,
+- the room's motorized windows do not open instead (see below).
+
+It runs for the recommended airing time at the start and is then switched off. The room gets **no airing reminder** for it. While the fan is on (switched by the integration or by hand), the room counts as aired like with an open window: the stale-air counter, *Last aired*, *Airings today* and learning (see [What counts as airing](#what-counts-as-airing)). *Aired enough*, *Window open too long* and *It's raining* are only for windows. Airing detection from sensor drops is off in a room with a fan.
+
+A fan that is still off 2 minutes after it was switched on, or later, was switched off by hand. The integration then leaves it off until the need is over, and the room gets the usual reminder. The same when the fan is unavailable or the command fails. A fan that is already on is left alone.
+
+### Motorized windows
+
+The windows are opened when all of these hold:
+
+- the room is recommended for airing and not snoozed,
+- at least one of the room's people is home; without any people set they never open (the home would always count as occupied),
+- it is not the room's quiet hours (motorized windows never open in quiet hours),
+- it does not rain (see [Rain now](#rain-now)),
+- the wind is not above *Keep motorized windows closed above wind* (30 km/h): the wind speed of the weather entity, the gusts when it reports them; without a weather entity or wind data the wind is not checked,
+- all motorized windows of the room are available.
+
+They are closed again after the recommended airing time, or at once when it starts to rain, the wind rises above the limit, everyone of the room's people leaves, the room's quiet hours begin or *Automatic control* is switched off. When they are all closed by hand (2 minutes after opening or later), the integration leaves them until the need is over. A room with both uses the windows when they may open, otherwise the fan.
+
+For windows opened by the integration there is no *Aired enough*, *Window open too long* or *It's raining*, and none for 5 minutes after it closed them.
+
+### Dehumidifier
+
+The dehumidifier is switched on when the relative humidity is at least *High humidity* (60 %) and airing would not help (the air outside is not at least *Minimum drier outside air* drier, attribute `effective_for_humidity` false), no window is open and no fan runs, someone of the room's people is home and it is not the room's quiet hours (or the two switches of the room allow it), and the dehumidifier is off and available.
+
+It is switched off at *Target humidity* (50 %), or when a window opens or the fan starts, the air outside becomes dry enough for airing to help, the room's quiet hours begin or everyone leaves (unless allowed), or *Automatic control* is switched off. Switched off by hand, it stays off until the conditions to start it are no longer met. The integration only switches it on and off; the dehumidifier's own humidity setting stays in charge too.
+
+### After a restart
+
+Every device started by the integration is stored with its planned end. After a restart or reload, a fan is switched off and windows are closed at the planned time, and a dehumidifier keeps running until the room is dry.
 
 ## Next airing
 

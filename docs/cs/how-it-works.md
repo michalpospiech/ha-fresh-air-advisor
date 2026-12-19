@@ -201,6 +201,7 @@ Topná sezóna je, když je indikátor topení zapnutý (entita `climate` v rež
 
 - **Okenní čidlo:** okno bylo otevřené aspoň *Nejkratší otevření, které se počítá jako větrání* (1 min). Počítadlo vydýchaného vzduchu klesne o podíl doporučené doby, po který bylo okno otevřené, vynásobený 1,25. Od 80 % doporučené doby se vynuluje úplně. Od 40 % doporučené doby se větrání zapíše jako *Naposledy vyvětráno*.
 - **Vyvětráno** (tlačítko, služba, *Vyvětráno* v notifikaci): plné vyvětrání. V místnostech bez okenních čidel se do statistik započítá s doporučenou dobou.
+- **Ventilátor** místnosti (viz [Ovládání zařízení](#ovládání-zařízení)): dokud běží, jako otevřené okno.
 - **Rozpoznané větrání** v místnostech bez okenních čidel (viz [Učení](learning.md#rozpoznání-větrání-bez-okenních-čidel)): plné vyvětrání s doporučenou dobou.
 
 ## Místnosti bez oken
@@ -214,6 +215,56 @@ Místnost bez vlastních oken (třeba vnitřní chodba) nejde vyvětrat přímo.
 - Místnost dostane senzor *Větrá se přes*, sousedé senzor *Větrá i místnosti*.
 
 Časové konstanty takové místnosti se neučí (nemá okenní čidla), její stav učení je *Neučí se*.
+
+## Ovládání zařízení
+
+Místnost může nechat integraci spínat svá zařízení místo pouhého doporučení (nastavení místnosti → *Ovládání zařízení*, výchozí stav vypnuto):
+
+- **Ventilátor nebo spínač** (`fan`, `switch` nebo `input_boolean`), třeba ventilátor v garáži, sklepě nebo koupelně,
+- **Otevírat okna na motor**: okna na motor (`cover`) mezi *Okny a dveřmi* místnosti,
+- **Odvlhčovač** (`humidifier`, `switch` nebo `input_boolean`).
+
+Celý dům dostane přepínač **Automatické ovládání** (jen když má některá místnost zařízení). Když ho vypneš, integrace nic nespustí a hned vypne nebo zavře všechno, co sama spustila. Každé sepnutí odpálí událost `fresh_air_advisor_device` (viz [Události](entities.md#události)).
+
+### Ventilátor
+
+Ventilátor se zapne, když platí všechno z toho:
+
+- místnost je doporučená k vyvětrání (po nočním klidu a čekání na lepší počasí, viz výše),
+- není odložená,
+- doma je aspoň jedna z osob místnosti, nebo je zapnuté *Ventilátor a odvlhčovač i když nikdo není doma*,
+- není noční klid místnosti, nebo je zapnuté *Ventilátor a odvlhčovač i v nočním klidu*; pak ventilátor běží i tehdy, když větrání odkládá jen noční klid,
+- ventilátor je vypnutý a dostupný,
+- místo něj se neotevřou okna na motor (viz níže).
+
+Běží po dobu větrání doporučenou při spuštění a pak se vypne. Místnost kvůli tomu **nedostane výzvu k větrání**. Dokud ventilátor běží (zapnutý integrací i ručně), místnost se bere jako větraná, stejně jako při otevřeném okně: počítadlo vydýchaného vzduchu, *Naposledy vyvětráno*, *Počet větrání dnes* i učení (viz [Co se počítá jako větrání](#co-se-počítá-jako-větrání)). *Vyvětráno*, *Okno je otevřené moc dlouho* a *Prší* jsou jen pro okna. Rozpoznávání větrání z poklesu hodnot čidel je v místnosti s ventilátorem vypnuté.
+
+Ventilátor, který je 2 minuty po zapnutí nebo později pořád vypnutý, vypnul někdo ručně. Integrace ho pak nechá vypnutý, dokud potřeba nepomine, a místnost dostane obvyklou výzvu. Stejně, když ventilátor není dostupný nebo příkaz selže. Ventilátoru, který už běží, si integrace nevšímá.
+
+### Okna na motor
+
+Okna se otevřou, když platí všechno z toho:
+
+- místnost je doporučená k vyvětrání a není odložená,
+- doma je aspoň jedna z osob místnosti; bez nastavených osob se neotevřou nikdy (dům by se pořád bral jako obydlený),
+- není noční klid místnosti (okna na motor se v nočním klidu neotevírají nikdy),
+- neprší (viz [Teď prší](#teď-prší)),
+- vítr není nad *Okna na motor nechat zavřená nad větrem* (30 km/h): rychlost větru z entity počasí, nárazy, pokud je hlásí; bez entity počasí nebo údajů o větru se vítr nehlídá,
+- všechna okna na motor místnosti jsou dostupná.
+
+Po doporučené době se zase zavřou, nebo hned, když začne pršet, vítr se zvedne nad limit, všechny osoby místnosti odejdou, začne noční klid místnosti nebo se vypne *Automatické ovládání*. Když je všechna někdo zavře ručně (2 minuty po otevření nebo později), integrace je nechá být, dokud potřeba nepomine. Místnost s oběma zařízeními použije okna, když se smí otevřít, jinak ventilátor.
+
+U oken, která otevřela integrace, nechodí *Vyvětráno*, *Okno je otevřené moc dlouho* ani *Prší*, a ještě 5 minut poté, co je zavřela, také ne.
+
+### Odvlhčovač
+
+Odvlhčovač se zapne, když je relativní vlhkost aspoň *Vysoká vlhkost* (60 %) a větrání by nepomohlo (venku není sušeji aspoň o hodnotu *Venku sušeji aspoň o*, atribut `effective_for_humidity` je false), není otevřené okno a neběží ventilátor, doma je někdo z osob místnosti a není noční klid místnosti (nebo to dva přepínače místnosti dovolí) a odvlhčovač je vypnutý a dostupný.
+
+Vypne se na *Cílové vlhkosti* (50 %), nebo když se otevře okno či spustí ventilátor, venku je dost sucho, aby větrání pomohlo, začne noční klid místnosti nebo všichni odejdou (pokud to není dovolené), nebo se vypne *Automatické ovládání*. Když ho někdo vypne ručně, zůstane vypnutý, dokud podmínky pro zapnutí přestanou platit. Integrace ho jen zapíná a vypíná; vlastní nastavení vlhkosti odvlhčovače dál platí.
+
+### Po restartu
+
+Každé zařízení, které integrace spustila, se ukládá i s plánovaným koncem. Po restartu nebo znovunačtení se ventilátor vypne a okna zavřou v plánovaný čas a odvlhčovač běží, dokud místnost nevyschne.
 
 ## Další větrání
 

@@ -12,7 +12,7 @@ This documentation describes in detail how the integration works and how to set 
 |---|---|
 | [Getting started](getting-started.md) | Installation, first setup, adding rooms, what to expect in the first days |
 | [Configuration](configuration.md) | Every setting with its default value, range and meaning |
-| [How it decides](how-it-works.md) | The physical model: absolute humidity, mould risk, stale air, the need score, the airing time, quiet hours, rooms without windows, the next-airing forecast |
+| [How it decides](how-it-works.md) | The physical model: absolute humidity, mould risk, stale air, the need score, the airing time, quiet hours, device control (fan, motorized windows, dehumidifier), rooms without windows, the next-airing forecast |
 | [Learning](learning.md) | What the integration learns from your window sensors, when an airing is used, the learning status |
 | [Notifications](notifications.md) | Kinds of notifications, who gets them and when, buttons, AI texts |
 | [Entities, services and events](entities.md) | Every entity and attribute, services, events, diagnostics |

@@ -77,6 +77,23 @@
                 "own_quiet_hours": "Np. pokój dziecięcy, gdzie wcześniej idzie się spać. Wyłączone = cisza nocna całego domu (Opcje → Powiadomienia).",
                 "quiet_start": "W tych godzinach to pomieszczenie nie dostaje przypomnień o wietrzeniu, a niepilne wietrzenie jest odkładane; pozostałe pomieszczenia kierują się swoją ciszą nocną. Ten sam początek i koniec = brak ciszy nocnej dla tego pomieszczenia."
               }
+            },
+            "devices": {
+              "name": "Sterowanie urządzeniami",
+              "data": {
+                "fan": "Wentylator lub przełącznik",
+                "open_windows": "Otwieraj okna z napędem",
+                "dehumidifier": "Osuszacz",
+                "devices_when_away": "Wentylator i osuszacz także, gdy nikogo nie ma w domu",
+                "devices_in_quiet_hours": "Wentylator i osuszacz także w ciszy nocnej"
+              },
+              "data_description": {
+                "fan": "Gdy pomieszczenie trzeba przewietrzyć, włącza się na zalecany czas zamiast przypomnienia (np. wentylator w garażu, piwnicy lub łazience). Podczas pracy pomieszczenie liczy się jako wietrzone.",
+                "open_windows": "Otwiera okna z napędem (cover) tego pomieszczenia na zalecany czas i potem je zamyka. Tylko gdy ktoś z osób pomieszczenia jest w domu, poza ciszą nocną, gdy nie pada i nie wieje za mocno. Zamyka je od razu, gdy zacznie padać, wzmoże się wiatr lub wszyscy wyjdą.",
+                "dehumidifier": "Włącza się, gdy wilgotność osiągnie co najmniej 'Wysoką wilgotność', a wietrzenie by nie pomogło (na zewnątrz nie jest suchsze); wyłącza się przy 'Docelowej wilgotności'.",
+                "devices_when_away": "Np. garaż lub piwnica. Wyłączone = tylko gdy ktoś z osób pomieszczenia jest w domu.",
+                "devices_in_quiet_hours": "Wyłączone = czekają na koniec ciszy nocnej pomieszczenia. Okna z napędem nigdy nie otwierają się w ciszy nocnej."
+              }
             }
           }
         },
@@ -114,12 +131,32 @@
                 "own_quiet_hours": "Np. pokój dziecięcy, gdzie wcześniej idzie się spać. Wyłączone = cisza nocna całego domu (Opcje → Powiadomienia).",
                 "quiet_start": "W tych godzinach to pomieszczenie nie dostaje przypomnień o wietrzeniu, a niepilne wietrzenie jest odkładane; pozostałe pomieszczenia kierują się swoją ciszą nocną. Ten sam początek i koniec = brak ciszy nocnej dla tego pomieszczenia."
               }
+            },
+            "devices": {
+              "name": "Sterowanie urządzeniami",
+              "data": {
+                "fan": "Wentylator lub przełącznik",
+                "open_windows": "Otwieraj okna z napędem",
+                "dehumidifier": "Osuszacz",
+                "devices_when_away": "Wentylator i osuszacz także, gdy nikogo nie ma w domu",
+                "devices_in_quiet_hours": "Wentylator i osuszacz także w ciszy nocnej"
+              },
+              "data_description": {
+                "fan": "Gdy pomieszczenie trzeba przewietrzyć, włącza się na zalecany czas zamiast przypomnienia (np. wentylator w garażu, piwnicy lub łazience). Podczas pracy pomieszczenie liczy się jako wietrzone.",
+                "open_windows": "Otwiera okna z napędem (cover) tego pomieszczenia na zalecany czas i potem je zamyka. Tylko gdy ktoś z osób pomieszczenia jest w domu, poza ciszą nocną, gdy nie pada i nie wieje za mocno. Zamyka je od razu, gdy zacznie padać, wzmoże się wiatr lub wszyscy wyjdą.",
+                "dehumidifier": "Włącza się, gdy wilgotność osiągnie co najmniej 'Wysoką wilgotność', a wietrzenie by nie pomogło (na zewnątrz nie jest suchsze); wyłącza się przy 'Docelowej wilgotności'.",
+                "devices_when_away": "Np. garaż lub piwnica. Wyłączone = tylko gdy ktoś z osób pomieszczenia jest w domu.",
+                "devices_in_quiet_hours": "Wyłączone = czekają na koniec ciszy nocnej pomieszczenia. Okna z napędem nigdy nie otwierają się w ciszy nocnej."
+              }
             }
           }
         }
       },
       "abort": {
         "reconfigure_successful": "Pomieszczenie zaktualizowane."
+      },
+      "error": {
+        "no_motorized_windows": "'Otwieraj okna z napędem' wymaga okna z napędem (cover) wśród 'Okien i drzwi'."
       }
     }
   },
@@ -226,7 +263,8 @@
               "min_open_minutes": "Najkrótsze otwarcie liczone jako wietrzenie",
               "auto_detect": "Wykrywaj wietrzenie bez czujników okien",
               "forecast_max_wait": "Czekaj na lepszą pogodę najwyżej",
-              "min_abs_humidity_diff": "Na zewnątrz suchsze co najmniej o"
+              "min_abs_humidity_diff": "Na zewnątrz suchsze co najmniej o",
+              "max_wind_for_windows": "Zostaw okna z napędem zamknięte powyżej wiatru"
             },
             "data_description": {
               "rh_target": "Wilgotność, którą chcesz osiągnąć wietrzeniem.",
@@ -241,7 +279,8 @@
               "min_open_minutes": "Krótsze otwarcia okna nie są liczone w „Liczbie wietrzeń dziś” i nie zerują czasu od ostatniego wietrzenia (ich minuty i tak wliczają się do „Czasu wietrzenia dziś”).",
               "auto_detect": "Rozpoznaje wietrzenie po szybkim spadku temperatury i wilgotności.",
               "forecast_max_wait": "Ile godzin wietrzenie może poczekać, gdy godzinowa prognoza encji pogody obiecuje suchsze powietrze, podczas ogrzewania cieplejsze, w upale chłodniejsze albo koniec deszczu. Pilne wietrzenie nigdy nie czeka. 0 = zawsze wietrz od razu.",
-              "min_abs_humidity_diff": "Wietrzenie liczy się jako osuszanie tylko wtedy, gdy powietrze na zewnątrz zawiera co najmniej o tyle mniej wody (wilgotność bezwzględna) niż powietrze w pomieszczeniu. Wyższa wartość = z powodu wilgoci wietrzy się tylko wtedy, gdy to wyraźnie pomaga."
+              "min_abs_humidity_diff": "Wietrzenie liczy się jako osuszanie tylko wtedy, gdy powietrze na zewnątrz zawiera co najmniej o tyle mniej wody (wilgotność bezwzględna) niż powietrze w pomieszczeniu. Wyższa wartość = z powodu wilgoci wietrzy się tylko wtedy, gdy to wyraźnie pomaga.",
+              "max_wind_for_windows": "Prędkość wiatru (porywy, jeśli znane) z encji pogody. 0 = nie pilnuj wiatru."
             }
           }
         }
@@ -368,6 +407,9 @@
     "switch": {
       "notifications": {
         "name": "Powiadomienia"
+      },
+      "automatic_control": {
+        "name": "Automatyczne sterowanie"
       }
     }
   },

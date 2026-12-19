@@ -29,7 +29,11 @@ from .const import (
     CONF_CO2,
     CONF_COMFORT_MAX,
     CONF_COOLING,
+    CONF_DEHUMIDIFIER,
+    CONF_DEVICES_AWAY,
+    CONF_DEVICES_QUIET,
     CONF_F_RSI,
+    CONF_FAN,
     CONF_FORECAST_WAIT,
     CONF_HEATING_ENTITY,
     CONF_HEATING_OUTDOOR_THRESHOLD,
@@ -39,6 +43,7 @@ from .const import (
     CONF_MAX_DURATION,
     CONF_MAX_DURATION_HEATING,
     CONF_MAX_TEMP_DROP,
+    CONF_MAX_WIND,
     CONF_MIN_AH_DIFF,
     CONF_MIN_DURATION,
     CONF_MIN_OPEN,
@@ -52,6 +57,7 @@ from .const import (
     CONF_NOTIFY_SERVICES,
     CONF_NOTIFY_TYPES,
     CONF_NOTIFY_URL,
+    CONF_OPEN_WINDOWS,
     CONF_OUTDOOR_HUMIDITY,
     CONF_OUTDOOR_TEMPERATURE,
     CONF_OWN_QUIET,
@@ -76,7 +82,7 @@ from .const import (
     SUBENTRY_ROOM,
 )
 from .messages import LANGUAGES
-from .rooms import as_list, room_labels
+from .rooms import as_list, covers, room_labels
 
 SECTION_SOURCES = "sources"
 SECTION_PRESENCE = "presence"
@@ -84,6 +90,8 @@ SECTION_NOTIFY = "notifications"
 SECTION_AI = "ai"
 SECTION_TUNING = "tuning"
 SECTION_ROOM_QUIET = "quiet_hours"
+SECTION_ROOM_DEVICES = "devices"
+DEVICE_FLAGS = (CONF_OPEN_WINDOWS, CONF_DEVICES_AWAY, CONF_DEVICES_QUIET)
 
 
 def _sensor(device_class: str) -> selector.EntitySelector:
@@ -251,6 +259,7 @@ def _tuning_schema(fahrenheit: bool = False) -> vol.Schema:
             vol.Required(CONF_AUTO_DETECT): selector.BooleanSelector(),
             vol.Required(CONF_FORECAST_WAIT): _number(0, 6, 0.5, "h"),
             vol.Required(CONF_MIN_AH_DIFF): _number(0.1, 3, 0.1, "g/m³"),
+            vol.Required(CONF_MAX_WIND): _number(0, 150, 1, "km/h"),
         }
     )
 
@@ -410,6 +419,23 @@ def _room_schema(values: dict[str, Any], other_rooms: dict[str, str]) -> vol.Sch
     fields[vol.Optional(SECTION_ROOM_QUIET)] = section(
         _with_values(quiet, values), {"collapsed": not values.get(CONF_OWN_QUIET)}
     )
+    devices = vol.Schema(
+        {
+            vol.Optional(CONF_FAN): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=["fan", "switch", "input_boolean"])
+            ),
+            vol.Required(CONF_OPEN_WINDOWS): selector.BooleanSelector(),
+            vol.Optional(CONF_DEHUMIDIFIER): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=["humidifier", "switch", "input_boolean"])
+            ),
+            vol.Required(CONF_DEVICES_AWAY): selector.BooleanSelector(),
+            vol.Required(CONF_DEVICES_QUIET): selector.BooleanSelector(),
+        }
+    )
+    used = any(values.get(k) for k in (CONF_FAN, CONF_DEHUMIDIFIER, CONF_OPEN_WINDOWS))
+    fields[vol.Optional(SECTION_ROOM_DEVICES)] = section(
+        _with_values(devices, values), {"collapsed": not used}
+    )
     return vol.Schema(fields)
 
 
@@ -420,17 +446,34 @@ def _room_values(entry: ConfigEntry, data: dict[str, Any]) -> dict[str, Any]:
         CONF_OWN_QUIET: False,
         CONF_QUIET_START: home[CONF_QUIET_START],
         CONF_QUIET_END: home[CONF_QUIET_END],
+        **dict.fromkeys(DEVICE_FLAGS, False),
         **data,
     }
 
 
 def _room_data(user_input: dict[str, Any]) -> dict[str, Any]:
-    """Flatten the room form; the quiet hours are kept only when the room has its own."""
-    data = {k: v for k, v in user_input.items() if k != SECTION_ROOM_QUIET}
+    """Flatten the room form; the quiet hours are kept only when the room has its own, and of the
+    device control only what is set."""
+    data = {k: v for k, v in user_input.items() if k not in (SECTION_ROOM_QUIET, SECTION_ROOM_DEVICES)}
     quiet = user_input.get(SECTION_ROOM_QUIET) or {}
     if quiet.get(CONF_OWN_QUIET):
         data.update(quiet)
+    data.update({k: v for k, v in (user_input.get(SECTION_ROOM_DEVICES) or {}).items() if v})
     return data
+
+
+def _room_errors(data: dict[str, Any]) -> dict[str, str]:
+    if data.get(CONF_OPEN_WINDOWS) and not covers(data):
+        return {"base": "no_motorized_windows"}
+    return {}
+
+
+def _form_values(user_input: dict[str, Any]) -> dict[str, Any]:
+    """The submitted form as flat values, to show it again with an error."""
+    flat = {k: v for k, v in user_input.items() if k not in (SECTION_ROOM_QUIET, SECTION_ROOM_DEVICES)}
+    for key in (SECTION_ROOM_QUIET, SECTION_ROOM_DEVICES):
+        flat.update(user_input.get(key) or {})
+    return flat
 
 
 class RoomSubentryFlow(ConfigSubentryFlow):
@@ -441,31 +484,39 @@ class RoomSubentryFlow(ConfigSubentryFlow):
         return {sid: label for sid, label in sorted(labels.items(), key=lambda x: x[1]) if sid != exclude}
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
+        errors: dict[str, str] = {}
+        values: dict[str, Any] = {}
         if user_input is not None:
-            name = user_input.pop(CONF_NAME)
-            return self.async_create_entry(title=name, data=_room_data(user_input))
+            data = _room_data({k: v for k, v in user_input.items() if k != CONF_NAME})
+            if not (errors := _room_errors(data)):
+                return self.async_create_entry(title=user_input[CONF_NAME], data=data)
+            values = _form_values(user_input)
         return self.async_show_form(
             step_id="user",
-            data_schema=_room_schema(_room_values(self._get_entry(), {}), self._other_rooms()),
+            data_schema=_room_schema(_room_values(self._get_entry(), values), self._other_rooms()),
+            errors=errors,
         )
 
     async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
         subentry = self._get_reconfigure_subentry()
+        errors: dict[str, str] = {}
         if user_input is not None:
-            name = user_input.pop(CONF_NAME)
-            return self.async_update_and_abort(
-                self._get_entry(), subentry, title=name, data=_room_data(user_input)
-            )
-        # rooms from <= 0.6 have a single thermostat
-        values = _room_values(
-            self._get_entry(),
-            {
+            data = _room_data({k: v for k, v in user_input.items() if k != CONF_NAME})
+            if not (errors := _room_errors(data)):
+                return self.async_update_and_abort(
+                    self._get_entry(), subentry, title=user_input[CONF_NAME], data=data
+                )
+            shown = _form_values(user_input)
+        else:
+            # rooms from <= 0.6 have a single thermostat
+            shown = {
                 **subentry.data,
                 CONF_NAME: subentry.title,
                 CONF_CLIMATE: as_list(subentry.data.get(CONF_CLIMATE)),
-            },
-        )
+            }
+        values = _room_values(self._get_entry(), shown)
         return self.async_show_form(
             step_id="reconfigure",
             data_schema=_room_schema(values, self._other_rooms(subentry.subentry_id)),
+            errors=errors,
         )

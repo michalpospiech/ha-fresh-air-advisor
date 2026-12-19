@@ -41,5 +41,6 @@ async def async_get_config_entry_diagnostics(
         },
         "forecast_hours": [hour.__dict__ for hour in coordinator._forecast_hours[:12]],
         "weather_waits": {sid: wait.__dict__ for sid, wait in coordinator._waits.items()},
+        "device_control": coordinator.control.as_dict(),
     }
     return async_redact_data(diagnostics, TO_REDACT)

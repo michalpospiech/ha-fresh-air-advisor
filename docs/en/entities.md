@@ -15,6 +15,7 @@ The integration's own device (named like the instance, e.g. *Ventilation*).
 | `sensor.<name>_outdoor_absolute_humidity` | Outdoor absolute humidity, g/m³ | `outdoor_temperature`, `outdoor_humidity`, `someone_home`, `heating_season`, `forecast` (the hourly forecast: `ok`, `no_humidity`, `not_supported`, `unavailable`, `off`, see [Troubleshooting](troubleshooting.md#airing-waits-for-better-weather)), `raining` (it rains now: weather entity and/or rain sensor, see [Rain now](how-it-works.md#rain-now)) |
 | `sensor.<name>_usual_departure` | Next usual departure (timestamp), unknown without a routine | `status`: `ok`, `irregular` (no regular departure found), `no_people`, `no_history` (no recorder), `off`; `workday_departure`, `workday_return`, `workday_days` (e.g. *8/8*: days close to the usual time / days of that kind), the same with `other_` for other days. See [Before you leave](how-it-works.md#before-you-leave) |
 | `switch.<name>_notifications` | Notifications on/off | – |
+| `switch.<name>_automatic_control` | Automatic control of the rooms' devices on/off; off stops the devices the integration started. Only when a room has a device (see [Device control](how-it-works.md#device-control)) | – |
 
 ## Every room
 
@@ -33,7 +34,7 @@ Attributes: `duration_min`, `need`, `reasons` (codes), `reasons_text` (in the no
 | Attribute | Meaning |
 |---|---|
 | `recommended` | Same as the binary sensor |
-| `window_open` | A window of the room is open |
+| `window_open` | A window of the room is open, or its fan runs |
 | `heating` | The room is heated (heating season, and at least one thermostat of the room heats if it has any) |
 | `occupied` | At least one of the room's people is home |
 | `reasons`, `reasons_text` | Why: `humidity_high`, `mould_risk`, `co2_high`, `stale_air`, `cooling`, `air_dry_keep_short`, `outside_too_humid` |
@@ -41,6 +42,7 @@ Attributes: `duration_min`, `need`, `reasons` (codes), `reasons_text` (in the no
 | `effective_for_humidity` | Outdoor air holds at least *Minimum drier outside air* (0.5 g/m³) less water, so airing dries the room |
 | `abs_humidity_outdoor` | g/m³ |
 | `occupied_minutes_since_airing` | The stale-air counter |
+| `device`, `device_until` | The device the integration runs in the room now (`windows`, `fan` or `dehumidifier`) and its planned end (none for the dehumidifier) |
 | `snoozed_until` | End of a snooze |
 | `deferred_until`, `deferred_reason` | Airing is needed but postponed until this time: `quiet_hours`, or waiting for better weather (`drier`, `warmer`, `cooler`, `rain`, see [Waiting for better weather](how-it-works.md#waiting-for-better-weather)) |
 | `deferred_text` | The same in words, e.g. *Waits until 14:00: drier outside then (−1.7 g/m³)* |
@@ -106,6 +108,7 @@ Events fire even when the notification kind or all notifications are turned off,
 | `fresh_air_advisor_aired_enough` | An open window reached the recommended time | `entry_id`, room payload, `open_minutes`, `recommended_minutes` |
 | `fresh_air_advisor_close_window` | A window stays open too long while it is cold outside | `entry_id`, room payload, `open_minutes`, `recommended_minutes` |
 | `fresh_air_advisor_rain` | It started to rain while windows are open (at most once an hour, see [It's raining](notifications.md#its-raining)) | `entry_id`, `rooms`: `[{room, open_minutes}]` of the rooms with an open window |
+| `fresh_air_advisor_device` | The integration switched a device of a room (see [Device control](how-it-works.md#device-control)), or noticed it was switched off or closed by hand | `entry_id`, `room`, `device` (`fan`, `windows`, `dehumidifier`), `entity_ids`, `action` (`on` = switched on or opened, `off`), `reason` (on: `needed`, `humid`; off: `done`, `dry`, `rain`, `wind`, `away`, `quiet_hours`, `airing` (a window opened or the fan started), `airing_helps`, `disabled`, `manual`), `minutes` (on: the planned time, none for the dehumidifier; off: how long it ran) |
 
 Temperatures in attributes and events are always in °C, whatever the unit system.
 

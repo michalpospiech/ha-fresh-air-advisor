@@ -12,7 +12,7 @@ Tato dokumentace podrobně popisuje, jak integrace funguje a jak ji nastavit. Kr
 |---|---|
 | [Začínáme](getting-started.md) | Instalace, první nastavení, přidání místností, co čekat první dny |
 | [Nastavení](configuration.md) | Všechna nastavení s výchozí hodnotou, rozsahem a významem |
-| [Jak rozhoduje](how-it-works.md) | Fyzikální model: absolutní vlhkost, riziko plísně, vydýchaný vzduch, potřeba větrání, doba větrání, tichý režim, místnosti bez oken, odhad dalšího větrání |
+| [Jak rozhoduje](how-it-works.md) | Fyzikální model: absolutní vlhkost, riziko plísně, vydýchaný vzduch, potřeba větrání, doba větrání, noční klid, ovládání zařízení (ventilátor, okna na motor, odvlhčovač), místnosti bez oken, odhad dalšího větrání |
 | [Učení](learning.md) | Co se integrace učí z okenních čidel, kdy se větrání použije, stav učení |
 | [Notifikace](notifications.md) | Druhy notifikací, kdo je dostane a kdy, tlačítka, texty od AI |
 | [Entity, služby a události](entities.md) | Všechny entity a atributy, služby, události, diagnostika |

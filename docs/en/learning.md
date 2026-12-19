@@ -10,6 +10,8 @@ Every room is different: a small room with a large window airs out in two minute
 | Cooling time τₜ | 60 min | How long to air without cooling the room too much | Window sensors, cold outside |
 | Moisture rate | – | *Next airing* forecast | Only the room's sensors |
 
+A fan of the room set in *Device control* counts like a window sensor: the room learns from its runs too (see [Device control](how-it-works.md#device-control)). In a room with both windows and a fan, the learned values mix both.
+
 ## The model
 
 After a window opens, the indoor value (absolute humidity or temperature) approaches the outdoor value exponentially:

@@ -77,6 +77,23 @@
                 "own_quiet_hours": "Pl. gyerekszoba, ahol korábban fekszenek le. Kikapcsolva = az egész otthon csendes időszaka (Beállítások → Értesítések).",
                 "quiet_start": "Ebben az időben ez a helyiség nem kap szellőztetési emlékeztetőt, a nem sürgős szellőztetés pedig elhalasztódik; a többi helyiség a saját csendes időszakát követi. Azonos kezdet és vég = a helyiségnek nincs csendes időszaka."
               }
+            },
+            "devices": {
+              "name": "Eszközvezérlés",
+              "data": {
+                "fan": "Ventilátor vagy kapcsoló",
+                "open_windows": "Motoros ablakok nyitása",
+                "dehumidifier": "Párátlanító",
+                "devices_when_away": "Ventilátor és párátlanító akkor is, ha senki sincs otthon",
+                "devices_in_quiet_hours": "Ventilátor és párátlanító a csendes időszakban is"
+              },
+              "data_description": {
+                "fan": "Ha a helyiséget szellőztetni kell, emlékeztető helyett bekapcsol a javasolt időre (pl. garázs, pince vagy fürdőszoba ventilátora). Működés közben a helyiség szellőztetettnek számít.",
+                "open_windows": "A javasolt időre kinyitja a helyiség motoros ablakait (cover), majd bezárja őket. Csak ha a helyiség személyei közül valaki otthon van, csendes időszakon kívül, ha nem esik és nem fúj túl erősen. Azonnal bezárja, ha esni kezd, feltámad a szél vagy mindenki elmegy.",
+                "dehumidifier": "Bekapcsol, ha a páratartalom legalább a 'Magas páratartalom' és a szellőztetés nem segítene (kint nem szárazabb); kikapcsol a 'Cél-páratartalom' elérésekor.",
+                "devices_when_away": "Pl. garázs vagy pince. Kikapcsolva = csak ha a helyiség személyei közül valaki otthon van.",
+                "devices_in_quiet_hours": "Kikapcsolva = megvárják a helyiség csendes időszakának végét. A motoros ablakok csendes időszakban soha nem nyílnak."
+              }
             }
           }
         },
@@ -114,12 +131,32 @@
                 "own_quiet_hours": "Pl. gyerekszoba, ahol korábban fekszenek le. Kikapcsolva = az egész otthon csendes időszaka (Beállítások → Értesítések).",
                 "quiet_start": "Ebben az időben ez a helyiség nem kap szellőztetési emlékeztetőt, a nem sürgős szellőztetés pedig elhalasztódik; a többi helyiség a saját csendes időszakát követi. Azonos kezdet és vég = a helyiségnek nincs csendes időszaka."
               }
+            },
+            "devices": {
+              "name": "Eszközvezérlés",
+              "data": {
+                "fan": "Ventilátor vagy kapcsoló",
+                "open_windows": "Motoros ablakok nyitása",
+                "dehumidifier": "Párátlanító",
+                "devices_when_away": "Ventilátor és párátlanító akkor is, ha senki sincs otthon",
+                "devices_in_quiet_hours": "Ventilátor és párátlanító a csendes időszakban is"
+              },
+              "data_description": {
+                "fan": "Ha a helyiséget szellőztetni kell, emlékeztető helyett bekapcsol a javasolt időre (pl. garázs, pince vagy fürdőszoba ventilátora). Működés közben a helyiség szellőztetettnek számít.",
+                "open_windows": "A javasolt időre kinyitja a helyiség motoros ablakait (cover), majd bezárja őket. Csak ha a helyiség személyei közül valaki otthon van, csendes időszakon kívül, ha nem esik és nem fúj túl erősen. Azonnal bezárja, ha esni kezd, feltámad a szél vagy mindenki elmegy.",
+                "dehumidifier": "Bekapcsol, ha a páratartalom legalább a 'Magas páratartalom' és a szellőztetés nem segítene (kint nem szárazabb); kikapcsol a 'Cél-páratartalom' elérésekor.",
+                "devices_when_away": "Pl. garázs vagy pince. Kikapcsolva = csak ha a helyiség személyei közül valaki otthon van.",
+                "devices_in_quiet_hours": "Kikapcsolva = megvárják a helyiség csendes időszakának végét. A motoros ablakok csendes időszakban soha nem nyílnak."
+              }
             }
           }
         }
       },
       "abort": {
         "reconfigure_successful": "Helyiség frissítve."
+      },
+      "error": {
+        "no_motorized_windows": "A 'Motoros ablakok nyitása' egy motoros ablakot (cover) igényel az 'Ablakok és ajtók' között."
       }
     }
   },
@@ -226,7 +263,8 @@
               "min_open_minutes": "Szellőztetésnek számító legrövidebb nyitás",
               "auto_detect": "Szellőztetés felismerése ablakérzékelők nélkül",
               "forecast_max_wait": "Legfeljebb ennyit vár jobb időre",
-              "min_abs_humidity_diff": "Kint legalább ennyivel szárazabb"
+              "min_abs_humidity_diff": "Kint legalább ennyivel szárazabb",
+              "max_wind_for_windows": "Motoros ablakok zárva e szél felett"
             },
             "data_description": {
               "rh_target": "A szellőztetéssel elérni kívánt páratartalom.",
@@ -241,7 +279,8 @@
               "min_open_minutes": "A rövidebb ablaknyitások nem számítanak bele a „Mai szellőztetések” számába, és nem nullázzák a legutóbbi szellőztetés óta eltelt időt (perceik azért beleszámítanak a „Mai szellőztetési időbe”).",
               "auto_detect": "A hőmérséklet és a páratartalom gyors csökkenéséből ismeri fel a szellőztetést.",
               "forecast_max_wait": "Hány órát várhat a szellőztetés, ha az időjárás-entitás óránkénti előrejelzése szárazabb levegőt, fűtéskor melegebb, kánikulában hűvösebb levegőt vagy az eső végét ígéri. A sürgős szellőztetés sosem vár. 0 = mindig azonnal szellőztessen.",
-              "min_abs_humidity_diff": "A szellőztetés csak akkor számít szárításnak, ha a kinti levegő legalább ennyivel kevesebb vizet tartalmaz (abszolút páratartalom), mint a helyiség levegője. Magasabb érték = a pára miatt csak akkor szellőztet, ha az egyértelműen segít."
+              "min_abs_humidity_diff": "A szellőztetés csak akkor számít szárításnak, ha a kinti levegő legalább ennyivel kevesebb vizet tartalmaz (abszolút páratartalom), mint a helyiség levegője. Magasabb érték = a pára miatt csak akkor szellőztet, ha az egyértelműen segít.",
+              "max_wind_for_windows": "Az időjárás entitás szélsebessége (a széllökések, ha ismertek). 0 = a szelet nem figyeli."
             }
           }
         }
@@ -368,6 +407,9 @@
     "switch": {
       "notifications": {
         "name": "Értesítések"
+      },
+      "automatic_control": {
+        "name": "Automatikus vezérlés"
       }
     }
   },
