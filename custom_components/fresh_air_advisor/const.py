@@ -198,6 +198,19 @@ EVENT_CLOSE_WINDOW: Final = f"{DOMAIN}_close_window"
 EVENT_AIRED_ENOUGH: Final = f"{DOMAIN}_aired_enough"
 EVENT_RAIN: Final = f"{DOMAIN}_rain"
 EVENT_DEVICE: Final = f"{DOMAIN}_device"
+
+# why *Next airing* says what it says (#21); postponed airing uses the deferred reason instead
+NEXT_DUE: Final = "due"
+NEXT_BEFORE_LEAVING: Final = "before_leaving"
+NEXT_STALE_AIR: Final = "stale_air"
+NEXT_HUMIDITY: Final = "humidity"
+NEXT_NONE: Final = "none"
+# whether the humidity part of the forecast is possible
+HUMIDITY_OK: Final = "ok"
+HUMIDITY_NOT_LEARNED: Final = "not_learned"  # no moisture rate learned yet
+HUMIDITY_SLOW: Final = "slow"  # the learned rate is at most 0.05 g/m³ per hour
+HUMIDITY_NOT_EFFECTIVE: Final = "not_effective"  # airing would not dry the room now
+HUMIDITY_REACHED: Final = "reached"  # humidity is already at the level the forecast waits for
 ACTION_DONE: Final = "VENTADV_DONE"
 ACTION_SNOOZE: Final = "VENTADV_SNOOZE"
 SNOOZE_FROM_NOTIFICATION_MIN: Final = 60

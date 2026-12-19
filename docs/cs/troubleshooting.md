@@ -36,7 +36,7 @@ Podívej se na senzor **Stav učení** místnosti. Atributy `last_airing_humidit
 
 ## *Další větrání* je daleko nebo prázdné
 
-Odhad počítá s tím, že bude někdo doma celou dobu. Dokud se nenaučí tempo přibývání vlhkosti, odhaduje se jen vydýchaný vzduch. S čidlem CO₂ a bez naučeného tempa není odhad žádný. Hned po vyvětrání je odhad daleko, protože vlhkost i vydýchaný vzduch začínají od nízkých hodnot. Viz [Další větrání](how-it-works.md#další-větrání).
+Odhad počítá s tím, že bude někdo doma celou dobu. Dokud se nenaučí tempo přibývání vlhkosti, odhaduje se jen vydýchaný vzduch. S čidlem CO₂ a bez naučeného tempa není odhad žádný. Hned po vyvětrání je odhad daleko, protože vlhkost i vydýchaný vzduch začínají od nízkých hodnot. Který případ to je, řekne atribut `reason_text` u *Dalšího větrání*. Viz [Další větrání](how-it-works.md#další-větrání).
 
 ## Doporučuje větrat, i když je venku vlhko
 

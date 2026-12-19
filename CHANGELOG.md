@@ -6,26 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-### Added
-- **Device control** ([#14](https://github.com/michalpospiech/ha-fresh-air-advisor/issues/14)), opt-in per room (room settings → *Device control*): a **fan or switch** runs for the recommended airing time instead of a reminder; **motorized windows** (covers among *Windows and doors*) open for the recommended time and close again, only while someone of the room's people is home, outside quiet hours, without rain and when the wind is not above *Keep motorized windows closed above wind* (new in *Fine tuning*, 30 km/h), and close at once when it starts to rain, the wind rises or everyone leaves; a **dehumidifier** runs from *High humidity* to *Target humidity* while airing would not help. Two switches per room let the fan and the dehumidifier run with nobody home and in quiet hours. A running fan counts as airing like an open window. Devices switched off or closed by hand stay off until the need is over, and the room gets the usual reminder. A new switch *Automatic control* turns it all off and stops what the integration started; every switching fires the event `fresh_air_advisor_device`. Runs are kept over a restart.
-
-## [0.8.0b3] - 2026-12-19
-
-### Added
-- **Quiet hours per room** ([#15](https://github.com/michalpospiech/ha-fresh-air-advisor/issues/15)): a room can have its own quiet hours (room settings → *Quiet hours*), e.g. a kids' room that goes to bed earlier than the rest of the home. During them the room waits with non-urgent airing, is left out of airing reminders (also of other rooms' reminders) and the weather plan skips them, while the other rooms follow the home's quiet hours. Until now the quiet hours held back reminders for all rooms at once. Without own quiet hours nothing changes.
-
-### Changed
-- Fresh Air Advisor is in the default Marketplace catalog (and the HACS default list): find it by searching in *Settings → Marketplace*, no need to add the repository by link.
-
-## [0.8.0b2] - 2026-12-14
-
-### Added
-- **°F** ([#9](https://github.com/michalpospiech/ha-fresh-air-advisor/issues/9)): temperatures in the notification texts, the reasons for waiting and the settings (heating season threshold, maximum temperature drop, comfort temperature maximum) follow the unit system of Home Assistant. With US customary units they are in °F; a difference of 2 °C is shown as 3.6 °F. The settings are still stored in °C, so nothing changes for existing installations. The AI gets the temperatures in the same unit. Attributes and events stay in °C.
-
-## [0.8.0b1] - 2026-12-14
+## [0.8.0] - 2026-12-19
 
 ### Added
 - **Send only to these people** in *Notifications* ([#10](https://github.com/michalpospiech/ha-fresh-air-advisor/issues/10)): only the chosen people get notifications on their phones, the others still count for presence (e.g. children whose tablet tells that they are home). None chosen = everyone, as before, so existing installations do not change. A person added later gets nothing until they are added here. *Window open too long* and *It's raining* go to the chosen people even when only the others are at home.
+- **°F** ([#9](https://github.com/michalpospiech/ha-fresh-air-advisor/issues/9)): temperatures in the notification texts, the reasons for waiting and the settings (heating season threshold, maximum temperature drop, comfort temperature maximum) follow the unit system of Home Assistant. With US customary units they are in °F; a difference of 2 °C is shown as 3.6 °F. The settings are still stored in °C, so nothing changes for existing installations. The AI gets the temperatures in the same unit. Attributes and events stay in °C.
+- **Quiet hours per room** ([#15](https://github.com/michalpospiech/ha-fresh-air-advisor/issues/15)): a room can have its own quiet hours (room settings → *Quiet hours*), e.g. a kids' room that goes to bed earlier than the rest of the home. During them the room waits with non-urgent airing, is left out of airing reminders (also of other rooms' reminders) and the weather plan skips them, while the other rooms follow the home's quiet hours. Until now the quiet hours held back reminders for all rooms at once. Without own quiet hours nothing changes.
+- **Device control** ([#14](https://github.com/michalpospiech/ha-fresh-air-advisor/issues/14)), opt-in per room (room settings → *Device control*): a **fan or switch** runs for the recommended airing time instead of a reminder; **motorized windows** (covers among *Windows and doors*) open for the recommended time and close again, only while someone of the room's people is home, outside quiet hours, without rain and when the wind is not above *Keep motorized windows closed above wind* (new in *Fine tuning*, 30 km/h), and close at once when it starts to rain, the wind rises or everyone leaves; a **dehumidifier** runs from *High humidity* to *Target humidity* while airing would not help. Two switches per room let the fan and the dehumidifier run with nobody home and in quiet hours. A running fan counts as airing like an open window. Devices switched off or closed by hand stay off until the need is over, and the room gets the usual reminder. A new switch *Automatic control* turns it all off and stops what the integration started; every switching fires the event `fresh_air_advisor_device`. Runs are kept over a restart.
+- **Why *Next airing* says what it says** ([#21](https://github.com/michalpospiech/ha-fresh-air-advisor/issues/21)): new attributes of *Next airing*: `reason` (`due`, `before_leaving`, a postponing reason, `stale_air`, `humidity`, `none`) and `reason_text` in the language of the notifications, e.g. *Stale air builds up while someone is home (the moisture rate is still being learned)*, plus both parts of the forecast (`stale_air_at`, `humidity_at`) and `humidity_forecast` (`ok`, `not_learned`, `slow`, `not_effective`, `reached`). Right after an airing it shows at once why the next one is far away.
+
+### Changed
+- Fresh Air Advisor is in the default Marketplace catalog (and the HACS default list): find it by searching in *Settings → Marketplace*, no need to add the repository by link.
 
 ## [0.7.1] - 2026-12-14
 

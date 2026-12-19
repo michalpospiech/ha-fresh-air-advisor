@@ -105,6 +105,15 @@ TEXTS: dict[str, dict[str, str]] = {
         "wait_drier": "Počká do {time}: venku bude sušeji ({ah} g/m³)",
         "wait_warmer": "Počká do {time}: venku bude tepleji ({t})",
         "wait_cooler": "Počká do {time}: venku bude chladněji ({t})",
+        "next_due": "Potřebuje vyvětrat teď",
+        "next_before_leaving": "Než obvykle odejdete",
+        "next_stale_air": "Vzduch se vydýchá, dokud je někdo doma",
+        "next_humidity": "Přibývá vlhkost ({rate} g/m³ za hodinu)",
+        "next_none": "Bez odhadu",
+        "hint_co2": "vydýchaný vzduch hlídá CO₂ čidlo",
+        "hint_not_learned": "tempo přibývání vlhkosti se teprve učí",
+        "hint_slow": "vlhkost přibývá jen pomalu",
+        "hint_not_effective": "větrání by teď nevysušilo",
     },
     "sk": {
         "rec_title": "Čas vyvetrať 🌬️",
@@ -129,6 +138,15 @@ TEXTS: dict[str, dict[str, str]] = {
         "wait_drier": "Počká do {time}: vonku bude sušejšie ({ah} g/m³)",
         "wait_warmer": "Počká do {time}: vonku bude teplejšie ({t})",
         "wait_cooler": "Počká do {time}: vonku bude chladnejšie ({t})",
+        "next_due": "Potrebuje vyvetrať teraz",
+        "next_before_leaving": "Kým zvyčajne odídete",
+        "next_stale_air": "Vzduch sa vydýcha, kým je niekto doma",
+        "next_humidity": "Pribúda vlhkosť ({rate} g/m³ za hodinu)",
+        "next_none": "Bez odhadu",
+        "hint_co2": "vydýchaný vzduch stráži CO₂ snímač",
+        "hint_not_learned": "tempo pribúdania vlhkosti sa ešte učí",
+        "hint_slow": "vlhkosť pribúda len pomaly",
+        "hint_not_effective": "vetranie by teraz nevysušilo",
     },
     "pl": {
         "rec_title": "Czas wywietrzyć 🌬️",
@@ -153,6 +171,15 @@ TEXTS: dict[str, dict[str, str]] = {
         "wait_drier": "Poczeka do {time}: na zewnątrz będzie suszej ({ah} g/m³)",
         "wait_warmer": "Poczeka do {time}: na zewnątrz będzie cieplej ({t})",
         "wait_cooler": "Poczeka do {time}: na zewnątrz będzie chłodniej ({t})",
+        "next_due": "Trzeba przewietrzyć teraz",
+        "next_before_leaving": "Zanim zwykle wyjdziecie",
+        "next_stale_air": "Powietrze zużywa się, gdy ktoś jest w domu",
+        "next_humidity": "Przybywa wilgoci ({rate} g/m³ na godzinę)",
+        "next_none": "Brak prognozy",
+        "hint_co2": "zużyte powietrze mierzy czujnik CO₂",
+        "hint_not_learned": "tempo przybywania wilgoci jeszcze się uczy",
+        "hint_slow": "wilgoci przybywa tylko powoli",
+        "hint_not_effective": "wietrzenie nie osuszyłoby teraz",
     },
     "de": {
         "rec_title": "Zeit zu lüften 🌬️",
@@ -177,6 +204,15 @@ TEXTS: dict[str, dict[str, str]] = {
         "wait_drier": "Wartet bis {time}: draußen wird es trockener ({ah} g/m³)",
         "wait_warmer": "Wartet bis {time}: draußen wird es wärmer ({t})",
         "wait_cooler": "Wartet bis {time}: draußen wird es kühler ({t})",
+        "next_due": "Muss jetzt gelüftet werden",
+        "next_before_leaving": "Bevor ihr üblicherweise geht",
+        "next_stale_air": "Die Luft wird verbraucht, solange jemand zu Hause ist",
+        "next_humidity": "Die Feuchte steigt ({rate} g/m³ pro Stunde)",
+        "next_none": "Keine Prognose",
+        "hint_co2": "verbrauchte Luft misst der CO₂-Sensor",
+        "hint_not_learned": "die Feuchtezunahme wird noch gelernt",
+        "hint_slow": "die Feuchte steigt nur langsam",
+        "hint_not_effective": "Lüften würde jetzt nicht trocknen",
     },
     "hu": {
         "rec_title": "Ideje szellőztetni 🌬️",
@@ -201,6 +237,15 @@ TEXTS: dict[str, dict[str, str]] = {
         "wait_drier": "Vár {time}-ig: kint szárazabb lesz ({ah} g/m³)",
         "wait_warmer": "Vár {time}-ig: kint melegebb lesz ({t})",
         "wait_cooler": "Vár {time}-ig: kint hűvösebb lesz ({t})",
+        "next_due": "Most kell szellőztetni",
+        "next_before_leaving": "Mielőtt szokás szerint elmentek",
+        "next_stale_air": "A levegő elhasználódik, amíg valaki otthon van",
+        "next_humidity": "Nő a páratartalom ({rate} g/m³ óránként)",
+        "next_none": "Nincs előrejelzés",
+        "hint_co2": "az elhasznált levegőt a CO₂-érzékelő méri",
+        "hint_not_learned": "a páranövekedés üteme még tanulás alatt",
+        "hint_slow": "a pára csak lassan nő",
+        "hint_not_effective": "a szellőztetés most nem szárítana",
     },
     "it": {
         "rec_title": "È ora di arieggiare 🌬️",
@@ -225,6 +270,15 @@ TEXTS: dict[str, dict[str, str]] = {
         "wait_drier": "Attende fino alle {time}: fuori sarà più secco ({ah} g/m³)",
         "wait_warmer": "Attende fino alle {time}: fuori sarà più caldo ({t})",
         "wait_cooler": "Attende fino alle {time}: fuori sarà più fresco ({t})",
+        "next_due": "Va aerata ora",
+        "next_before_leaving": "Prima della solita uscita",
+        "next_stale_air": "L'aria si consuma finché qualcuno è in casa",
+        "next_humidity": "L'umidità aumenta ({rate} g/m³ all'ora)",
+        "next_none": "Nessuna previsione",
+        "hint_co2": "l'aria viziata la misura il sensore di CO₂",
+        "hint_not_learned": "il ritmo dell'umidità è ancora in apprendimento",
+        "hint_slow": "l'umidità aumenta solo lentamente",
+        "hint_not_effective": "aerare ora non asciugherebbe",
     },
     "en": {
         "rec_title": "Time to air out 🌬️",
@@ -249,6 +303,15 @@ TEXTS: dict[str, dict[str, str]] = {
         "wait_drier": "Waits until {time}: drier outside then ({ah} g/m³)",
         "wait_warmer": "Waits until {time}: warmer outside then ({t})",
         "wait_cooler": "Waits until {time}: cooler outside then ({t})",
+        "next_due": "Needs airing now",
+        "next_before_leaving": "Before you usually leave",
+        "next_stale_air": "Stale air builds up while someone is home",
+        "next_humidity": "Humidity builds up ({rate} g/m³ per hour)",
+        "next_none": "No forecast",
+        "hint_co2": "stale air is measured by the CO₂ sensor",
+        "hint_not_learned": "the moisture rate is still being learned",
+        "hint_slow": "humidity builds up only slowly",
+        "hint_not_effective": "airing would not dry the room now",
     },
 }
 
@@ -344,6 +407,16 @@ def build_wait_text(
     return template.format(
         time=until, ah=_fmt(ah_change, 1), t=format_temperature_change(t_change, unit, signed=True)
     )
+
+
+def build_next_text(main: str, lang: str, hints: list[str] | None = None, rate: float | None = None) -> str:
+    """Why *Next airing* says what it says, e.g. "Stale air builds up while someone is home (the moisture
+    rate is still being learned)". `main` is a next_* key, `hints` are hint_* keys."""
+    t = TEXTS.get(lang, TEXTS["en"])
+    line = t[f"next_{main}"].format(rate=_fmt(rate, 2))
+    if hints:
+        line += " (" + "; ".join(t[f"hint_{h}"] for h in hints) + ")"
+    return line
 
 
 def build_close_message(

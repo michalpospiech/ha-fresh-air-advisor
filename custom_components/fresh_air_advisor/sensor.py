@@ -224,6 +224,14 @@ class RoomSensor(RoomEntity, SensorEntity):
                     "abs_humidity_outdoor": a.abs_hum_out,
                 }
             return attrs
+        if key == "next_ventilation":
+            return {
+                "reason": room.next_reason,
+                "reason_text": room.next_reason_text,
+                "stale_air_at": _minute(room.stale_air_at),
+                "humidity_at": _minute(room.humidity_at),
+                "humidity_forecast": room.humidity_forecast,
+            }
         if key == "duration" and room.advice:
             return {
                 "expected_temperature_drop": room.advice.expected_temp_drop,
@@ -347,3 +355,7 @@ class UsualDepartureSensor(AdvisorEntity, SensorEntity):
             attrs[f"{kind}_return"] = usual.arrival.strftime("%H:%M") if usual and usual.arrival else None
             attrs[f"{kind}_days"] = f"{usual.days}/{usual.of_days}" if usual else None
         return attrs
+
+
+def _minute(when: datetime | None) -> datetime | None:
+    return when.replace(second=0, microsecond=0) if when else None
