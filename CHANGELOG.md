@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+- Fresh Air Advisor is in the default Marketplace catalog (and the HACS default list): find it by searching in *Settings → Marketplace*, no need to add the repository by link.
+
 ## [0.8.0b2] - 2026-12-14
 
 ### Added

@@ -34,13 +34,13 @@ Ha a Fresh Air Advisor segít, támogathatod a további fejlesztését:
 
 ## Telepítés
 
-**Home Assistant 2026.11+ (Marketplace):** *Beállítások → Marketplace → Hozzáadás hivatkozásból* → `https://github.com/michalpospiech/ha-fresh-air-advisor`, telepítsd a **Fresh Air Advisor**-t, és menj végig a beállításon.
+**Home Assistant 2026.11+ (Marketplace):** *Beállítások → Marketplace*, keresd meg a **Fresh Air Advisor**-t, telepítsd, és menj végig a beállításon.
 
 Vagy egy kattintással (beállított [My Home Assistant](https://my.home-assistant.io/) mellett):
 
 [![Nyisd meg a Home Assistantot és ezt a repót a Marketplace-ben.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=michalpospiech&repository=ha-fresh-air-advisor&category=integration)
 
-**Régebbi verziók HACS-szal:** HACS → ⋮ → *Egyéni tárolók* → a fenti cím, kategória *Integráció*, telepítés, HA újraindítása, majd *Beállítások → Eszközök és szolgáltatások → Integráció hozzáadása → Fresh Air Advisor*.
+**Régebbi verziók HACS-szal:** HACS → keresd meg a **Fresh Air Advisor**-t → letöltés, HA újraindítása, majd *Beállítások → Eszközök és szolgáltatások → Integráció hozzáadása → Fresh Air Advisor*.
 
 Ezután az integráció kártyáján a **Helyiség hozzáadása** gombbal add hozzá az összes helyiséget. Home Assistant 2025.9 vagy újabb szükséges.
 

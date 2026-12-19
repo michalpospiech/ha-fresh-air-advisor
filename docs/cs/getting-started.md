@@ -17,13 +17,13 @@ Volitelné, ale rady s nimi budou lepší:
 
 ## Instalace
 
-**Home Assistant 2026.11 a novější (Marketplace):** *Nastavení → Marketplace → Přidat přes odkaz* → `https://github.com/michalpospiech/ha-fresh-air-advisor`, nainstaluj **Fresh Air Advisor** a projdi nastavení.
+**Home Assistant 2026.11 a novější (Marketplace):** *Nastavení → Marketplace*, vyhledej **Fresh Air Advisor**, nainstaluj ho a projdi nastavení.
 
 Nebo jedním klepnutím (s nastaveným [My Home Assistant](https://my.home-assistant.io/)):
 
 [![Otevři svůj Home Assistant a tento repozitář v Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=michalpospiech&repository=ha-fresh-air-advisor&category=integration)
 
-**Starší verze s HACS:** HACS → ⋮ → *Vlastní repozitáře* → adresa výše, kategorie *Integrace*. Nainstaluj, restartuj Home Assistant a pak *Nastavení → Zařízení a služby → Přidat integraci → Fresh Air Advisor*.
+**Starší verze s HACS:** HACS → vyhledej **Fresh Air Advisor** → stáhni ho, restartuj Home Assistant a pak *Nastavení → Zařízení a služby → Přidat integraci → Fresh Air Advisor*.
 
 ## První nastavení
 
