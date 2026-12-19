@@ -36,7 +36,7 @@ Look at the **Learning status** sensor of the room. The attributes `last_airing_
 
 ## *Next airing* is far away or empty
 
-The forecast assumes someone will be home the whole time. When the moisture rate is not learned yet, only stale air is forecast; with a CO₂ sensor and no moisture rate, there is no forecast at all. Right after an airing the forecast is far, because both humidity and stale air start from low values. See [Next airing](how-it-works.md#next-airing).
+The forecast assumes someone will be home the whole time. When the moisture rate is not learned yet, only stale air is forecast; with a CO₂ sensor and no moisture rate, there is no forecast at all. Right after an airing the forecast is far, because both humidity and stale air start from low values. The attribute `reason_text` of *Next airing* tells which case it is. See [Next airing](how-it-works.md#next-airing).
 
 ## It recommends airing although it is humid outside
 

@@ -98,6 +98,16 @@ from .const import (
     FORECAST_OK,
     FORECAST_REFRESH_MINUTES,
     FORECAST_UNAVAILABLE,
+    HUMIDITY_NOT_EFFECTIVE,
+    HUMIDITY_NOT_LEARNED,
+    HUMIDITY_OK,
+    HUMIDITY_REACHED,
+    HUMIDITY_SLOW,
+    NEXT_BEFORE_LEAVING,
+    NEXT_DUE,
+    NEXT_HUMIDITY,
+    NEXT_NONE,
+    NEXT_STALE_AIR,
     NOTIFY_AIRED_ENOUGH,
     NOTIFY_BEFORE_LEAVING,
     NOTIFY_CLOSE_WINDOW,
@@ -131,6 +141,7 @@ from .messages import (
     FAHRENHEIT,
     build_aired_enough_message,
     build_close_message,
+    build_next_text,
     build_rain_message,
     build_recommendation_message,
     build_wait_text,
@@ -186,6 +197,15 @@ class RoomResult:
     # device control: the device the integration runs in this room now, and until when
     device: str | None = None
     device_until: datetime | None = None
+    # why *Next airing* says what it says (#21): the two parts of the forecast, whether humidity can
+    # be forecast (ok, not_learned, slow, not_effective, reached), and the reason with its text
+    stale_air_at: datetime | None = None
+    humidity_at: datetime | None = None
+    humidity_forecast: str | None = None
+    stale_air_measured: bool = False  # by a CO₂ sensor, so stale air is not forecast
+    moisture_rate: float | None = None
+    next_reason: str | None = None
+    next_reason_text: str | None = None
 
 
 @dataclass
@@ -785,6 +805,8 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
         self._propagate_airings(now)
         self._carry_needs(results)
         await self.control.async_update(results, now)
+        for res in results.values():
+            self._explain_next(res)
         if results:
             await self._maybe_notify(results, now, occupied, t_out)
             if was_raining is False and self._raining:
@@ -1029,12 +1051,52 @@ class VentilationCoordinator(DataUpdateCoordinator[AdvisorData]):
             at = s.need_threshold / 80.0 * s.vent_interval_min
             stale = now + timedelta(minutes=max(0.0, at - rt.occupied_minutes))
         rate = rt.learned.moisture_rate
-        if rate and rate > 0.05 and advice.effective_for_humidity and result.t_in is not None:
+        if rate is None:
+            status = HUMIDITY_NOT_LEARNED
+        elif rate <= 0.05:
+            status = HUMIDITY_SLOW
+        elif not advice.effective_for_humidity:
+            status = HUMIDITY_NOT_EFFECTIVE
+        else:
+            status = HUMIDITY_REACHED
             rh_need = s.rh_target + (s.rh_high - s.rh_target) * min(s.need_threshold, 70) / 70
-            ah_need = absolute_humidity(result.t_in, rh_need)
+            ah_need = absolute_humidity(result.t_in, rh_need)  # type: ignore[arg-type]
             if ah_need > advice.abs_hum_in:
                 humid = now + timedelta(minutes=(ah_need - advice.abs_hum_in) / rate * 60.0)
+                status = HUMIDITY_OK
+        result.stale_air_at, result.humidity_at, result.humidity_forecast = stale, humid, status
+        result.stale_air_measured, result.moisture_rate = co2 is not None, rate
         return stale, humid
+
+    def _explain_next(self, res: RoomResult) -> None:
+        """The reason of *Next airing* in a code and in words (#21)."""
+        if res.advice is None:
+            res.next_reason = res.next_reason_text = None
+            return
+        lang = self.language
+        if res.recommended:
+            res.next_reason = NEXT_BEFORE_LEAVING if res.before_leaving else NEXT_DUE
+            res.next_reason_text = build_next_text(res.next_reason, lang)
+            return
+        if res.deferred_until is not None:
+            res.next_reason, res.next_reason_text = res.deferred_reason, res.deferred_text
+            return
+        humidity_hints = (
+            [res.humidity_forecast]
+            if res.humidity_forecast in (HUMIDITY_NOT_LEARNED, HUMIDITY_SLOW, HUMIDITY_NOT_EFFECTIVE)
+            else []
+        )
+        stale, humid = res.stale_air_at, res.humidity_at
+        if humid is not None and (stale is None or humid < stale):
+            res.next_reason = NEXT_HUMIDITY
+            res.next_reason_text = build_next_text(NEXT_HUMIDITY, lang, rate=res.moisture_rate)
+        elif stale is not None:
+            res.next_reason = NEXT_STALE_AIR
+            res.next_reason_text = build_next_text(NEXT_STALE_AIR, lang, humidity_hints)
+        else:
+            res.next_reason = NEXT_NONE
+            hints = (["co2"] if res.stale_air_measured else []) + humidity_hints
+            res.next_reason_text = build_next_text(NEXT_NONE, lang, hints)
 
     @staticmethod
     def _earliest(now: datetime, parts: tuple[datetime | None, datetime | None]) -> datetime | None:

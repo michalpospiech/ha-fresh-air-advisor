@@ -278,6 +278,13 @@ Senzor *Další větrání* je odhad:
 
 Hodnota se zaokrouhluje na minuty a změní se, jen když se nový odhad liší aspoň o 5 minut. Jinak by každý přepočet zapsal nový stav.
 
+Atributy říkají proč, v jazyce notifikací:
+
+- `reason`: `due` (doporučeno teď), `before_leaving`, důvod odložení (`quiet_hours`, `drier`, `warmer`, `cooler`, `rain`), `stale_air` nebo `humidity` (dřívější část), `none` (bez odhadu),
+- `reason_text`: totéž slovy. U odloženého větrání je to text čekání (*Počká do 07:00: noční klid*). Když je dřív vydýchaný vzduch nebo odhad není, řekne, proč se neodhaduje vlhkost: *tempo přibývání vlhkosti se teprve učí* (`humidity_forecast: not_learned`), *vlhkost přibývá jen pomalu* (naučené tempo nejvýš 0,05 g/m³ za hodinu, `slow`), *větrání by teď nevysušilo* (`not_effective`); bez odhadu vydýchaného vzduchu i *vydýchaný vzduch hlídá CO₂ čidlo*,
+- `stale_air_at`, `humidity_at`: obě části odhadu, zaokrouhlené na minuty,
+- `humidity_forecast`: `ok`, `not_learned`, `slow`, `not_effective`, nebo `reached` (vlhkost už je na úrovni, na kterou odhad čeká).
+
 ## Odložení
 
 *Odložit 1 h* v notifikaci nebo služba `snooze` potlačí výzvy pro místnost na danou dobu. Místnost může být dál doporučená (entita to ukazuje), počká jen notifikace.

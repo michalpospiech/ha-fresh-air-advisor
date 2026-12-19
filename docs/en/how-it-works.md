@@ -278,6 +278,13 @@ The *Next airing* sensor is a forecast:
 
 The value is rounded to minutes and changes only when the new forecast differs by at least 5 minutes. Otherwise every recalculation would write a new state.
 
+The attributes say why, in the language of the notifications:
+
+- `reason`: `due` (recommended now), `before_leaving`, the postponing reason (`quiet_hours`, `drier`, `warmer`, `cooler`, `rain`), `stale_air` or `humidity` (the earlier part), `none` (no forecast),
+- `reason_text`: the same in words. For a postponed airing it is the waiting text (*Waits until 07:00: quiet hours*). When stale air comes first or there is no forecast, it says why humidity is not forecast: *the moisture rate is still being learned* (`humidity_forecast: not_learned`), *humidity builds up only slowly* (learned rate at most 0.05 g/m³ per hour, `slow`), *airing would not dry the room now* (`not_effective`); without a stale-air forecast also *stale air is measured by the CO₂ sensor*,
+- `stale_air_at`, `humidity_at`: both parts of the forecast, rounded to minutes,
+- `humidity_forecast`: `ok`, `not_learned`, `slow`, `not_effective`, or `reached` (humidity is already at the level the forecast waits for).
+
 ## Snooze
 
 *Snooze 1 h* in a notification, or the `snooze` service, suppresses reminders for the room for the given time. The room can still be recommended (the entity shows it); only the notification waits.

@@ -70,7 +70,7 @@ Atributy: `duration_min`, `need`, `reasons` (kódy), `reasons_text` (v jazyce no
 | `sensor.<místnost>_dew_point` (*Rosný bod*) | °C; s americkými jednotkami ho Home Assistant ukáže ve °F, případně v jednotce zvolené v nastavení entity |
 | `sensor.<místnost>_mould_risk_surface_humidity` (*Riziko plísně*) | Relativní vlhkost u nejchladnějšího místa, % (plíseň roste zhruba nad 80 %) |
 | `sensor.<místnost>_last_aired` (*Naposledy vyvětráno*) | Čas posledního započítaného větrání (aspoň 40 % doporučené doby) |
-| `sensor.<místnost>_next_airing` (*Další větrání*) | Odhad času (viz [Další větrání](how-it-works.md#další-větrání)) |
+| `sensor.<místnost>_next_airing` (*Další větrání*) | Odhad času (viz [Další větrání](how-it-works.md#další-větrání)). Atributy: `reason` (`due`, `before_leaving`, důvod odložení jako `quiet_hours` nebo `drier`, `stale_air`, `humidity`, `none`), `reason_text` (totéž slovy, např. *Vzduch se vydýchá, dokud je někdo doma (tempo přibývání vlhkosti se teprve učí)*), `stale_air_at` a `humidity_at` (obě části odhadu, prázdné, když se neodhadují), `humidity_forecast` (`ok`, `not_learned`, `slow`, `not_effective`, `reached`) |
 | `sensor.<místnost>_airing_time_today` (*Doba větrání dnes*) | Minuty s otevřeným oknem dnes, nuluje se o půlnoci, ukládá se do dlouhodobých statistik. Atributy: `last_airing_minutes`, `window_open_minutes`, `estimated` (true u místností bez okenních čidel, kde se použije doporučená doba) |
 | `sensor.<místnost>_airings_today` (*Počet větrání dnes*) | Počet větrání dnes |
 | `sensor.<místnost>_aired_through` (*Větrá se přes*) | Jen místnosti s *Větrá se přes místnosti*: názvy těchto místností |

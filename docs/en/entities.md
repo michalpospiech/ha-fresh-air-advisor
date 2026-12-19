@@ -70,7 +70,7 @@ Attributes: `duration_min`, `need`, `reasons` (codes), `reasons_text` (in the no
 | `sensor.<room>_dew_point` | °C; Home Assistant shows it in °F with US customary units, or in the unit chosen in the entity settings |
 | `sensor.<room>_mould_risk_surface_humidity` | Relative humidity at the coldest surface, % (mould grows above about 80 %) |
 | `sensor.<room>_last_aired` | Timestamp of the last airing that counted (at least 40 % of the recommended time) |
-| `sensor.<room>_next_airing` | Timestamp forecast (see [Next airing](how-it-works.md#next-airing)) |
+| `sensor.<room>_next_airing` | Timestamp forecast (see [Next airing](how-it-works.md#next-airing)). Attributes: `reason` (`due`, `before_leaving`, a postponing reason such as `quiet_hours` or `drier`, `stale_air`, `humidity`, `none`), `reason_text` (the same in words, e.g. *Stale air builds up while someone is home (the moisture rate is still being learned)*), `stale_air_at` and `humidity_at` (the two parts of the forecast, empty when not forecast), `humidity_forecast` (`ok`, `not_learned`, `slow`, `not_effective`, `reached`) |
 | `sensor.<room>_airing_time_today` | Minutes with an open window today; resets at midnight, kept in long-term statistics. Attributes: `last_airing_minutes`, `window_open_minutes`, `estimated` (true for rooms without window sensors, where the recommended time is used) |
 | `sensor.<room>_airings_today` | Number of airings today |
 | `sensor.<room>_aired_through` | Only rooms with *Aired through rooms*: names of those rooms |
