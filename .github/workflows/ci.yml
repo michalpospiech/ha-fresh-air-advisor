@@ -86,6 +86,11 @@ jobs:
           cache: pip
           cache-dependency-path: ${{ matrix.requirements }}
       - run: pip install -r ${{ matrix.requirements }}
+      # pip does not apply the versions Home Assistant pins for its own dependencies
+      # (homeassistant/package_constraints.txt); without them a new release of such a dependency
+      # can break the test fixtures (habluetooth 10 did in December 2026)
+      - name: Apply Home Assistant's package constraints
+        run: pip install -r ${{ matrix.requirements }} -c "$(python -c 'import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).parent / "package_constraints.txt")')"
       - name: Home Assistant version
         run: python -c "from homeassistant.const import __version__; print(__version__)" | tee -a "$GITHUB_STEP_SUMMARY"
       - run: pytest -q --cov=custom_components.fresh_air_advisor --cov-branch --cov-report=

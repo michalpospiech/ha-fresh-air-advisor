@@ -54,6 +54,9 @@ jobs:
           cache: pip
           cache-dependency-path: requirements_test.txt
       - run: pip install -r requirements_test.txt mutmut
+      # the versions Home Assistant pins for its own dependencies (see ci.yml)
+      - name: Apply Home Assistant's package constraints
+        run: pip install -r requirements_test.txt -c "$(python -c 'import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).parent / "package_constraints.txt")')"
       - run: mutmut run --max-children 4
       - name: Summary
         if: ${{ !cancelled() }}

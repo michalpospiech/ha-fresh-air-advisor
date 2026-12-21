@@ -17,7 +17,13 @@ pytest tests/test_model_snapshot.py --snapshot-update   # after an intended mode
 mutmut run && mutmut results                    # mutation tests of physics, learning, forecast, routine
 ```
 
-`requirements_test.txt` follows the latest Home Assistant, which needs Python 3.14; with Python 3.13 pip silently installs an older Home Assistant. `requirements_test_oldest.txt` pins the oldest supported version (`homeassistant` in `hacs.json`, 2025.9 on Python 3.13). Ruff config in `pyproject.toml` mirrors CI (py313, line length 110).
+`requirements_test.txt` follows the latest Home Assistant, which needs Python 3.14; CI then reinstalls it with `-c` Home Assistant's own `homeassistant/package_constraints.txt`, because pip does not apply the versions Home Assistant pins for its dependencies (an unpinned new release, e.g. habluetooth 10, can otherwise break the `pytest-homeassistant-custom-component` fixtures) - do the same locally:
+
+```bash
+pip install -r requirements_test.txt -c "$(python -c 'import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).parent / "package_constraints.txt")')"
+```
+
+With Python 3.13 pip silently installs an older Home Assistant. `requirements_test_oldest.txt` pins the oldest supported version (`homeassistant` in `hacs.json`, 2025.9 on Python 3.13). Ruff config in `pyproject.toml` mirrors CI (py313, line length 110).
 
 CI, what runs when:
 
