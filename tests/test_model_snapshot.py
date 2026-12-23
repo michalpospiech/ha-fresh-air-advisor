@@ -361,6 +361,10 @@ def test_detect_airing(snapshot: SnapshotAssertion) -> None:
         "old drop": _detect([(0.0, 23.0, 11.0), (14.0, 21.0, 9.0), (30.0, 20.5, 8.8)]),
         "drop at horizon": _detect([(0.0, 23.0, 11.0), (15.0, 20.0, 8.0)]),
         "cooldown": _detect(drop, cooldown=True),
+        # humidity alone (#28): a thermometer far from the window barely cools down
+        "humidity only at limit": _detect([(0.0, 21.0, 9.0), (10.0, 20.9, 7.5)]),
+        "humidity only below limit": _detect([(0.0, 21.0, 9.0), (10.0, 20.9, 7.51)]),
+        "humidity only, warm outside": _detect([(0.0, 21.0, 9.0), (10.0, 20.9, 7.0)], t_out=18.0),
     }
     assert results == snapshot
 

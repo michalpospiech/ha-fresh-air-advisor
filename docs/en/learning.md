@@ -77,7 +77,7 @@ While a room is closed and someone is home, the integration measures how fast it
 
 ## Airing detection without window sensors
 
-In rooms without window sensors (and when *Detect airing without window sensors* is on), an airing is recognised when, within 15 minutes, the temperature drops by at least 1 °C **and** the absolute humidity by at least 0.6 g/m³, while it is at least 3 °C warmer inside than outside. It then counts as a full airing with the recommended time, and the next detection is possible after 45 minutes. Nothing is learned from it. Rooms aired through other rooms do not use detection; their airings come from the neighbours.
+In rooms without window sensors (and when *Detect airing without window sensors* is on), an airing is recognised when, within 15 minutes, the temperature drops by at least 1 °C **and** the absolute humidity by at least 0.6 g/m³, or the absolute humidity alone drops by at least 1.5 g/m³ (a thermometer far from the window barely cools down), while it is at least 3 °C warmer inside than outside. It then counts as a full airing with the recommended time, and the next detection is possible after 45 minutes. Nothing is learned from it. Rooms aired through other rooms do not use detection; their airings come from the neighbours.
 
 ## Resetting
 
