@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-23
+
+### Fixed
+- **Airing not detected without a window sensor when the thermometer barely cools down** ([#28](https://github.com/michalpospiech/ha-fresh-air-advisor/issues/28)): a drop of the absolute humidity by at least 1.5 g/m³ within 15 minutes now counts as an airing on its own. Until now the temperature also had to drop by at least 1 °C, which a thermometer far from the window often does not.
+
 ## [0.8.0] - 2026-12-19
 
 ### Added

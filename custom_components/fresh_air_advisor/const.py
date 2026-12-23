@@ -191,6 +191,9 @@ LEARN_RESULTS: Final = (
 AUTO_DETECT_WINDOW_MINUTES: Final = 15.0
 AUTO_DETECT_TEMP_DROP: Final = 1.0
 AUTO_DETECT_AH_DROP: Final = 0.6
+# a drop of the absolute humidity this large counts on its own, without the temperature drop (#28):
+# a thermometer far from the window barely cools down
+AUTO_DETECT_AH_ONLY_DROP: Final = 1.5
 
 # ---- events / actions -------------------------------------------------------
 EVENT_RECOMMENDATION: Final = f"{DOMAIN}_recommendation"

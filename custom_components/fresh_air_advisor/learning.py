@@ -9,6 +9,7 @@ from typing import Any
 
 from .const import (
     AUTO_DETECT_AH_DROP,
+    AUTO_DETECT_AH_ONLY_DROP,
     AUTO_DETECT_TEMP_DROP,
     AUTO_DETECT_WINDOW_MINUTES,
     DEFAULT_TAU_HUMIDITY,
@@ -348,7 +349,7 @@ class RoomRuntime:
         return event
 
     def detect_airing(self, now: datetime, t_out: float, estimate_minutes: float = 5.0) -> bool:
-        """Heuristic for rooms without window sensors: a fast drop of T and AH."""
+        """Heuristic for rooms without window sensors: a fast drop of T and AH, or a large drop of AH."""
         if self._auto_detect_cooldown and now < self._auto_detect_cooldown:
             return False
         if not self.history:
@@ -362,7 +363,10 @@ class RoomRuntime:
             return False
         t_max = max(h[1] for h in recent)
         ah_max = max(h[2] for h in recent)
-        if t_max - t_now >= AUTO_DETECT_TEMP_DROP and ah_max - ah_now >= AUTO_DETECT_AH_DROP:
+        t_drop, ah_drop = t_max - t_now, ah_max - ah_now
+        if (
+            t_drop >= AUTO_DETECT_TEMP_DROP and ah_drop >= AUTO_DETECT_AH_DROP
+        ) or ah_drop >= AUTO_DETECT_AH_ONLY_DROP:
             self._auto_detect_cooldown = now + timedelta(minutes=45)
             self.mark_vented(now)
             self.count_airing(estimate_minutes, add_minutes=True)

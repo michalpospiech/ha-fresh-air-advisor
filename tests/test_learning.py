@@ -65,6 +65,15 @@ def test_auto_detect_airing() -> None:
     assert not rt.detect_airing(T0 + timedelta(minutes=10), t_out=0.0)
 
 
+def test_auto_detect_airing_by_humidity_alone() -> None:
+    """#28: 60 % -> 52 % at 22 °C in minutes, the thermometer far from the window cools by 0.4 °C."""
+    rt = RoomRuntime(occupied_minutes=9088)
+    for m, (t, ah) in enumerate([(22.6, 12.03), (22.5, 11.4), (22.3, 10.6), (22.2, 10.13)]):
+        rt.tick(T0 + timedelta(minutes=m * 2), 2, True, False, t, ah)
+    assert rt.detect_airing(T0 + timedelta(minutes=6), t_out=4.2)
+    assert rt.occupied_minutes == 0 and rt.airings_today == 1
+
+
 def test_moisture_rate() -> None:
     rt = RoomRuntime()
     for m in range(0, 121, 5):

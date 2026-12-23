@@ -77,7 +77,7 @@ Když je místnost zavřená a někdo je doma, integrace měří, jak rychle v n
 
 ## Rozpoznání větrání bez okenních čidel
 
-V místnostech bez okenních čidel (a se zapnutým *Poznat větrání i bez okenních čidel*) se větrání pozná, když během 15 minut klesne teplota aspoň o 1 °C **a** absolutní vlhkost aspoň o 0,6 g/m³ a uvnitř je přitom aspoň o 3 °C tepleji než venku. Počítá se pak jako plné vyvětrání s doporučenou dobou a další rozpoznání je možné až po 45 minutách. Nic se z něj neučí. Místnosti větrané přes jiné rozpoznávání nepoužívají, jejich větrání se převezme od sousedů.
+V místnostech bez okenních čidel (a se zapnutým *Poznat větrání i bez okenních čidel*) se větrání pozná, když během 15 minut klesne teplota aspoň o 1 °C **a** absolutní vlhkost aspoň o 0,6 g/m³, nebo když samotná absolutní vlhkost klesne aspoň o 1,5 g/m³ (teploměr daleko od okna se skoro neochladí), a uvnitř je přitom aspoň o 3 °C tepleji než venku. Počítá se pak jako plné vyvětrání s doporučenou dobou a další rozpoznání je možné až po 45 minutách. Nic se z něj neučí. Místnosti větrané přes jiné rozpoznávání nepoužívají, jejich větrání se převezme od sousedů.
 
 ## Vynulování
 
